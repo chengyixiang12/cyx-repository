@@ -1,5 +1,5 @@
-import { get, post, put } from '@/utils/http'
-import { GetQuartzRecordListRequest, GetQuartzRecordListVo } from '@/types/quartzRecord'
+import { get, post } from '@/utils/http'
+import { GetLogDetailVO, GetParamsVO, GetQuartzRecordListRequest, GetQuartzRecordListVo } from '@/types/quartzRecord'
 import { PaginatedData } from '@/types/api';
 
 /**
@@ -13,8 +13,8 @@ export async function getQuartzRecordListApi(data: GetQuartzRecordListRequest): 
 /**
  * 获取定时任务记录日志详情
  */
-export async function getLogDetailApi(id: string): Promise<string> {
-  const res = await get<string>('/scheduleRecord/getLogDetail', { flag: true, params: { id } })
+export async function getLogDetailApi(id: string): Promise<GetLogDetailVO> {
+  const res = await get<GetLogDetailVO>('/scheduleRecord/getLogDetail', { flag: true, params: { id } })
   return res.data;
 }
 
@@ -22,8 +22,8 @@ export async function getLogDetailApi(id: string): Promise<string> {
  * 获取定时任务参数详情
  * @param id 
  */
-export async function getParamsApi(id: string): Promise<string> {
-  const res = await get<string>('/scheduleRecordgetParams', { flag: true, params: { id } })
+export async function getParamsApi(id: string): Promise<GetParamsVO> {
+  const res = await get<GetParamsVO>('/scheduleRecord/getParams', { flag: true, params: { id } })
   return res.data;
 }
 

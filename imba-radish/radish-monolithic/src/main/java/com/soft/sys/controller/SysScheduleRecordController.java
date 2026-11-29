@@ -1,6 +1,8 @@
 package com.soft.sys.controller;
 
 import com.soft.sys.model.request.GetQuartzRecordListDTO;
+import com.soft.sys.model.vo.GetLogDetailVO;
+import com.soft.sys.model.vo.GetParamsVO;
 import com.soft.sys.model.vo.GetQuartzRecordListVO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.common.resultapi.R;
@@ -37,15 +39,19 @@ public class SysScheduleRecordController {
 
     @GetMapping(value = "/getLogDetail")
     @Operation(summary = "获取定时任务详情")
-    public R<String> getLogDetail(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id) {
+    public R<GetLogDetailVO> getLogDetail(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id) {
         String logDetail = sysScheduleRecordService.getLogDetail(id);
-        return R.ok(logDetail);
+        GetLogDetailVO getLogDetailVO = new GetLogDetailVO();
+        getLogDetailVO.setLogDetail(logDetail);
+        return R.ok(getLogDetailVO);
     }
 
     @GetMapping(value = "/getParams")
     @Operation(summary = "获取定时任务参数")
-    public R<String> getParams(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id) {
-        String logDetail = sysScheduleRecordService.getParams(id);
-        return R.ok(logDetail);
+    public R<GetParamsVO> getParams(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id) {
+        String params = sysScheduleRecordService.getParams(id);
+        GetParamsVO getParamsVO = new GetParamsVO();
+        getParamsVO.setParam(params);
+        return R.ok(getParamsVO);
     }
 }

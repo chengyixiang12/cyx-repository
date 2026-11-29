@@ -223,7 +223,7 @@ const runTask = async (task: UploadTask): Promise<void> => {
 
     // 2. 秒传检查（命中时后端会为当前用户/文件名建立记录，返回 id）
     task.status = 'checking'
-    const hitId = await getFileByMd5Api(md5, task.name, controller.signal, task.folderId)
+    const { id: hitId } = await getFileByMd5Api(md5, task.name, controller.signal, task.folderId)
     if (hitId) {
       markDone(task)
       return

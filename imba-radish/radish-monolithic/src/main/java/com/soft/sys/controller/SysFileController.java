@@ -266,11 +266,13 @@ public class SysFileController {
             @Parameter(name = "fileName", description = "文件名", required = true),
             @Parameter(name = "folderId", description = "目标文件夹主键；为空表示根目录")
     })
-    public R<String> getFileByMd5(@RequestParam(value = "fileMd5", required = false) @NotBlank(message = "md5不能为空") @Pattern(regexp = RegexConstant.FILE_HASH_REGEX, message = "文件MD5不合法") String fileMd5,
+    public R<GetFileByMd5VO> getFileByMd5(@RequestParam(value = "fileMd5", required = false) @NotBlank(message = "md5不能为空") @Pattern(regexp = RegexConstant.FILE_HASH_REGEX, message = "文件MD5不合法") String fileMd5,
                                   @RequestParam(value = "fileName", required = false) @NotBlank(message = "文件名不能为空") String fileName,
                                   @RequestParam(value = "folderId", required = false) Long folderId) {
         String id = sysFileService.getFileByMd5(fileMd5, FileNameUtil.sanitize(fileName), folderId);
-        return R.ok(id);
+        GetFileByMd5VO getFileByMd5VO = new GetFileByMd5VO();
+        getFileByMd5VO.setId(id);
+        return R.ok(getFileByMd5VO);
     }
 
     @PostMapping(value = "/list")

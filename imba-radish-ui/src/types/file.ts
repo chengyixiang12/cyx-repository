@@ -61,3 +61,7 @@ export interface FolderContentVo {
 export interface GetFileUrlVO {
     url: string;
 }
+
+export interface GetFileByMd5VO {
+    id: string;
+}

@@ -165,8 +165,8 @@ const handlePageChange = (val: number) => {
 // 查看执行日志
 const viewLog = async (id: string) => {
     try {
-        const log = await getLogDetailApi(id)
-        currentLog.value = log || ''
+        const { logDetail } = await getLogDetailApi(id)
+        currentLog.value = logDetail || ''
         logDialogVisible.value = true
     } catch (error) {
         console.error('获取日志详情失败:', error)
@@ -177,12 +177,12 @@ const viewLog = async (id: string) => {
 // 查看任务执行参数
 const viewParams = async (id: string) => {
     try {
-        const params = await getParamsApi(id)
-        currentLog.value = params || ''
+        const { params } = await getParamsApi(id)
+        currentParams.value = params || ''
         paramsDialogVisible.value = true
     } catch (error) {
-        console.error('获取日志详情失败:', error)
-        logDialogVisible.value = false
+        console.error('获取参数详情失败:', error)
+        paramsDialogVisible.value = false
     }
 }
 

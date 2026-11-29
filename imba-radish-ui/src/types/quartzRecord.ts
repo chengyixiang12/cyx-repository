@@ -17,3 +17,11 @@ export interface GetQuartzRecordListRequest {
     pageNum: number | null
     pageSize: number | null
 }
+
+export interface GetLogDetailVO {
+    logDetail: string | null
+}
+
+export interface GetParamsVO {
+    params: string | null
+}

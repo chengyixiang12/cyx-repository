@@ -1,6 +1,6 @@
 import type { AxiosProgressEvent } from 'axios'
 import { post, get, del, put, getBlob } from '@/utils/http';
-import { ChunkProgressVo, FilesRequest, FilesVo, FolderContentVo, FolderTreeNode, FolderVo, GetFileUrlVO, UploadFileVo } from '@/types/file';
+import { ChunkProgressVo, FilesRequest, FilesVo, FolderContentVo, FolderTreeNode, FolderVo, GetFileByMd5VO, GetFileUrlVO, UploadFileVo } from '@/types/file';
 import { PaginatedData } from '@/types/api';
 
 /** 单个分片 / 小文件 / 合并的超时都要比全局 60s 长，慢网络下 5MB 分片很容易超时 */
@@ -131,8 +131,8 @@ export async function getFileUrlApi(id: string, isInline: string): Promise<GetFi
 /**
  * 根据md5获取文件（秒传）；命中时返回文件 id，未命中返回 null
  */
-export async function getFileByMd5Api(fileMd5: string, fileName: string, signal?: AbortSignal, folderId?: string | null): Promise<string | null> {
-    const res = await get<string | null>('/file/getFileByMd5', { flag: true, params: { fileMd5, fileName, folderId: folderId ?? undefined }, signal });
+export async function getFileByMd5Api(fileMd5: string, fileName: string, signal?: AbortSignal, folderId?: string | null): Promise<GetFileByMd5VO> {
+    const res = await get<GetFileByMd5VO>('/file/getFileByMd5', { flag: true, params: { fileMd5, fileName, folderId: folderId ?? undefined }, signal });
     return res.data;
 }
 
