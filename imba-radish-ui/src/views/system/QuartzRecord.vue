@@ -1,7 +1,7 @@
 <template>
     <ListPage :loading="loading" :count="tableData.length" :columns="9" :model="searchForm">
         <template #prefix>
-            <el-button link @click="goBack">
+            <el-button link class="go-back" @click="goBack">
                 <el-icon>
                     <ArrowLeft />
                 </el-icon>返回
@@ -197,19 +197,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* 返回按钮: 统一左上角, link 风格 */
-.go-back {
-    font-size: var(--radish-font-base);
-    color: var(--radish-text-regular);
-}
-
-.go-back .el-icon {
-    margin-right: 2px;
-}
-
-.go-back:hover {
-    color: var(--radish-primary);
-}
+/* 返回按钮样式已收敛到 theme.css 的全局 .go-back, 此处不再重复定义 */
 
 .log-content,
 .params-content {

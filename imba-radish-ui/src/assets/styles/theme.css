@@ -172,6 +172,46 @@
   box-shadow: 0 3px 10px rgba(79, 110, 242, 0.4);
 }
 
+/* 返回按钮: 下划线扫过 (列表/详情页左上角统一入口)
+   用法: <el-button link class="go-back"><el-icon><ArrowLeft /></el-icon>返回</el-button>
+    hover 时主色下划线从左扫到右, 同时箭头轻微左移, 文字转主色 */
+.el-button.go-back {
+    position: relative;
+    height: auto;
+    padding: 2px 0;
+    background: transparent;
+    font-size: var(--radish-font-base);
+    font-weight: var(--radish-weight-medium);
+    color: var(--radish-text-regular);
+    transition: color var(--radish-transition);
+}
+.el-button.go-back .el-icon {
+    margin-right: var(--radish-space-1);
+    transition: transform var(--radish-transition);
+}
+.el-button.go-back::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    border-radius: var(--radish-radius-round);
+    background: var(--radish-primary);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--radish-transition);
+}
+.el-button.go-back:hover {
+    color: var(--radish-primary);
+}
+.el-button.go-back:hover .el-icon {
+    transform: translateX(-3px);
+}
+.el-button.go-back:hover::after {
+    transform: scaleX(1);
+}
+
 /* 输入框: 聚焦主色柔光 */
 .el-input__wrapper.is-focus,
 .el-textarea__inner:focus {

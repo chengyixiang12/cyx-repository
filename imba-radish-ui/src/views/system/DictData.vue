@@ -1,7 +1,7 @@
 <template>
   <ListPage :loading="loading" :count="dictDataList.length" :columns="7" :model="searchForm">
     <template #prefix>
-      <el-button link @click="goBack">
+      <el-button link class="go-back" @click="goBack">
         <el-icon><ArrowLeft /></el-icon>返回
       </el-button>
     </template>
