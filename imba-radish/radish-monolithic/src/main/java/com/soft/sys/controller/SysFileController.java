@@ -141,7 +141,7 @@ public class SysFileController {
     @Parameter(name = "id", description = "主键", required = true, in = ParameterIn.QUERY)
     public R<Object> deleteFile(@RequestParam(value = "id", required = false) @NotNull(message = "主键不能为空") Long id) {
         sysFileService.deleteFile(id);
-        return R.ok("删除成功", null);
+        return R.ok("删除成功");
     }
 
     @SysLog(value = "取消分片上传", module = LogModuleEnum.FILE)
@@ -292,7 +292,7 @@ public class SysFileController {
     public R<Object> addFolder(@RequestParam(value = "name") @NotBlank(message = "文件夹名称不能为空") String name,
                                @RequestParam(value = "parentId", required = false) Long parentId) {
         sysFileService.addFolder(name, parentId);
-        return R.ok("创建成功", null);
+        return R.ok("创建成功");
     }
 
     @SysLog(value = "重命名文件夹", module = LogModuleEnum.FILE)
@@ -306,7 +306,7 @@ public class SysFileController {
     public R<Object> renameFolder(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id,
                                   @RequestParam(value = "name") @NotBlank(message = "文件夹名称不能为空") String name) {
         sysFileService.renameFolder(id, name);
-        return R.ok("重命名成功", null);
+        return R.ok("重命名成功");
     }
 
     @SysLog(value = "删除文件夹", module = LogModuleEnum.FILE)
@@ -316,7 +316,7 @@ public class SysFileController {
     @Parameter(name = "id", description = "文件夹主键", required = true, in = ParameterIn.QUERY)
     public R<Object> deleteFolder(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id) {
         sysFileService.deleteFolder(id);
-        return R.ok("删除成功", null);
+        return R.ok("删除成功");
     }
 
     @GetMapping(value = "/folderTree")
@@ -336,7 +336,7 @@ public class SysFileController {
     public R<Object> moveFile(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id,
                               @RequestParam(value = "folderId", required = false) Long folderId) {
         sysFileService.moveFile(id, folderId);
-        return R.ok("移动成功", null);
+        return R.ok("移动成功");
     }
 
     private void validateFileParams(Long fileSize, Long chunkSize) {

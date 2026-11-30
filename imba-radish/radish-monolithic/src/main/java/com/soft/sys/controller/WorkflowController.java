@@ -58,8 +58,9 @@ public class WorkflowController {
     @Operation(summary = "发起流程")
     @PreAuthorize(value = "@cps.hasPermission('sys_workflow_start')")
     public R<Object> start(@RequestBody @Valid StartWorkflowDTO request) {
-        Long instanceId = workflowService.start(request);
-        return R.ok("发起成功", instanceId);
+        // 前端暂不消费实例 id；后续需要时按 String 包 VO 返回（雪花 id 不裸用 Long）
+        workflowService.start(request);
+        return R.ok("发起成功");
     }
 
     @SysLock(name = "workflow")

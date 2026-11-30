@@ -6,6 +6,7 @@ import com.soft.sys.model.request.SaveDialogueDTO;
 import com.soft.sys.model.vo.GetDialoguesVO;
 import com.soft.sys.model.vo.GetTitleVO;
 import com.soft.sys.model.vo.PageVO;
+import com.soft.sys.model.vo.SaveDialogueVO;
 import com.soft.common.resultapi.R;
 import com.soft.sys.service.SysDialogueService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -46,9 +47,12 @@ public class SysDialogueController {
 
     @PostMapping(value = "/saveDialogue")
     @Operation(summary = "新增对话")
-    public R<String> saveDialogue(@RequestBody SaveDialogueDTO request) {
+    public R<SaveDialogueVO> saveDialogue(@RequestBody SaveDialogueDTO request) {
         Long id = sysDialogueService.saveDialogue(request);
-        return R.ok(String.valueOf(id));
+        // 雪花 id 以字符串装进 VO 返回：避开 R.ok(String) 进 msg 的重载陷阱，也避免前端 Long 精度丢失
+        SaveDialogueVO vo = new SaveDialogueVO();
+        vo.setId(String.valueOf(id));
+        return R.ok(vo);
     }
 
     @DeleteMapping(value = "/deleteDialogue")

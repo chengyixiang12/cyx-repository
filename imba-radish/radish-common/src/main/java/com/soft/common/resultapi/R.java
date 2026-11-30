@@ -37,14 +37,18 @@ public class R<T> {
         return setR(ResultEnum.SUCCESS.getCode(), null, null);
     }
 
+    /**
+     * 纯提示语返回（msg 非空，data 为 null），前端拦截器会弹出该提示
+     */
     public static <T> R<T> ok(String message) {
         return setR(ResultEnum.SUCCESS.getCode(), message, null);
     }
 
-    public static <T> R<T> ok(String message, T data) {
-        return setR(ResultEnum.SUCCESS.getCode(), message, data);
-    }
-
+    /**
+     * 数据返回（msg 为 null，data 非空），前端静默取 res.data。
+     * 注意：返回 String 数据时此重载会被 {@link #ok(String)} 抢走匹配，
+     * 必须包装成 VO（如 SaveDialogueVO）再走本重载，雪花 id 也不能裸用 Long（前端精度丢失）
+     */
     public static <T> R<T> ok(T data) {
         return setR(ResultEnum.SUCCESS.getCode(), null, data);
     }

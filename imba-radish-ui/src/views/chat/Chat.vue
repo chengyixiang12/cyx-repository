@@ -85,7 +85,7 @@ const dialogue = ref<SaveDialogueRequest>({
   title: null
 })
 // 对话id: 新建时由后端返回字符串, 历史对话来自路由参数
-const dialogueId = ref<string | number | null>(null)
+const dialogueId = ref<string | null>(null)
 const isLoading = ref(false)
 
 // 历史消息懒加载状态
@@ -168,7 +168,8 @@ const sendMessage = async () => {
 // 新增对话
 const saveDialogue = async () => {
   dialogue.value.title = '新对话'
-  dialogueId.value = await saveDialogueApi(dialogue.value)
+  const vo = await saveDialogueApi(dialogue.value)
+  dialogueId.value = vo?.id ?? null
 }
 
 // 监听 WebSocket 错误

@@ -1,5 +1,5 @@
 import { PaginatedData } from '@/types/api';
-import { DialogueDetailsVo, GetDialogueDetailsRequest, GetDialogueHistoriesRequest, GetDialogueHistoriesVo, GetTitleVo, RenameRequest, SaveDialogueRequest } from '@/types/dialogueHistory';
+import { DialogueDetailsVo, GetDialogueDetailsRequest, GetDialogueHistoriesRequest, GetDialogueHistoriesVo, GetTitleVo, RenameRequest, SaveDialogueRequest, SaveDialogueVo } from '@/types/dialogueHistory';
 import { get, post, del, put } from '@/utils/http'
 
 /**
@@ -17,8 +17,8 @@ export async function getDialogueHistoriesApi(data: GetDialogueHistoriesRequest)
  * @param data 
  * @returns 
  */
-export async function saveDialogueApi(data: SaveDialogueRequest): Promise<number | null> {
-    const res = await post<number | null>('/dialogue/saveDialogue', data, { flag: true })
+export async function saveDialogueApi(data: SaveDialogueRequest): Promise<SaveDialogueVo | null> {
+    const res = await post<SaveDialogueVo | null>('/dialogue/saveDialogue', data, { flag: true })
     return res.data
 }
 

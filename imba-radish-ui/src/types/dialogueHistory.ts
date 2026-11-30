@@ -16,6 +16,11 @@ export interface SaveDialogueRequest {
     title: string | null
 }
 
+export interface SaveDialogueVo {
+    /** 新对话主键（雪花 id 以字符串返回，避免精度丢失） */
+    id: string;
+}
+
 export interface RenameRequest {
     id: string | null;
     title: string;
