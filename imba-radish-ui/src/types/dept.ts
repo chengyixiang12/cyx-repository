@@ -6,6 +6,12 @@ export interface DeptTreeVO {
     children: DeptTreeVO[]
 }
 
+/** 树形表格展示用：在后端树节点上补一个前端计算的层级（从 1 开始） */
+export interface DeptTreeNode extends DeptTreeVO {
+    _level?: number;
+    children: DeptTreeNode[];
+}
+
 export interface GetDeptsDTO {
     keyword: string;
     parent: string | null;
