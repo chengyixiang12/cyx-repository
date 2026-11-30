@@ -33,12 +33,12 @@ import StepUserInfo from './steps/StepUserInfo.vue'
 import StepPassword from './steps/StepPassword.vue'
 import StepVerify from './steps/StepVerify.vue'
 import StepSuccess from './steps/StepSuccess.vue'
-import type { RegisterRequest } from '@/types/register'
+import type { RegisterDTO } from '@/types/register'
 
 const router = useRouter()
 const activeStep = ref(0)
 
-const formData = ref<RegisterRequest>({
+const formData = ref<RegisterDTO>({
     username: '',
     nickname: '',
     email: '',

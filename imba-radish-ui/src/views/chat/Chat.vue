@@ -65,7 +65,7 @@ import { WarningFilled, MagicStick, User, Promotion, Loading } from '@element-pl
 import { getWebSocketInstance } from '@/utils/websocket'
 import VueMarkdownIt from 'vue3-markdown-it'
 import { saveDialogueApi, getDialogueDetailsApi } from '@/api/dialogueHistory'
-import { SaveDialogueRequest, DialogueDetailsVo } from '@/types/dialogueHistory'
+import { SaveDialogueDTO, DialogueDetailsVO } from '@/types/dialogueHistory'
 import MessageSkeleton from '@/components/skeleton/MessageSkeleton.vue'
 import { WebsocketMessage } from '@/utils/websocketManager'
 
@@ -81,7 +81,7 @@ const input = ref('')
 const messages = ref<Message[]>([])
 const chatBox = ref<HTMLElement>()
 const wsInstance = getWebSocketInstance()
-const dialogue = ref<SaveDialogueRequest>({
+const dialogue = ref<SaveDialogueDTO>({
   title: null
 })
 // 对话id: 新建时由后端返回字符串, 历史对话来自路由参数
@@ -225,7 +225,7 @@ wsInstance.aiAnwser = (message: WebsocketMessage) => {
 }
 
 // ---------- 历史对话加载 ----------
-const mapDetailsToMessages = (list: DialogueDetailsVo[]): Message[] => {
+const mapDetailsToMessages = (list: DialogueDetailsVO[]): Message[] => {
   return list.map(item => ({
     id: item.id || generateMessageId(),
     role: item.tag === 1 ? 'user' : 'assistant',

@@ -50,15 +50,15 @@
 </template>
 <script lang="ts" setup>
 import { ref, computed, onMounted } from 'vue'
-import { DeptTreeVo } from '@/types/dept'
-import { SaveUserRequest } from '@/types/user'
+import { DeptTreeVO } from '@/types/dept'
+import { SaveUserDTO } from '@/types/user'
 import { getUser } from '@/api/user'
 import { getRoleSelectApi } from '@/api/role'
-import { GetRoleSelectVo } from '@/types/role'
+import { GetRoleSelectVO } from '@/types/role'
 
 interface FatherParam {
   isAdd?: boolean;
-  deptTree?: DeptTreeVo[];
+  deptTree?: DeptTreeVO[];
   userId?: string;
 }
 
@@ -79,7 +79,7 @@ const treeProps = { label: 'name', children: 'children', value: 'id' }
 
 const formRef = ref()
 const submitLoading = ref(false)
-const formData = ref<SaveUserRequest>({
+const formData = ref<SaveUserDTO>({
   username: '',
   password: '',
   nickname: '',
@@ -100,7 +100,7 @@ const formRules = {
   ]
 }
 
-const roleOptions = ref<GetRoleSelectVo[]>([])
+const roleOptions = ref<GetRoleSelectVO[]>([])
 
 const handleClose = () => {
   formRef.value?.resetFields()
@@ -146,7 +146,7 @@ const loadRoles = async () => {
 }
 
 // 部门搜索过滤
-const filterNode = (value: string, data: DeptTreeVo) => {
+const filterNode = (value: string, data: DeptTreeVO) => {
   if (!value) return true
   return data.name.toLowerCase().includes(value.toLowerCase())
 }

@@ -138,7 +138,7 @@
       <div class="move-hint">「{{ move.fileName }}」移动到：</div>
       <el-tree v-loading="move.loading" ref="moveTreeRef" :data="move.tree" node-key="id"
         :props="{ label: 'name', children: 'children' }" highlight-current default-expand-all
-        :expand-on-click-node="false" class="move-tree" @node-click="(node: FolderTreeNode) => move.target = node.id" />
+        :expand-on-click-node="false" class="move-tree" @node-click="(node: FolderTreeNodeVO) => move.target = node.id" />
       <div v-if="!move.loading && move.tree.length === 0" class="move-empty">暂无文件夹，请先新建</div>
       <template #footer>
         <el-button @click="move.visible = false">取消</el-button>
@@ -174,17 +174,17 @@ import {
   getFileUrlApi, getFolderTreeApi, moveFileApi, renameFolderApi
 } from '@/api/file'
 import { setUploadFolderId, useUploadTasks } from '@/composables/useUploadTasks'
-import type { FilesVo, FolderTreeNode, FolderVo } from '@/types/file'
+import type { FilesVO, FolderTreeNodeVO, FolderVO } from '@/types/file'
 
 const PAGE_SIZE_DEFAULT = 20
 
 const { openPicker, successVersion } = useUploadTasks()
 
 const loading = ref(false)
-const folders = ref<FolderVo[]>([])
-const files = ref<FilesVo[]>([])
+const folders = ref<FolderVO[]>([])
+const files = ref<FilesVO[]>([])
 const total = ref(0)
-const breadcrumb = ref<FolderVo[]>([])
+const breadcrumb = ref<FolderVO[]>([])
 
 const currentFolderId = ref<string | null>(null)
 const keyword = ref('')
@@ -199,11 +199,11 @@ const thumbMap = reactive<Record<string, string>>({})
 const menu = reactive({
   visible: false, x: 0, y: 0,
   type: 'file' as 'folder' | 'file',
-  folder: null as FolderVo | null,
-  file: null as FilesVo | null
+  folder: null as FolderVO | null,
+  file: null as FilesVO | null
 })
 
-const detail = reactive({ visible: false, data: null as FilesVo | null })
+const detail = reactive({ visible: false, data: null as FilesVO | null })
 const preview = reactive({
   visible: false, type: 'image' as 'image' | 'video' | 'audio' | 'pdf',
   url: '', name: ''
@@ -216,7 +216,7 @@ const move = reactive({
   fileId: '', fileName: '',
   /** 已选目标文件夹 id */
   target: '',
-  tree: [] as FolderTreeNode[]
+  tree: [] as FolderTreeNodeVO[]
 })
 
 // 上传任务面板有新成功任务时自动刷新当前目录
@@ -235,13 +235,13 @@ const suffixOf = (file: { fileSuffix?: string; originalName: string }) => {
   return dot >= 0 ? file.originalName.slice(dot + 1).toLowerCase() : ''
 }
 
-const isPreviewable = (file: FilesVo) => {
+const isPreviewable = (file: FilesVO) => {
   const suffix = suffixOf(file)
   return IMAGE_SUFFIX.includes(suffix) || VIDEO_SUFFIX.includes(suffix)
     || AUDIO_SUFFIX.includes(suffix) || suffix === 'pdf'
 }
 
-const previewTypeOf = (file: FilesVo): 'image' | 'video' | 'audio' | 'pdf' => {
+const previewTypeOf = (file: FilesVO): 'image' | 'video' | 'audio' | 'pdf' => {
   const suffix = suffixOf(file)
   if (IMAGE_SUFFIX.includes(suffix)) return 'image'
   if (VIDEO_SUFFIX.includes(suffix)) return 'video'
@@ -249,7 +249,7 @@ const previewTypeOf = (file: FilesVo): 'image' | 'video' | 'audio' | 'pdf' => {
   return 'pdf'
 }
 
-const typeIcon = (file: FilesVo) => {
+const typeIcon = (file: FilesVO) => {
   const suffix = suffixOf(file)
   if (IMAGE_SUFFIX.includes(suffix)) return Picture
   if (VIDEO_SUFFIX.includes(suffix)) return VideoPlay
@@ -259,7 +259,7 @@ const typeIcon = (file: FilesVo) => {
   return Document
 }
 
-const typeClass = (file: FilesVo) => {
+const typeClass = (file: FilesVO) => {
   const suffix = suffixOf(file)
   if (IMAGE_SUFFIX.includes(suffix)) return 'is-image'
   if (VIDEO_SUFFIX.includes(suffix)) return 'is-video'
@@ -352,7 +352,7 @@ const handleAddFolder = async () => {
 
 // ==================== 双击行为 ====================
 
-const openFile = (file: FilesVo) => {
+const openFile = (file: FilesVO) => {
   if (isPreviewable(file)) {
     doPreview(file)
   } else {
@@ -362,13 +362,13 @@ const openFile = (file: FilesVo) => {
 
 // ==================== 右键菜单 ====================
 
-const openMenu = (event: MouseEvent, type: 'folder' | 'file', data: FolderVo | FilesVo) => {
+const openMenu = (event: MouseEvent, type: 'folder' | 'file', data: FolderVO | FilesVO) => {
   selectedKey.value = (type === 'folder' ? 'f-' : 'p-') + data.id
   const menuWidth = 160
   const menuHeight = type === 'folder' ? 130 : 215
   menu.type = type
-  menu.folder = type === 'folder' ? data as FolderVo : null
-  menu.file = type === 'file' ? data as FilesVo : null
+  menu.folder = type === 'folder' ? data as FolderVO : null
+  menu.file = type === 'file' ? data as FilesVO : null
   menu.x = Math.min(event.clientX, window.innerWidth - menuWidth - 8)
   menu.y = Math.min(event.clientY, window.innerHeight - menuHeight - 8)
   menu.visible = true
@@ -467,7 +467,7 @@ const confirmMove = async () => {
 
 // ==================== 预览与下载 ====================
 
-const doPreview = async (file: FilesVo) => {
+const doPreview = async (file: FilesVO) => {
   preview.name = file.originalName
   preview.type = previewTypeOf(file)
   preview.visible = true
@@ -480,7 +480,7 @@ const doPreview = async (file: FilesVo) => {
   }
 }
 
-const downloadFile = async (file: FilesVo) => {
+const downloadFile = async (file: FilesVO) => {
   showMessage('正在下载，请等待', 'success')
   const MAX_SIZE = 20 * 1024 * 1024
   if (file.fileSize > MAX_SIZE) {

@@ -41,7 +41,7 @@
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
-import { GetPermissionVo } from '@/types/permission';
+import { GetPermissionVO } from '@/types/permission';
 import { getPermissionApi } from '@/api/permission';
 
 
@@ -60,7 +60,7 @@ const visible = defineModel<boolean>('visible', { default: false })
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
-const formData = ref<GetPermissionVo>({
+const formData = ref<GetPermissionVO>({
     id: '',
     name: '',
     code: '',

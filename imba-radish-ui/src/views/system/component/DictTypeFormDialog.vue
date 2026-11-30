@@ -36,7 +36,7 @@
 import { ref, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getDictTypeApi } from '@/api/dictType'
-import type { SaveDictTypeRequest } from '@/types/dictType'
+import type { SaveDictTypeDTO } from '@/types/dictType'
 
 interface FatherParam {
     isAdd?: boolean
@@ -54,7 +54,7 @@ const visible = defineModel<boolean>('visible', { default: false })
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
 
-const formData = ref<SaveDictTypeRequest>({
+const formData = ref<SaveDictTypeDTO>({
     dictName: '',
     dictType: '',
     status: 1,

@@ -1,5 +1,5 @@
 import { PaginatedData } from '@/types/api';
-import { GetAssignPerVo, GetAllPermissionVo, PermissionsRequest, PermissionsVo, SavePermissionRequest, EditPermissionRequest, GetPermissionVo } from '@/types/permission';
+import { GetAssignPerVO, GetAllPermissionVO, PermissionsDTO, PermissionsVO, SavePermissionDTO, GetPermissionVO } from '@/types/permission';
 import { get, post, put, del } from '@/utils/http';
 
 /**
@@ -7,8 +7,8 @@ import { get, post, put, del } from '@/utils/http';
  * @param id 
  * @returns 
  */
-export async function getAllPermissionsApi(): Promise<GetAllPermissionVo[]> {
-    const res = await get<GetAllPermissionVo[]>('/permission/getAllPermission', { flag: true });
+export async function getAllPermissionsApi(): Promise<GetAllPermissionVO[]> {
+    const res = await get<GetAllPermissionVO[]>('/permission/getAllPermission', { flag: true });
     return res.data;
 }
 
@@ -17,8 +17,8 @@ export async function getAllPermissionsApi(): Promise<GetAllPermissionVo[]> {
  * @param id 
  * @returns 
  */
-export async function getAssignPerApi(id: string): Promise<GetAssignPerVo[]> {
-    const res = await get<GetAssignPerVo[]>('/permission/getAssignPer', { flag: true, params: { roleId: id } });
+export async function getAssignPerApi(id: string): Promise<GetAssignPerVO[]> {
+    const res = await get<GetAssignPerVO[]>('/permission/getAssignPer', { flag: true, params: { roleId: id } });
     return res.data;
 }
 
@@ -27,8 +27,8 @@ export async function getAssignPerApi(id: string): Promise<GetAssignPerVo[]> {
  * @param data 
  * @returns 
  */
-export async function getPermissionsApi(data: PermissionsRequest): Promise<PaginatedData<PermissionsVo>> {
-    const res = await post<PaginatedData<PermissionsVo>>('/permission/getPermissions', data, { flag: true });
+export async function getPermissionsApi(data: PermissionsDTO): Promise<PaginatedData<PermissionsVO>> {
+    const res = await post<PaginatedData<PermissionsVO>>('/permission/getPermissions', data, { flag: true });
     return res.data;
 }
 
@@ -36,7 +36,7 @@ export async function getPermissionsApi(data: PermissionsRequest): Promise<Pagin
  * 新增权限
  * @param data 
  */
-export async function savePermissionApi(data: SavePermissionRequest) {
+export async function savePermissionApi(data: SavePermissionDTO) {
     await post('/permission', data, { flag: true });
 }
 
@@ -44,7 +44,7 @@ export async function savePermissionApi(data: SavePermissionRequest) {
  * 编辑权限
  * @param data 
  */
-export async function editPermissionApi(data: EditPermissionRequest) {
+export async function editPermissionApi(data: SavePermissionDTO) {
     await put('/permission', data, { flag: true });
 }
 
@@ -77,7 +77,7 @@ export async function forbiddenPermissionApi(id: string) {
  * @param id 
  * @returns 
  */
-export async function getPermissionApi(id: string): Promise<GetPermissionVo> {
-    const res = await get<GetPermissionVo>('/permission/getPermission', { flag: true, params: { id } });
+export async function getPermissionApi(id: string): Promise<GetPermissionVO> {
+    const res = await get<GetPermissionVO>('/permission/getPermission', { flag: true, params: { id } });
     return res.data;
 }

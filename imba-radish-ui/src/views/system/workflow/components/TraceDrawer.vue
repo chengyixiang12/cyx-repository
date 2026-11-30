@@ -56,7 +56,7 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 import { getWorkflowTraceApi } from '@/api/workflow'
-import type { WfTraceVo } from '@/types/workflow'
+import type { WfTraceVO } from '@/types/workflow'
 
 const visible = defineModel<boolean>({ default: false })
 const props = defineProps<{
@@ -80,7 +80,7 @@ watch(visible, (value) => {
 })
 
 const loading = ref(false)
-const trace = ref<WfTraceVo | null>(null)
+const trace = ref<WfTraceVO | null>(null)
 
 const loadTrace = async (instanceId: string) => {
     try {

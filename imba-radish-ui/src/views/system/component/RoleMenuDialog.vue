@@ -26,8 +26,8 @@
 <script lang="ts" setup>
 import { ref, watch, nextTick } from 'vue'
 import { getAllMenuTreeApi, getAssignedMenuApi } from '@/api/menu'
-import type { GetMenuTreeVo } from '@/types/menu'
-import { SetMenusRequest } from '@/types/role';
+import type { GetMenuTreeVO } from '@/types/menu'
+import { SetMenusDTO } from '@/types/role';
 
 interface FatherParam {
   roleId?: string;
@@ -40,7 +40,7 @@ const props = withDefaults(defineProps<FatherParam>(), {
 const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>({ default: false })
 
-const menuTree = ref<GetMenuTreeVo[]>([])
+const menuTree = ref<GetMenuTreeVO[]>([])
 const selectedMenuIds = ref<string[]>([])
 const menuTreeRef = ref()
 const submitLoading = ref(false)
@@ -61,7 +61,7 @@ const loadMenus = async (roleId: string) => {
 }
 
 // 递归收集树中所有节点 id
-const collectAllIds = (nodes: GetMenuTreeVo[]): string[] =>
+const collectAllIds = (nodes: GetMenuTreeVO[]): string[] =>
   nodes.flatMap(node => [node.id, ...collectAllIds(node.children || [])])
 
 // 同步已选计数（仅统计完全勾选的节点）
@@ -101,7 +101,7 @@ const handleSubmit = () => {
 
   const allSelected = [...new Set([...checkedKeys, ...halfCheckedKeys])]
 
-  const request: SetMenusRequest = {
+  const request: SetMenusDTO = {
     roleId: props.roleId,
     menuIds: allSelected
   }

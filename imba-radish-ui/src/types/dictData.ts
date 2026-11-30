@@ -1,4 +1,4 @@
-export interface DictDatasRequest {
+export interface DictDatasDTO {
     pageNum: number;
     pageSize: number;
     dictTypeId: string | null;
@@ -6,7 +6,7 @@ export interface DictDatasRequest {
     status: number | null;
 }
 
-export interface DictDatasVo {
+export interface DictDatasVO {
     id: string;
     label: string;
     value: number;
@@ -15,7 +15,9 @@ export interface DictDatasVo {
     sortOrder: number;
 }
 
-export interface SaveDictDataRequest {
+export interface SaveDictDataDTO {
+    /** 编辑时必传，新增时不传 */
+    id?: string | null;
     sortOrder: number | null;
     label: string;
     value: string;
@@ -27,20 +29,7 @@ export interface SaveDictDataRequest {
     remark: string;
 }
 
-export interface EditDictDataRequest {
-    id: string | null;
-    sortOrder: number | null;
-    label: string;
-    value: string;
-    dictTypeId: string | null;
-    cssClass: string;
-    listClass: string;
-    isDefault: number;
-    status: number;
-    remark: string;
-}
-
-export interface DictDataVo {
+export interface DictDataVO {
     id: string;
     label: string;
     value: string;

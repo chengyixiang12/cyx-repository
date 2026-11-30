@@ -53,10 +53,10 @@ import ListPage from '@/components/layout/ListPage.vue'
 import TraceDrawer from './components/TraceDrawer.vue'
 import { ref, onMounted } from 'vue'
 import { getWorkflowDonesApi } from '@/api/workflow'
-import type { WfTasksVo } from '@/types/workflow'
+import type { WfTasksVO } from '@/types/workflow'
 
 const loading = ref(false)
-const doneList = ref<WfTasksVo[]>([])
+const doneList = ref<WfTasksVO[]>([])
 const total = ref(0)
 
 // 搜索表单
@@ -93,7 +93,7 @@ const loadDones = async () => {
 const traceVisible = ref(false)
 const traceInstanceId = ref<string | undefined>(undefined)
 
-const openTrace = (row: WfTasksVo) => {
+const openTrace = (row: WfTasksVO) => {
     traceInstanceId.value = row.instanceId
     traceVisible.value = true
 }

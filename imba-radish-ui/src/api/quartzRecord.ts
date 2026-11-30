@@ -1,12 +1,12 @@
 import { get, post } from '@/utils/http'
-import { GetLogDetailVO, GetParamsVO, GetQuartzRecordListRequest, GetQuartzRecordListVo } from '@/types/quartzRecord'
+import { GetLogDetailVO, GetParamsVO, GetQuartzRecordListDTO, GetQuartzRecordListVO } from '@/types/quartzRecord'
 import { PaginatedData } from '@/types/api';
 
 /**
  * 获取定时任务记录列表
  */
-export async function getQuartzRecordListApi(data: GetQuartzRecordListRequest): Promise<PaginatedData<GetQuartzRecordListVo>> {
-  const res = await post<PaginatedData<GetQuartzRecordListVo>>('/scheduleRecord/getQuartzRecordList', data, { flag: true });
+export async function getQuartzRecordListApi(data: GetQuartzRecordListDTO): Promise<PaginatedData<GetQuartzRecordListVO>> {
+  const res = await post<PaginatedData<GetQuartzRecordListVO>>('/scheduleRecord/getQuartzRecordList', data, { flag: true });
   return res.data;
 }
 

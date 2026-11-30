@@ -19,12 +19,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { RegisterRequest } from '@/types/register'
+import type { RegisterDTO } from '@/types/register'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { FormInstance, FormRules } from 'element-plus'
 
-const formData = defineModel<RegisterRequest>({ required: true })
+const formData = defineModel<RegisterDTO>({ required: true })
 const emit = defineEmits<{
   (e: 'next'): void
 }>()

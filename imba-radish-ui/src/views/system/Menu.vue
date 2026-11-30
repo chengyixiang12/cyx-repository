@@ -108,7 +108,7 @@ import {
   menuHideApi
 } from '@/api/menu'
 import MenuFormDialog from './component/MenuFormDialog.vue'
-import type { EditMenuRequest, PageMenuTreeRequest, PageMenuTreeVO, SaveMenuRequest } from '@/types/menu'
+import type { SaveMenuDTO, PageMenuTreeDTO, PageMenuTreeVO } from '@/types/menu'
 
 const loading = ref(false)
 const menuList = ref<PageMenuTreeVO[]>([])
@@ -120,7 +120,7 @@ const editDialogVisible = ref(false)
 const menuId = ref<string>('')
 
 // 搜索表单
-const searchForm = ref<PageMenuTreeRequest>({
+const searchForm = ref<PageMenuTreeDTO>({
   keyword: null,
   status: null,
   type: null,
@@ -180,7 +180,7 @@ const handleEdit = (row: PageMenuTreeVO) => {
 }
 
 // 提交新增菜单
-const handleAddSubmit = async (formData: SaveMenuRequest) => {
+const handleAddSubmit = async (formData: SaveMenuDTO) => {
   try {
     await addMenuStatusApi(formData)
     addDialogVisible.value = false
@@ -191,7 +191,7 @@ const handleAddSubmit = async (formData: SaveMenuRequest) => {
 }
 
 // 提交编辑菜单
-const handleEditSubmit = async (formData: EditMenuRequest) => {
+const handleEditSubmit = async (formData: SaveMenuDTO) => {
   try {
     await updateMenuStatusApi(formData)
     editDialogVisible.value = false

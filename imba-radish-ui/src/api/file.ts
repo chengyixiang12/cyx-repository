@@ -1,6 +1,6 @@
 import type { AxiosProgressEvent } from 'axios'
 import { post, get, del, put, getBlob } from '@/utils/http';
-import { ChunkProgressVo, FilesRequest, FilesVo, FolderContentVo, FolderTreeNode, FolderVo, GetFileByMd5VO, GetFileUrlVO, UploadFileVo } from '@/types/file';
+import { ChunkProgressVO, FilesDTO, FilesVO, FolderContentVO, FolderTreeNodeVO, FolderVO, GetFileByMd5VO, GetFileUrlVO, UploadFileVO } from '@/types/file';
 import { PaginatedData } from '@/types/api';
 
 /** 单个分片 / 小文件 / 合并的超时都要比全局 60s 长，慢网络下 5MB 分片很容易超时 */
@@ -40,8 +40,8 @@ export async function getFileByIdApi(id: string): Promise<Blob> {
 /**
  * 上传文件（小文件直传）
  */
-export async function uploadFileApi(params: FormData, options: UploadRequestOptions = {}): Promise<UploadFileVo> {
-  const res = await post<UploadFileVo>('/file/upload', params, {
+export async function uploadFileApi(params: FormData, options: UploadRequestOptions = {}): Promise<UploadFileVO> {
+  const res = await post<UploadFileVO>('/file/upload', params, {
     flag: true,
     headers: { 'Content-Type': 'multipart/form-data' },
     timeout: options.timeout ?? FILE_TIMEOUT,
@@ -56,8 +56,8 @@ export async function uploadFileApi(params: FormData, options: UploadRequestOpti
  * @param data 
  * @returns 
  */
-export async function getFilesApi(data: FilesRequest): Promise<PaginatedData<FilesVo>> {
-  const res = await post<PaginatedData<FilesVo>>('/file/getFiles', data, { flag: true });
+export async function getFilesApi(data: FilesDTO): Promise<PaginatedData<FilesVO>> {
+  const res = await post<PaginatedData<FilesVO>>('/file/getFiles', data, { flag: true });
   return res.data;
 }
 
@@ -66,8 +66,8 @@ export async function getFilesApi(data: FilesRequest): Promise<PaginatedData<Fil
  * @param data 
  * @returns 
  */
-export async function getMyFilesApi(data: FilesRequest): Promise<PaginatedData<FilesVo>> {
-  const res = await post<PaginatedData<FilesVo>>('/file/getMyFiles', data, { flag: true });
+export async function getMyFilesApi(data: FilesDTO): Promise<PaginatedData<FilesVO>> {
+  const res = await post<PaginatedData<FilesVO>>('/file/getMyFiles', data, { flag: true });
   return res.data;
 }
 
@@ -106,9 +106,9 @@ export async function uploadChunkApi(formData: FormData, options: UploadRequestO
 /**
  * 合并分片（后端已改为 POST，副作用接口不再用 GET）
  */
-export async function mergeChunkApi(params: MergeChunkParams): Promise<UploadFileVo> {
+export async function mergeChunkApi(params: MergeChunkParams): Promise<UploadFileVO> {
     const { signal, folderId, ...query } = params
-    const res = await post<UploadFileVo>('/file/mergeChunk', undefined, {
+    const res = await post<UploadFileVO>('/file/mergeChunk', undefined, {
         flag: true,
         params: { ...query, folderId: folderId ?? undefined },
         timeout: MERGE_TIMEOUT,
@@ -155,8 +155,8 @@ export async function getUploadProgressApi(
   fileSize: number,
   chunkSize: number,
   signal?: AbortSignal
-): Promise<ChunkProgressVo> {
-  const res = await get<ChunkProgressVo>('/file/getUploadProgress', {
+): Promise<ChunkProgressVO> {
+  const res = await get<ChunkProgressVO>('/file/getUploadProgress', {
     flag: true,
     params: { fileMd5, fileSize, chunkSize },
     signal
@@ -176,7 +176,7 @@ export async function cancelChunkApi(fileMd5: string): Promise<void> {
 /**
  * 获取文件夹层内容（子文件夹 + 文件分页 + 面包屑）
  */
-export async function getFileListApi(data: { folderId?: string | null; keyword?: string; pageNum: number; pageSize: number }): Promise<FolderContentVo> {
+export async function getFileListApi(data: { folderId?: string | null; keyword?: string; pageNum: number; pageSize: number }): Promise<FolderContentVO> {
     const res = await post('/file/list', data, { flag: true });
     return res.data;
 }
@@ -205,8 +205,8 @@ export async function deleteFolderApi(id: string): Promise<void> {
 /**
  * 获取全部文件夹树
  */
-export async function getFolderTreeApi(): Promise<FolderTreeNode[]> {
-    const res = await get<FolderTreeNode[]>('/file/folderTree', { flag: true });
+export async function getFolderTreeApi(): Promise<FolderTreeNodeVO[]> {
+    const res = await get<FolderTreeNodeVO[]>('/file/folderTree', { flag: true });
     return res.data;
 }
 

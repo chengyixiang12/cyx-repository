@@ -82,12 +82,12 @@ import {
     rejectWorkflowApi,
     transferWorkflowApi
 } from '@/api/workflow'
-import type { WfTasksVo, WfUserOptionVo } from '@/types/workflow'
+import type { WfTasksVO, WfUserOptionVO } from '@/types/workflow'
 import { showMessage } from '@/utils/message'
 
 const loading = ref(false)
 const submitting = ref(false)
-const todoList = ref<WfTasksVo[]>([])
+const todoList = ref<WfTasksVO[]>([])
 const total = ref(0)
 
 // 搜索表单
@@ -121,7 +121,7 @@ const handleForm = ref({
     targetUserId: '',
     comment: ''
 })
-const approverOptions = ref<WfUserOptionVo[]>([])
+const approverOptions = ref<WfUserOptionVO[]>([])
 
 const HANDLE_TITLES: Record<HandleMode, string> = {
     approve: '通过任务',
@@ -131,7 +131,7 @@ const HANDLE_TITLES: Record<HandleMode, string> = {
 
 const handleDialogTitle = computed(() => HANDLE_TITLES[handleMode.value])
 
-const openHandleDialog = async (mode: HandleMode, row: WfTasksVo) => {
+const openHandleDialog = async (mode: HandleMode, row: WfTasksVO) => {
     handleMode.value = mode
     handleForm.value = {
         taskId: row.id,
@@ -179,7 +179,7 @@ const submitHandle = async () => {
 const traceVisible = ref(false)
 const traceInstanceId = ref<string | undefined>(undefined)
 
-const openTrace = (row: WfTasksVo) => {
+const openTrace = (row: WfTasksVO) => {
     traceInstanceId.value = row.instanceId
     traceVisible.value = true
 }

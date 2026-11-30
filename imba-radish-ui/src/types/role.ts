@@ -1,11 +1,11 @@
-export interface GetRolesRequest {
+export interface GetRolesDTO {
     keyword: string;
     status: number | null;
     pageNum: number;
     pageSize: number;
 }
 
-export interface SysRoleVo {
+export interface SysRoleVO {
     id: string;
     sortOrder: number | null;
     code: string;
@@ -16,7 +16,9 @@ export interface SysRoleVo {
     fixRole: number;
 }
 
-export interface SaveRoleRequest {
+export interface SaveRoleDTO {
+    /** 编辑时必传，新增时不传 */
+    id?: string | null;
     sortOrder: number;
     code: string;
     name: string;
@@ -24,15 +26,7 @@ export interface SaveRoleRequest {
     status: number;
 }
 
-export interface EditRoleRequest {
-    id: string | null;
-    sortOrder: number;
-    name: string;
-    description: string;
-    status: number;
-}
-
-export interface SysRolesVo {
+export interface SysRolesVO {
     id: string;
     sortOrder: number;
     code: string;
@@ -43,12 +37,12 @@ export interface SysRolesVo {
     fixRole: number;
 }
 
-export interface SetMenusRequest {
+export interface SetMenusDTO {
     roleId: string | null;
     menuIds: string[];
 }
 
-export interface GetRoleSelectVo {
+export interface GetRoleSelectVO {
     id: string;
     name: string;
 }

@@ -1,4 +1,4 @@
-export interface GetQuartzRecordListVo {
+export interface GetQuartzRecordListVO {
     id: string | null
     jobName: string | null
     jobType: string | null
@@ -9,7 +9,7 @@ export interface GetQuartzRecordListVo {
     status: string | null
 }
 
-export interface GetQuartzRecordListRequest {
+export interface GetQuartzRecordListDTO {
     jobId: string | null
     keyword: string | null
     startTime: string | null

@@ -108,10 +108,10 @@ import {
   savePermissionApi
 } from '@/api/permission'
 import PermissionFromDialog from './component/PermissionFormDialog.vue'
-import type { EditPermissionRequest, PermissionsRequest, PermissionsVo, SavePermissionRequest } from '@/types/permission'
+import type { SavePermissionDTO, PermissionsDTO, PermissionsVO } from '@/types/permission'
 
 const loading = ref(false)
-const permissionList = ref<PermissionsVo[]>([])
+const permissionList = ref<PermissionsVO[]>([])
 
 // 弹窗相关状态
 const addDialogVisible = ref(false)
@@ -120,7 +120,7 @@ const permissionId = ref<string>('')
 const total = ref(0)
 
 // 搜索表单
-const searchForm = ref<PermissionsRequest>({
+const searchForm = ref<PermissionsDTO>({
   keyword: '',
   status: '',
   type: '',
@@ -148,13 +148,13 @@ const handleAdd = () => {
 }
 
 // 编辑菜单
-const handleEdit = (row: PermissionsVo) => {
+const handleEdit = (row: PermissionsVO) => {
   permissionId.value = row.id
   editDialogVisible.value = true
 }
 
 // 提交新增菜单
-const handleAddSubmit = async (formData: SavePermissionRequest) => {
+const handleAddSubmit = async (formData: SavePermissionDTO) => {
   try {
     await savePermissionApi(formData)
     addDialogVisible.value = false
@@ -165,7 +165,7 @@ const handleAddSubmit = async (formData: SavePermissionRequest) => {
 }
 
 // 提交编辑菜单
-const handleEditSubmit = async (formData: EditPermissionRequest) => {
+const handleEditSubmit = async (formData: SavePermissionDTO) => {
   try {
     await editPermissionApi(formData);
     editDialogVisible.value = false
@@ -176,7 +176,7 @@ const handleEditSubmit = async (formData: EditPermissionRequest) => {
 }
 
 // 改变权限状态
-const handleStatusChange = async (row: PermissionsVo) => {
+const handleStatusChange = async (row: PermissionsVO) => {
   if (row.status === '1') {
     await enablePermissionApi(row.id);
   } else {
@@ -186,7 +186,7 @@ const handleStatusChange = async (row: PermissionsVo) => {
 }
 
 // 删除权限
-const handleDelete = async (row: PermissionsVo) => {
+const handleDelete = async (row: PermissionsVO) => {
   await deletePermissionApi(row.id);
   loadPermissions();
 }

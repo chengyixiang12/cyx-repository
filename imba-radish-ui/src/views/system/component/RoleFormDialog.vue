@@ -50,7 +50,7 @@
 import { ref, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getRoleApi } from '@/api/role'
-import { SysRoleVo } from '@/types/role'
+import { SysRoleVO } from '@/types/role'
 
 interface FatherParam {
   isAdd?: boolean;
@@ -67,7 +67,7 @@ const visible = defineModel<boolean>('visible', { default: false })
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
-const formData = ref<SysRoleVo>({
+const formData = ref<SysRoleVO>({
   id: '',
   name: '',
   sortOrder: null,

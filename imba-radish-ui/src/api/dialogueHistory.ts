@@ -1,5 +1,5 @@
 import { PaginatedData } from '@/types/api';
-import { DialogueDetailsVo, GetDialogueDetailsRequest, GetDialogueHistoriesRequest, GetDialogueHistoriesVo, GetTitleVo, RenameRequest, SaveDialogueRequest, SaveDialogueVo } from '@/types/dialogueHistory';
+import { DialogueDetailsVO, GetDialogueDetailsDTO, GetDialoguesDTO, GetDialoguesVO, GetTitleVO, RenameDTO, SaveDialogueDTO, SaveDialogueVO } from '@/types/dialogueHistory';
 import { get, post, del, put } from '@/utils/http'
 
 /**
@@ -7,8 +7,8 @@ import { get, post, del, put } from '@/utils/http'
  * @param data 
  * @returns 
  */
-export async function getDialogueHistoriesApi(data: GetDialogueHistoriesRequest): Promise<PaginatedData<GetDialogueHistoriesVo>> {
-    const res = await post<PaginatedData<GetDialogueHistoriesVo>>('/dialogue/getDialogues', data, { flag: true });
+export async function getDialogueHistoriesApi(data: GetDialoguesDTO): Promise<PaginatedData<GetDialoguesVO>> {
+    const res = await post<PaginatedData<GetDialoguesVO>>('/dialogue/getDialogues', data, { flag: true });
     return res.data
 }
 
@@ -17,8 +17,8 @@ export async function getDialogueHistoriesApi(data: GetDialogueHistoriesRequest)
  * @param data 
  * @returns 
  */
-export async function saveDialogueApi(data: SaveDialogueRequest): Promise<SaveDialogueVo | null> {
-    const res = await post<SaveDialogueVo | null>('/dialogue/saveDialogue', data, { flag: true })
+export async function saveDialogueApi(data: SaveDialogueDTO): Promise<SaveDialogueVO | null> {
+    const res = await post<SaveDialogueVO | null>('/dialogue/saveDialogue', data, { flag: true })
     return res.data
 }
 
@@ -34,19 +34,19 @@ export async function deleteDialogueApi(id: string) {
  * 重命名
  * @param data 
  */
-export async function renameApi(data: RenameRequest) {
+export async function renameApi(data: RenameDTO) {
     put('/dialogue/rename', data, { flag: true })
 }
 
-export async function getTitleApi(id: string | null): Promise<GetTitleVo> {
-    const res = await get<GetTitleVo>('/dialogue/getTitle', { flag: true, params: { id } });
+export async function getTitleApi(id: string | null): Promise<GetTitleVO> {
+    const res = await get<GetTitleVO>('/dialogue/getTitle', { flag: true, params: { id } });
     return res.data;
 }
 
 /**
  * 分页获取对话明细（倒序分页，第 1 页为最新消息，用于向上懒加载）
  */
-export async function getDialogueDetailsApi(data: GetDialogueDetailsRequest): Promise<PaginatedData<DialogueDetailsVo>> {
-    const res = await post<PaginatedData<DialogueDetailsVo>>('/dialogueDetails/getDetails', data, { flag: true });
+export async function getDialogueDetailsApi(data: GetDialogueDetailsDTO): Promise<PaginatedData<DialogueDetailsVO>> {
+    const res = await post<PaginatedData<DialogueDetailsVO>>('/dialogueDetails/getDetails', data, { flag: true });
     return res.data;
 }

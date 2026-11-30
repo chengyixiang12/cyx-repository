@@ -90,7 +90,7 @@ import { getPublicKeyApi } from '@/api/auth';
 import { RSAUtil } from '@/utils/rsa';
 import { showMessage } from '@/utils/message';
 import router from '@/router/routers';
-import { LoginRequest } from '@/types/login';
+import { LoginDTO } from '@/types/login';
 import { getUserInfoApi } from '@/api/user';
 import FingerprintJS from '@fingerprintjs/fingerprintjs';
 import { deviceType } from '@/common/global-config';
@@ -179,7 +179,7 @@ const handleLogin = async () => {
     if (!valid) return;
 
     loading.value = true;
-    const loginParam: LoginRequest = {
+    const loginParam: LoginDTO = {
       loginMethod: currentLoginType.value,
       deviceType: deviceType,
     };

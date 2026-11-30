@@ -167,7 +167,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { Refresh, Search } from '@element-plus/icons-vue'
 import { getRedisGroupsApi, getRedisKeysApi, getRedisOverviewApi, getRedisValueApi } from '@/api/redis'
-import type { RedisKeyListVo, RedisKeyValueVo, RedisOverviewVo, RedisPrefixGroupVo } from '@/types/redis'
+import type { RedisKeyListVO, RedisKeyValueVO, RedisOverviewVO, RedisPrefixGroupVO } from '@/types/redis'
 
 /** 与后端 SCAN_LIMIT 一致，仅用于截断提示文案 */
 const SCAN_LIMIT = 5000
@@ -175,9 +175,9 @@ const SCAN_LIMIT = 5000
 const loading = ref(false)
 const keysLoading = ref(false)
 
-const overview = ref<RedisOverviewVo>({})
-const groups = ref<RedisPrefixGroupVo[]>([])
-const keyList = ref<RedisKeyListVo>({ records: [], total: 0, truncated: false, scanned: 0 })
+const overview = ref<RedisOverviewVO>({})
+const groups = ref<RedisPrefixGroupVO[]>([])
+const keyList = ref<RedisKeyListVO>({ records: [], total: 0, truncated: false, scanned: 0 })
 
 const filterPrefix = ref('')
 const keyword = ref('')
@@ -185,7 +185,7 @@ const page = ref(1)
 const pageSize = ref(20)
 
 const drawerVisible = ref(false)
-const detail = ref<RedisKeyValueVo | null>(null)
+const detail = ref<RedisKeyValueVO | null>(null)
 
 // ==================== 派生状态 ====================
 
@@ -232,7 +232,7 @@ const refreshAll = async () => {
   }
 }
 
-const openGroup = (row: RedisPrefixGroupVo) => {
+const openGroup = (row: RedisPrefixGroupVO) => {
   if (row.prefix === '（其他）') {
     filterPrefix.value = ''
   } else {
@@ -274,7 +274,7 @@ const typeTagType = (type: string) => {
   return map[type] || 'info'
 }
 
-const formatValue = (item: RedisKeyValueVo) => {
+const formatValue = (item: RedisKeyValueVO) => {
   const value = item.value
   if (value === null || value === undefined) return '（空）'
   if (typeof value === 'string') return value

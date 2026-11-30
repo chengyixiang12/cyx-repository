@@ -30,9 +30,9 @@
 <script lang="ts" setup>
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import type { RegisterRequest } from '@/types/register'
+import type { RegisterDTO } from '@/types/register'
 
-const modelValue = defineModel<RegisterRequest>()
+const modelValue = defineModel<RegisterDTO>()
 
 const router = useRouter()
 const countdown = ref(5)

@@ -92,18 +92,18 @@
 import ListPage from '@/components/layout/ListPage.vue'
 import { ref, onMounted, reactive } from 'vue'
 import { getSecretKeyListApi, generateKeyApi } from '@/api/secretKey'
-import type { GetSecretKeyListRequest, SysSecretKeyVo, GenerateKeyRequest } from '@/types/secretKey'
+import type { GetSecretKeyListDTO, SysSecretKeyVO, GenerateKeyDTO } from '@/types/secretKey'
 import { SECRET_TYPE_MAP, SECRET_TYPE_OPTIONS } from '@/types/secretKey'
 import type { FormInstance, FormRules } from 'element-plus'
 
 const loading = ref(false)
-const keyList = ref<SysSecretKeyVo[]>([])
+const keyList = ref<SysSecretKeyVO[]>([])
 const total = ref(0)
 const dialogVisible = ref(false)
 const generating = ref(false)
 const formRef = ref<FormInstance>()
 
-const searchForm = ref<GetSecretKeyListRequest>({
+const searchForm = ref<GetSecretKeyListDTO>({
   pageNum: 1,
   pageSize: 10
 })
@@ -113,7 +113,7 @@ const typeMap: Record<number, string> = {
   0: '用户密码密钥'
 }
 
-const generateForm = reactive<GenerateKeyRequest>({
+const generateForm = reactive<GenerateKeyDTO>({
   type: 0,
   secretType: '1'
 })

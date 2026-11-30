@@ -73,13 +73,13 @@ import {
   updateDeptApi,
   exportDept
 } from '@/api/dept'
-import type { DeptTreeVo, GetDeptsRequest, GetDeptsVo, SaveDeptRequest, EditDeptRequest } from '@/types/dept'
+import type { DeptTreeVO, GetDeptsDTO, GetDeptsVO, SaveDeptDTO } from '@/types/dept'
 import DeptFormDialog from './component/DeptFormDialog.vue'
 import { download } from '@/utils/download'
 
 const loading = ref(false)
-const deptList = ref<GetDeptsVo[]>([])
-const selectedRows = ref<GetDeptsVo[]>([])
+const deptList = ref<GetDeptsVO[]>([])
+const selectedRows = ref<GetDeptsVO[]>([])
 
 // 弹窗相关状态
 const addDialogVisible = ref(false)
@@ -87,7 +87,7 @@ const editDialogVisible = ref(false)
 const deptId = ref<string>('')
 
 // 搜索表单
-const searchForm = ref<GetDeptsRequest>({
+const searchForm = ref<GetDeptsDTO>({
   keyword: '',
   parent: null,
   pageNum: 1,
@@ -107,13 +107,13 @@ const handleAdd = () => {
 }
 
 // 编辑部门
-const handleEdit = (row: GetDeptsVo) => {
+const handleEdit = (row: GetDeptsVO) => {
   deptId.value = row.id
   editDialogVisible.value = true
 }
 
 // 提交新增部门
-const handleAddSubmit = async (formData: SaveDeptRequest) => {
+const handleAddSubmit = async (formData: SaveDeptDTO) => {
   try {
     await saveDeptApi(formData)
     deptTreeCache = null
@@ -125,7 +125,7 @@ const handleAddSubmit = async (formData: SaveDeptRequest) => {
 }
 
 // 提交编辑部门
-const handleEditSubmit = async (formData: EditDeptRequest) => {
+const handleEditSubmit = async (formData: SaveDeptDTO) => {
   try {
     await updateDeptApi({
       id: deptId.value,
@@ -146,7 +146,7 @@ const handleEditSubmit = async (formData: EditDeptRequest) => {
 const loadDepts = async () => {
   try {
     loading.value = true
-    const params: GetDeptsRequest = {
+    const params: GetDeptsDTO = {
       keyword: searchForm.value.keyword,
       parent: searchForm.value.parent,
       pageNum: pagination.value.current,
@@ -163,9 +163,9 @@ const loadDepts = async () => {
 }
 
 // 部门树缓存：列表是分页扁平数据，拿不到层级关系，只在删除前用它统计下级部门数量
-let deptTreeCache: DeptTreeVo[] | null = null
+let deptTreeCache: DeptTreeVO[] | null = null
 
-const loadDeptTree = async (): Promise<DeptTreeVo[]> => {
+const loadDeptTree = async (): Promise<DeptTreeVO[]> => {
   if (!deptTreeCache) {
     deptTreeCache = (await getDeptTreeApi(null)) || []
   }
@@ -173,8 +173,8 @@ const loadDeptTree = async (): Promise<DeptTreeVo[]> => {
 }
 
 // 统计该部门下所有层级（含子、孙）的部门数量
-const countDescendants = (nodes: DeptTreeVo[], id: string): number => {
-  const findNode = (list: DeptTreeVo[]): DeptTreeVo | null => {
+const countDescendants = (nodes: DeptTreeVO[], id: string): number => {
+  const findNode = (list: DeptTreeVO[]): DeptTreeVO | null => {
     for (const node of list) {
       if (node.id === id) return node
       const hit = findNode(node.children || [])
@@ -182,7 +182,7 @@ const countDescendants = (nodes: DeptTreeVo[], id: string): number => {
     }
     return null
   }
-  const countAll = (node: DeptTreeVo): number =>
+  const countAll = (node: DeptTreeVO): number =>
     (node.children || []).reduce((sum, child) => sum + 1 + countAll(child), 0)
 
   const target = findNode(nodes)
@@ -190,7 +190,7 @@ const countDescendants = (nodes: DeptTreeVo[], id: string): number => {
 }
 
 // 删除前提示：说明会级联删除下级部门，以及部门内有用户时会被拒绝
-const handleDeleteClick = async (row: GetDeptsVo) => {
+const handleDeleteClick = async (row: GetDeptsVO) => {
   let descendantCount = 0
   try {
     descendantCount = countDescendants(await loadDeptTree(), row.id)
@@ -276,7 +276,7 @@ const handleExport = async () => {
 }
 
 // 选择变化
-const handleSelectionChange = (rows: GetDeptsVo[]) => {
+const handleSelectionChange = (rows: GetDeptsVO[]) => {
   selectedRows.value = rows
 }
 

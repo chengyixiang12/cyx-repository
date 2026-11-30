@@ -1,11 +1,11 @@
 import { get } from '@/utils/http';
-import type { PublicKeyVo } from '../types/auth';
+import type { PublicKeyVO } from '../types/auth';
 
 /**
  * 获取加密公钥
  * @param type
  */
 export async function getPublicKeyApi(): Promise<string> {
-  const res = await get<PublicKeyVo>('/secretKey/getPublicKey', { flag: false});
+  const res = await get<PublicKeyVO>('/secretKey/getPublicKey', { flag: false});
   return res.data.publicKey;
 }

@@ -21,14 +21,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { RegisterRequest } from '@/types/register'
+import type { RegisterDTO } from '@/types/register'
 import { ref, onUnmounted } from 'vue'
 import { registerApi, sendRegistCaptchaApi } from '@/api/register'
 import type { FormInstance, FormRules } from 'element-plus'
 import { RSAUtil } from '@/utils/rsa'
 import { getPublicKeyApi } from '@/api/auth'
 
-const formData = defineModel<RegisterRequest>({ required: true })
+const formData = defineModel<RegisterDTO>({ required: true })
 const emit = defineEmits<{
   (e: 'prev'): void
   (e: 'next'): void

@@ -87,7 +87,7 @@ import ListPage from '@/components/layout/ListPage.vue'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getDictTypesApi, deleteDictTypeApi, enableDictTypeApi, forbiddenDictTypeApi, saveDictTypeApi, editDictTypeApi } from '@/api/dictType'
-import type { DictTypesVo, GetDictTypesRequest, SaveDictTypeRequest } from '@/types/dictType'
+import type { DictTypesVO, GetDictTypesDTO, SaveDictTypeDTO } from '@/types/dictType'
 import DictTypeFormDialog from './component/DictTypeFormDialog.vue'
 
 const router = useRouter()
@@ -96,8 +96,8 @@ const addDialogVisible = ref<boolean>(false)
 const editDialogVisible = ref<boolean>(false)
 const dictTypeId = ref<string>('');
 
-const dictTypeList = ref<DictTypesVo[]>([])
-const searchForm = ref<GetDictTypesRequest>({
+const dictTypeList = ref<DictTypesVO[]>([])
+const searchForm = ref<GetDictTypesDTO>({
   pageNum: 1,
   pageSize: 10,
   keyword: '',
@@ -106,7 +106,7 @@ const searchForm = ref<GetDictTypesRequest>({
 const total = ref<number>(0)
 
 // 跳转字典数据模块
-const goToData = (row: DictTypesVo) => {
+const goToData = (row: DictTypesVO) => {
   router.push({ name: 'dictData', query: { dictTypeId: row.id, dictName: row.dictName } })
 }
 
@@ -115,7 +115,7 @@ const handleAddType = () => {
   addDialogVisible.value = true;
 }
 // 打开编辑弹窗
-const handleEditType = (row: DictTypesVo) => {
+const handleEditType = (row: DictTypesVO) => {
   editDialogVisible.value = true;
   dictTypeId.value = row.id;
 }
@@ -125,7 +125,7 @@ const deleteType = async (id: string) => {
   await handleSearch();
 }
 // 状态切换接口
-const changeStatus = async (row: DictTypesVo) => {
+const changeStatus = async (row: DictTypesVO) => {
   if (row.status === 1) {
     await enableDictTypeApi(row.id);
   } else {
@@ -134,7 +134,7 @@ const changeStatus = async (row: DictTypesVo) => {
   await handleSearch();
 }
 // 新增提交
-const handleAddSubmit = async (formData: SaveDictTypeRequest) => {
+const handleAddSubmit = async (formData: SaveDictTypeDTO) => {
   try {
     await saveDictTypeApi(formData)
     addDialogVisible.value = false
@@ -144,7 +144,7 @@ const handleAddSubmit = async (formData: SaveDictTypeRequest) => {
   }
 }
 // 编辑提交
-const handleEditSubmit = async (formData: SaveDictTypeRequest) => {
+const handleEditSubmit = async (formData: SaveDictTypeDTO) => {
   try {
     await editDictTypeApi({
       ...formData,

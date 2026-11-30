@@ -145,10 +145,10 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import { ChatDotSquare, Clock, Lock, Tickets } from '@element-plus/icons-vue'
-import type { UserInfoVo } from '@/types/login'
+import type { UserInfoVO } from '@/types/login'
 import type { MenuItem } from '@/types/menu'
-import type { RecentDialogue, RecentLogin } from '@/types/dashboard'
-import type { WfTasksVo } from '@/types/workflow'
+import type { RecentDialogueVO, RecentLoginVO } from '@/types/dashboard'
+import type { WfTasksVO } from '@/types/workflow'
 import ListSkeleton from '@/components/skeleton/ListSkeleton.vue'
 import { getLeftMenusApi, getRecentLoginsApi, getRecentDialoguesApi } from '@/api/dashboard'
 import { getWorkflowTodosApi } from '@/api/workflow'
@@ -164,7 +164,7 @@ interface QuickEntry {
 const router = useRouter()
 
 // 用户信息
-const userInfo: UserInfoVo = JSON.parse(sessionStorage.getItem('userInfo') || '{}')
+const userInfo: UserInfoVO = JSON.parse(sessionStorage.getItem('userInfo') || '{}')
 const nickname = ref(userInfo.nickname ?? '用户')
 const { avatarUrl, refreshAvatar } = useAvatar()
 
@@ -258,7 +258,7 @@ const hasWorkflowMenu = computed(() => allMenuEntries.value.some(item => item.pa
 
 // ==================== 我的待办 ====================
 
-const todoList = ref<WfTasksVo[]>([])
+const todoList = ref<WfTasksVO[]>([])
 const todoTotal = ref(0)
 const todoLoading = ref(false)
 
@@ -284,8 +284,8 @@ const openTodo = () => {
 
 // ==================== 最近对话 / 最近登录 ====================
 
-const recentDialogues = ref<RecentDialogue[]>([])
-const recentLogins = ref<RecentLogin[]>([])
+const recentDialogues = ref<RecentDialogueVO[]>([])
+const recentLogins = ref<RecentLoginVO[]>([])
 
 const formatTime = (time: string) => dayjs(time).format('YYYY-MM-DD HH:mm')
 
@@ -301,12 +301,12 @@ const startNewChat = () => {
   if (chatPath.value) router.push(chatPath.value)
 }
 
-const openDialogue = (id: number) => {
+const openDialogue = (id: string) => {
   if (!chatPath.value) {
     showMessage('当前账号暂无 AI 对话权限', 'warning')
     return
   }
-  router.push({ path: chatPath.value, query: { dialogueId: String(id) } })
+  router.push({ path: chatPath.value, query: { dialogueId: id } })
 }
 
 // 待办与菜单数据一起加载：菜单决定权限与「查看全部」入口是否可见

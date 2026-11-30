@@ -1,9 +1,9 @@
-export interface UploadFileVo {
+export interface UploadFileVO {
     fileId: string;
     fileName: string;
 }
 
-export interface FilesVo {
+export interface FilesVO {
     id: string;
     location: string;
     locationName?: string;
@@ -15,19 +15,19 @@ export interface FilesVo {
     createBy: string;
 }
 
-export interface FilesRequest {
+export interface FilesDTO {
     pageNum: number;
     pageSize: number;
     keyword: string;
 }
 
-export interface ChunkProgressVo {
+export interface ChunkProgressVO {
     /** 校验过长度、可安全续传的分片索引 */
     uploadedIndices: number[];
     uploadedCount?: number;
 }
 
-export interface FolderVo {
+export interface FolderVO {
     id: string;
     name: string;
     parentId?: string | null;
@@ -36,13 +36,13 @@ export interface FolderVo {
     fileCount?: number;
 }
 
-export interface FolderTreeNode {
+export interface FolderTreeNodeVO {
     id: string;
     name: string;
-    children?: FolderTreeNode[];
+    children?: FolderTreeNodeVO[];
 }
 
-export interface FileListRequest {
+export interface FileListDTO {
     /** 文件夹主键；不传表示根目录；有关键字时后端忽略此值做全局搜索 */
     folderId?: string | null;
     keyword?: string;
@@ -50,12 +50,12 @@ export interface FileListRequest {
     pageSize: number;
 }
 
-export interface FolderContentVo {
-    folders: FolderVo[];
-    files: { records: FilesVo[]; total: number };
+export interface FolderContentVO {
+    folders: FolderVO[];
+    files: { records: FilesVO[]; total: number };
     /** 面包屑路径，根目录 → 当前层 */
-    breadcrumb: FolderVo[];
-    currentFolder?: FolderVo | null;
+    breadcrumb: FolderVO[];
+    currentFolder?: FolderVO | null;
 }
 
 export interface GetFileUrlVO {

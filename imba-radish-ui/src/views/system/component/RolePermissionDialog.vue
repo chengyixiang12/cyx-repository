@@ -22,7 +22,7 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 import { getAllPermissionsApi, getAssignPerApi } from '@/api/permission'
-import { GetAllPermissionVo, SetPermissionsRequest } from '@/types/permission';
+import { GetAllPermissionVO, SetPermissionsDTO } from '@/types/permission';
 
 interface FatherParam {
     roleId?: string;
@@ -35,7 +35,7 @@ const props = withDefaults(defineProps<FatherParam>(), {
 const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>({ default: false })
 
-const permissionOptions = ref<GetAllPermissionVo[]>([])
+const permissionOptions = ref<GetAllPermissionVO[]>([])
 const selectedPermissions = ref<string[]>([])
 const submitLoading = ref(false)
 
@@ -52,7 +52,7 @@ const loadPermissions = async (id: string) => {
 
 const handleSubmit = async () => {
     if (submitLoading.value) return
-    const request: SetPermissionsRequest = { roleId: props.roleId, permissionIds: selectedPermissions.value }
+    const request: SetPermissionsDTO = { roleId: props.roleId, permissionIds: selectedPermissions.value }
     submitLoading.value = true
     try {
       emit('submit', request)

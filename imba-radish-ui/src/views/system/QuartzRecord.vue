@@ -78,7 +78,7 @@
 <script setup lang="ts">
 import ListPage from '@/components/layout/ListPage.vue'
 import { getLogDetailApi, getParamsApi, getQuartzRecordListApi } from '@/api/quartzRecord'
-import { GetQuartzRecordListVo } from '@/types/quartzRecord'
+import { GetQuartzRecordListVO } from '@/types/quartzRecord'
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from '@element-plus/icons-vue'
@@ -99,7 +99,7 @@ const quartzId = route.query.id as string
 const loading = ref(false)
 
 // 表格数据
-const tableData = ref<GetQuartzRecordListVo[]>([])
+const tableData = ref<GetQuartzRecordListVO[]>([])
 
 // 分页信息
 const pagination = reactive({

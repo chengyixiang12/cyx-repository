@@ -1,15 +1,15 @@
 import { PaginatedData } from '@/types/api';
 import {
-    HandleWorkflowRequest,
-    StartWorkflowRequest,
-    TransferWorkflowRequest,
-    WfInstancesVo,
-    WfMyInstancesRequest,
-    WfRecordsVo,
-    WfTasksRequest,
-    WfTasksVo,
-    WfTraceVo,
-    WfUserOptionVo
+    HandleWorkflowDTO,
+    StartWorkflowDTO,
+    TransferWorkflowDTO,
+    WfInstancesVO,
+    GetMyInstancesDTO,
+    WfRecordsVO,
+    GetWorkflowTasksDTO,
+    WfTasksVO,
+    WfTraceVO,
+    WfUserOptionVO
 } from '@/types/workflow';
 import { get, post } from '@/utils/http';
 
@@ -18,8 +18,8 @@ import { get, post } from '@/utils/http';
  * @param data
  * @returns
  */
-export async function getWorkflowTodosApi(data: WfTasksRequest): Promise<PaginatedData<WfTasksVo>> {
-    const res = await post<PaginatedData<WfTasksVo>>('/workflow/getTodos', data, { flag: true });
+export async function getWorkflowTodosApi(data: GetWorkflowTasksDTO): Promise<PaginatedData<WfTasksVO>> {
+    const res = await post<PaginatedData<WfTasksVO>>('/workflow/getTodos', data, { flag: true });
     return res.data;
 }
 
@@ -28,8 +28,8 @@ export async function getWorkflowTodosApi(data: WfTasksRequest): Promise<Paginat
  * @param data
  * @returns
  */
-export async function getWorkflowDonesApi(data: WfTasksRequest): Promise<PaginatedData<WfTasksVo>> {
-    const res = await post<PaginatedData<WfTasksVo>>('/workflow/getDones', data, { flag: true });
+export async function getWorkflowDonesApi(data: GetWorkflowTasksDTO): Promise<PaginatedData<WfTasksVO>> {
+    const res = await post<PaginatedData<WfTasksVO>>('/workflow/getDones', data, { flag: true });
     return res.data;
 }
 
@@ -38,8 +38,8 @@ export async function getWorkflowDonesApi(data: WfTasksRequest): Promise<Paginat
  * @param data
  * @returns
  */
-export async function getMyWorkflowInstancesApi(data: WfMyInstancesRequest): Promise<PaginatedData<WfInstancesVo>> {
-    const res = await post<PaginatedData<WfInstancesVo>>('/workflow/getMyInstances', data, { flag: true });
+export async function getMyWorkflowInstancesApi(data: GetMyInstancesDTO): Promise<PaginatedData<WfInstancesVO>> {
+    const res = await post<PaginatedData<WfInstancesVO>>('/workflow/getMyInstances', data, { flag: true });
     return res.data;
 }
 
@@ -48,8 +48,8 @@ export async function getMyWorkflowInstancesApi(data: WfMyInstancesRequest): Pro
  * @param id 流程实例id
  * @returns
  */
-export async function getWorkflowTraceApi(id: string): Promise<WfTraceVo> {
-    const res = await get<WfTraceVo>('/workflow/getTrace', { flag: true, params: { id } });
+export async function getWorkflowTraceApi(id: string): Promise<WfTraceVO> {
+    const res = await get<WfTraceVO>('/workflow/getTrace', { flag: true, params: { id } });
     return res.data;
 }
 
@@ -57,8 +57,8 @@ export async function getWorkflowTraceApi(id: string): Promise<WfTraceVo> {
  * 获取审批人下拉选项
  * @returns
  */
-export async function getApproverOptionsApi(): Promise<WfUserOptionVo[]> {
-    const res = await get<WfUserOptionVo[]>('/workflow/getApproverOptions', { flag: true });
+export async function getApproverOptionsApi(): Promise<WfUserOptionVO[]> {
+    const res = await get<WfUserOptionVO[]>('/workflow/getApproverOptions', { flag: true });
     return res.data;
 }
 
@@ -66,7 +66,7 @@ export async function getApproverOptionsApi(): Promise<WfUserOptionVo[]> {
  * 发起流程
  * @param data
  */
-export async function startWorkflowApi(data: StartWorkflowRequest) {
+export async function startWorkflowApi(data: StartWorkflowDTO) {
     await post('/workflow/start', data, { flag: true });
 }
 
@@ -74,7 +74,7 @@ export async function startWorkflowApi(data: StartWorkflowRequest) {
  * 通过任务
  * @param data
  */
-export async function approveWorkflowApi(data: HandleWorkflowRequest) {
+export async function approveWorkflowApi(data: HandleWorkflowDTO) {
     await post('/workflow/approve', data, { flag: true });
 }
 
@@ -82,7 +82,7 @@ export async function approveWorkflowApi(data: HandleWorkflowRequest) {
  * 驳回任务
  * @param data
  */
-export async function rejectWorkflowApi(data: HandleWorkflowRequest) {
+export async function rejectWorkflowApi(data: HandleWorkflowDTO) {
     await post('/workflow/reject', data, { flag: true });
 }
 
@@ -90,6 +90,6 @@ export async function rejectWorkflowApi(data: HandleWorkflowRequest) {
  * 转办任务
  * @param data
  */
-export async function transferWorkflowApi(data: TransferWorkflowRequest) {
+export async function transferWorkflowApi(data: TransferWorkflowDTO) {
     await post('/workflow/transfer', data, { flag: true });
 }

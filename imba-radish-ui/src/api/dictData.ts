@@ -1,5 +1,5 @@
 import { PaginatedData } from '@/types/api';
-import { DictDatasRequest, DictDatasVo, DictDataVo, EditDictDataRequest, SaveDictDataRequest } from '@/types/dictData';
+import { DictDatasDTO, DictDatasVO, DictDataVO, SaveDictDataDTO } from '@/types/dictData';
 import { get, post, put, del } from '@/utils/http'
 
 /**
@@ -15,8 +15,8 @@ export async function getDictMapApi(dictType: string): Promise<Record<string, st
  * 获取字典数据（复）
  * @param data 
  */
-export async function getDictDatasApi(data: DictDatasRequest): Promise<PaginatedData<DictDatasVo>> {
-    const res = await post<PaginatedData<DictDatasVo>>('/dictData/getDictDatas', data, { flag: true });
+export async function getDictDatasApi(data: DictDatasDTO): Promise<PaginatedData<DictDatasVO>> {
+    const res = await post<PaginatedData<DictDatasVO>>('/dictData/getDictDatas', data, { flag: true });
     return res.data;
 }
 
@@ -48,7 +48,7 @@ export async function forbiddenDictDataApi(id: string) {
  * 添加字典数据
  * @param data 
  */
-export async function saveDictDataApi(data: SaveDictDataRequest) {
+export async function saveDictDataApi(data: SaveDictDataDTO) {
     await post('/dictData', data, { flag: true });
 }
 
@@ -56,7 +56,7 @@ export async function saveDictDataApi(data: SaveDictDataRequest) {
  * 编辑字典数据
  * @param data 
  */
-export async function editDictDataApi(data: EditDictDataRequest) {
+export async function editDictDataApi(data: SaveDictDataDTO) {
     await put('/dictData', data, { flag: true });
 }
 
@@ -64,7 +64,7 @@ export async function editDictDataApi(data: EditDictDataRequest) {
  * 获取字典数据（单）
  * @param id 
  */
-export async function getDictDataApi(id: string): Promise<DictDataVo> {
+export async function getDictDataApi(id: string): Promise<DictDataVO> {
     const res = await get('/dictData', { flag: true, params: { id } });
     return res.data;
 }

@@ -2,19 +2,12 @@
 
 import { AxiosRequestConfig } from "axios";
 
-/**
- * 后端响应结构
- * @param T 数据类型
- */
-export interface ApiResponse<T = any> {
-  timestamp: number;
-  code: number;       // 如2001
-  msg: string;        // 如"成功"
-  data: T;            // 实际业务数据
-}
+// ApiResponse 统一从 './api' 导出，此处不再重复定义
+import type { ApiResponse } from "./api";
+export type { ApiResponse };
 
 /**
- * 错误类型扩展
+ * 请求错误类型（http.ts 拦截器 reject 的载体，含原始 axios 错误信息）
  */
 export interface ApiError extends Error {
   response?: {
@@ -26,7 +19,9 @@ export interface ApiError extends Error {
   };
 }
 
-// 定义类型
+/**
+ * http.ts 扩展的请求配置：flag 触发拦截器提示、silent 静默失败
+ */
 export interface RequestConfig extends AxiosRequestConfig {
   params?: Record<string, any>;
   flag?: boolean;

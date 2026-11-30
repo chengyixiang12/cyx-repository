@@ -1,19 +1,19 @@
-export interface DeptTreeVo {
+export interface DeptTreeVO {
     id: string,
     code: string,
     name: string,
     parentId: string | null,
-    children: DeptTreeVo[]
+    children: DeptTreeVO[]
 }
 
-export interface GetDeptsRequest {
+export interface GetDeptsDTO {
     keyword: string;
     parent: string | null;
     pageNum: number;
     pageSize: number;
 }
 
-export interface GetDeptsVo {
+export interface GetDeptsVO {
     id: string;
     code: string;
     name: string;
@@ -22,22 +22,16 @@ export interface GetDeptsVo {
     level: number;
 }
 
-export interface SaveDeptRequest {
-    name: string;
-    code: string;
-    sortOrder: number;
-    parentId: string | null;
-}
-
-export interface EditDeptRequest {
-    id: string | null;
+export interface SaveDeptDTO {
+    /** 编辑时必传，新增时不传 */
+    id?: string | null;
     sortOrder: number;
     code: string;
     name: string;
     parentId: string | null;
 }
 
-export interface DeptVo {
+export interface DeptVO {
     id: string | null;
     sortOrder: number | null;
     code: string;
@@ -45,7 +39,8 @@ export interface DeptVo {
     parentId: string | null;
 }
 
-export interface ExportDeptVo {
+/** 前端下载辅助类型（非后端 VO）：export 接口拿 blob + 文件名 */
+export interface ExportDeptFile {
     blob: Blob;
     filename: string;
 }

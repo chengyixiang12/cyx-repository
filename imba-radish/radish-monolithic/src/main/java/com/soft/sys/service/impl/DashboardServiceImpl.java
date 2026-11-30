@@ -56,7 +56,7 @@ public class DashboardServiceImpl implements DashboardService {
                 .last("LIMIT 5");
         return sysDialogueMapper.selectList(wrapper).stream().map(dialogue -> {
             RecentDialogueVO item = new RecentDialogueVO();
-            item.setId(dialogue.getId());
+            item.setId(String.valueOf(dialogue.getId()));
             item.setTitle(dialogue.getTitle());
             item.setCreateTime(dialogue.getCreateTime());
             return item;

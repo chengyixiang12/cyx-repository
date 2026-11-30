@@ -182,8 +182,8 @@ import {
   resetPasswordApi,
   forceOfflineApi
 } from '@/api/user'
-import type { UsersVO, SaveUserRequest, GetUsersDTO } from '@/types/user'
-import type { DeptTreeVo } from '@/types/dept'
+import type { UsersVO, SaveUserDTO, GetUsersDTO } from '@/types/user'
+import type { DeptTreeVO } from '@/types/dept'
 import UserFormDialog from './component/UserFormDialog.vue'
 import { ElTooltip, ElMessageBox } from 'element-plus'
 import { showMessage } from '@/utils/message'
@@ -192,7 +192,7 @@ import { getPublicKeyApi } from '@/api/auth'
 
 const loading = ref(false)
 const userList = ref<UsersVO[]>([])
-const deptTree = ref<DeptTreeVo[]>([])
+const deptTree = ref<DeptTreeVO[]>([])
 const selectedDept = ref<string | null>(null)
 const deptTreeRef = ref()
 const isTreeCollapsed = ref(false)
@@ -226,7 +226,7 @@ const shouldShowTooltip = (label: string) => {
 }
 
 // 提交新增用户
-const handleAddSubmit = async (formData: SaveUserRequest) => {
+const handleAddSubmit = async (formData: SaveUserDTO) => {
   try {
     const publicKey = await getPublicKeyApi()
     formData.password = RSAUtil.encrypt(formData.password, publicKey);
@@ -239,7 +239,7 @@ const handleAddSubmit = async (formData: SaveUserRequest) => {
 }
 
 // 提交编辑用户
-const handleEditSubmit = async (formData: SaveUserRequest) => {
+const handleEditSubmit = async (formData: SaveUserDTO) => {
   try {
     await updateUserApi({
       id: userId.value,
@@ -303,7 +303,7 @@ const loadUsers = async () => {
 }
 
 // 部门树点击事件: 再次点击已选中的部门时取消筛选, 查看全部用户
-const handleDeptClick = (data: DeptTreeVo) => {
+const handleDeptClick = (data: DeptTreeVO) => {
   if (selectedDept.value === data.id) {
     selectedDept.value = null
     deptTreeRef.value?.setCurrentKey(null)

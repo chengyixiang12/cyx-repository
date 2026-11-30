@@ -104,18 +104,18 @@ import ListPage from '@/components/layout/ListPage.vue'
 import { ref, onMounted } from 'vue'
 import JobFormDialog from './component/JobFormDialog.vue'
 import { getQuartzTasksApi, createJobApi, startJobApi, stopJobApi, editJobApi, deleteJobApi, execImmediately } from '@/api/quartz'
-import { EditJobRequest, GetQuartzTasksRequest, GetQuartzTasksVo, SaveJobRequest } from '@/types/quartz'
+import { SaveJobDTO, GetQuartzTasksDTO, GetQuartzTasksVO } from '@/types/quartz'
 import router from '@/router/routers'
 import { showMessage } from '@/utils/message'
 
 const loading = ref(false)
-const jobList = ref<GetQuartzTasksVo[]>([])
+const jobList = ref<GetQuartzTasksVO[]>([])
 
 const addDialogVisible = ref(false)
 const editDialogVisible = ref(false)
 const jobId = ref<number | null>(null)
 
-const searchForm = ref<GetQuartzTasksRequest>({
+const searchForm = ref<GetQuartzTasksDTO>({
   keyword: '',
   status: null,
   pageNum: 1,
@@ -142,7 +142,7 @@ const handleEdit = (id: number) => {
 }
 
 // 提交新增任务
-const handleAddSubmit = async (formData: SaveJobRequest) => {
+const handleAddSubmit = async (formData: SaveJobDTO) => {
   try {
     await createJobApi(formData);
     addDialogVisible.value = false
@@ -153,7 +153,7 @@ const handleAddSubmit = async (formData: SaveJobRequest) => {
 }
 
 // 提交编辑任务
-const handleEditSubmit = async (formData: EditJobRequest) => {
+const handleEditSubmit = async (formData: SaveJobDTO) => {
   try {
     await editJobApi(formData)
     editDialogVisible.value = false
@@ -170,7 +170,7 @@ const handleDelete = async (id: string) => {
 }
 
 // 状态变更处理
-const handleStatusChange = async (row: GetQuartzTasksVo) => {
+const handleStatusChange = async (row: GetQuartzTasksVO) => {
   if (row.status === 1) {
     await startJobApi(row.id)
   } else {
@@ -180,7 +180,7 @@ const handleStatusChange = async (row: GetQuartzTasksVo) => {
 }
 
 // 查看执行记录
-const handleViewRecords = (row: GetQuartzTasksVo) => {
+const handleViewRecords = (row: GetQuartzTasksVO) => {
   // 路由由后端菜单驱动, 菜单未配置时 push 按 name 跳转会直接抛异常
   if (router.hasRoute('quartzRecord')) {
     router.push({ name: 'quartzRecord', query: { id: row.id } })

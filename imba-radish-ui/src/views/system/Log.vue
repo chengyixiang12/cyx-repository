@@ -83,16 +83,16 @@
 import ListPage from '@/components/layout/ListPage.vue'
 import { ref, onMounted } from 'vue'
 import { getLogsApi, deleteLogApi } from '@/api/log'
-import type { LogsRequest, LogsVo } from '@/types/log'
+import type { LogDTO, LogsVO } from '@/types/log'
 import { useRouter } from 'vue-router'
 
 const loading = ref(false)
-const logList = ref<LogsVo[]>([])
+const logList = ref<LogsVO[]>([])
 const total = ref(0)
 const router = useRouter()
 
 // 搜索表单
-const searchForm = ref<LogsRequest>({
+const searchForm = ref<LogDTO>({
     keyword: '',
     requestMethod: '',
     statusCode: null,
@@ -143,7 +143,7 @@ const loadLogs = async () => {
 }
 
 // 查看日志详情
-const handleView = (row: LogsVo) => {
+const handleView = (row: LogsVO) => {
     router.push({ name: 'logDetail', query: { id: row.id } })
 }
 

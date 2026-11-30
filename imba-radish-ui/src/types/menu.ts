@@ -13,7 +13,7 @@ export interface MenuItem {
   children?: MenuItem[];
 }
 
-export interface GetMenuListVo {
+export interface GetMenuListVO {
   id: string;
   name: string;
   type: string;
@@ -26,10 +26,10 @@ export interface GetMenuListVo {
   component: string;
   hasChild: boolean;
   parentId: string;
-  children?: GetMenuListVo[];
+  children?: GetMenuListVO[];
 }
 
-export interface GetMenuListRequest {
+export interface GetMenuListDTO {
   pageNum: number;
   pageSize: number;
   keyword: string;
@@ -44,7 +44,7 @@ export enum MenuType {
   Button = 2
 }
 
-export interface GetMenuVo {
+export interface GetMenuVO {
   id: string;
   parentId: string;
   name: string;
@@ -59,7 +59,9 @@ export interface GetMenuVo {
   remark: string;
 }
 
-export interface SaveMenuRequest {
+export interface SaveMenuDTO {
+  /** 编辑时必传，新增时不传 */
+  id?: string | null;
   parentId?: string | null;
   name: string;
   path: string;
@@ -72,33 +74,19 @@ export interface SaveMenuRequest {
   remark?: string;
 }
 
-export interface EditMenuRequest {
-  id: string | null;
-  parentId?: string | null;
-  name: string;
-  path: string;
-  component: string;
-  icon: string;
-  type: string;
-  sortOrder: number;
-  visible: number;
-  quickEntryFlag?: number;
-  remark?: string;
-}
-
-export interface GetSelectMenuVo {
+export interface GetSelectMenuVO {
   id: string;
   name: string;
 }
 
-export interface GetMenuTreeVo {
+export interface GetMenuTreeVO {
   id: string;
   name: string;
   parentId: string;
-  children: GetMenuTreeVo[];
+  children: GetMenuTreeVO[];
 }
 
-export interface GetAssignedMenuVo {
+export interface GetAssignedMenuVO {
   id: string;
 }
 
@@ -116,7 +104,7 @@ export interface PageMenuTreeVO {
   hasChild: boolean | null
 }
 
-export interface PageMenuTreeRequest extends PageRequest {
+export interface PageMenuTreeDTO extends PageRequest {
   keyword?: string | null;
   status?: string | null;
   type?: string | null;

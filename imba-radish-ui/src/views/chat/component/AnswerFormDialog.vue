@@ -20,12 +20,12 @@
 import { ref, onMounted } from 'vue'
 import type { FormInstance } from 'element-plus'
 import { getTitleApi } from '@/api/dialogueHistory'
-import { GetTitleVo } from '@/types/dialogueHistory';
+import { GetTitleVO } from '@/types/dialogueHistory';
 
 const emit = defineEmits(['submit']);
 const formRef = ref<FormInstance>();
 const submitLoading = ref(false);
-const formData = ref<GetTitleVo>({
+const formData = ref<GetTitleVO>({
     id: null,
     title: null
 });

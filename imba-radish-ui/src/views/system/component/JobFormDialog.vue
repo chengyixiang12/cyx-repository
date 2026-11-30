@@ -115,7 +115,7 @@ import { ElMessage } from 'element-plus'
 import CronGenerate from './CronGenerate.vue'
 import { Calendar } from '@element-plus/icons-vue'
 import { getJobApi } from '@/api/quartz'
-import { GetJobVo } from '@/types/quartz'
+import { GetJobVO } from '@/types/quartz'
 
 // 表单引用
 const formRef = ref<FormInstance>()
@@ -124,7 +124,7 @@ const submitLoading = ref(false)
 const showCronDrawer = ref(false)
 
 // 表单数据
-const formData = ref<GetJobVo>({
+const formData = ref<GetJobVO>({
   id: '',
   jobName: '',
   jobGroup: 'default',

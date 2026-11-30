@@ -117,12 +117,12 @@ import TraceDrawer from './components/TraceDrawer.vue'
 import { computed, ref, onMounted } from 'vue'
 import { getApproverOptionsApi, getMyWorkflowInstancesApi, startWorkflowApi } from '@/api/workflow'
 import { getDictMapApi } from '@/api/dictData'
-import type { WfInstancesVo, WfUserOptionVo } from '@/types/workflow'
+import type { WfInstancesVO, WfUserOptionVO } from '@/types/workflow'
 import { showMessage } from '@/utils/message'
 
 const loading = ref(false)
 const submitting = ref(false)
-const instanceList = ref<WfInstancesVo[]>([])
+const instanceList = ref<WfInstancesVO[]>([])
 const total = ref(0)
 
 // 搜索表单
@@ -167,7 +167,7 @@ const loadInstances = async () => {
 
 // ---------- 发起流程 ----------
 const startDialogVisible = ref(false)
-const approverOptions = ref<WfUserOptionVo[]>([])
+const approverOptions = ref<WfUserOptionVO[]>([])
 const startForm = ref({
     processKey: '',
     processName: '',
@@ -268,7 +268,7 @@ const submitStart = async () => {
 const traceVisible = ref(false)
 const traceInstanceId = ref<string | undefined>(undefined)
 
-const openTrace = (row: WfInstancesVo) => {
+const openTrace = (row: WfInstancesVO) => {
     traceInstanceId.value = row.id
     traceVisible.value = true
 }

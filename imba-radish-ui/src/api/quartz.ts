@@ -1,5 +1,5 @@
 import { PaginatedData } from '@/types/api';
-import { EditJobRequest, GetJobVo, GetQuartzTasksRequest, GetQuartzTasksVo, SaveJobRequest } from '@/types/quartz';
+import { SaveJobDTO, GetJobVO, GetQuartzTasksDTO, GetQuartzTasksVO } from '@/types/quartz';
 import { get, put, post, del } from '@/utils/http'
 
 /**
@@ -7,8 +7,8 @@ import { get, put, post, del } from '@/utils/http'
  * @param data 
  * @returns 
  */
-export async function getQuartzTasksApi(data: GetQuartzTasksRequest): Promise<PaginatedData<GetQuartzTasksVo>> {
-    const res = await post<PaginatedData<GetQuartzTasksVo>>('/scheduleJob/getQuartzTasks', data, { flag: true });
+export async function getQuartzTasksApi(data: GetQuartzTasksDTO): Promise<PaginatedData<GetQuartzTasksVO>> {
+    const res = await post<PaginatedData<GetQuartzTasksVO>>('/scheduleJob/getQuartzTasks', data, { flag: true });
     return res.data;
 }
 
@@ -42,7 +42,7 @@ export async function parseCronApi(cron: string): Promise<string[]> {
  * 新增任务
  * @param data 
  */
-export async function createJobApi(data: SaveJobRequest): Promise<void> {
+export async function createJobApi(data: SaveJobDTO): Promise<void> {
   await post('/scheduleJob/createJob', data, { flag: true });
 }
 
@@ -51,8 +51,8 @@ export async function createJobApi(data: SaveJobRequest): Promise<void> {
  * @param id 任务id
  * @returns 
  */
-export async function getJobApi(id: number): Promise<GetJobVo> {
-  const res = await get<GetJobVo>('/scheduleJob/getJob', { flag: true, params: { id } });
+export async function getJobApi(id: number): Promise<GetJobVO> {
+  const res = await get<GetJobVO>('/scheduleJob/getJob', { flag: true, params: { id } });
   return res.data;
 }
 
@@ -60,7 +60,7 @@ export async function getJobApi(id: number): Promise<GetJobVo> {
  * 修改任务
  * @param data 
  */
-export async function editJobApi(data: EditJobRequest): Promise<void> {
+export async function editJobApi(data: SaveJobDTO): Promise<void> {
   await put('/scheduleJob/editJob', data, { flag: true });
 }
 

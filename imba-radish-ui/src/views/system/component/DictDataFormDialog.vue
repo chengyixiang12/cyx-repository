@@ -46,7 +46,7 @@
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
-import { SaveDictDataRequest } from '@/types/dictData'
+import { SaveDictDataDTO } from '@/types/dictData'
 import { getDictDataApi } from '@/api/dictData'
 
 interface FatherParam {
@@ -63,7 +63,7 @@ const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>('visible', { default: false })
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
-const formData = ref<SaveDictDataRequest>({
+const formData = ref<SaveDictDataDTO>({
     sortOrder: null,
     label: '',
     value: '',

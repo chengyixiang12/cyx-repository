@@ -93,7 +93,7 @@
 import { onMounted, ref } from 'vue'
 import type { Component } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
-import type { GetMenuVo, GetSelectMenuVo } from '@/types/menu'
+import type { GetMenuVO, GetSelectMenuVO } from '@/types/menu'
 import { getMenuApi, getSelectMenu } from '@/api/menu'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
@@ -136,7 +136,7 @@ const visible = defineModel<boolean>('visible', { default: false })
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
-const formData = ref<GetMenuVo>({
+const formData = ref<GetMenuVO>({
   id: '',
   parentId: '',
   name: '',
@@ -161,7 +161,7 @@ const rules: FormRules = {
   parentId: [{ required: true, message: '请选择父级菜单', trigger: 'blur' }],
 }
 
-const menuParentData = ref<GetSelectMenuVo[]>([])
+const menuParentData = ref<GetSelectMenuVO[]>([])
 
 const treeProps = {
   value: 'id',

@@ -35,7 +35,7 @@
 import { ref, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getDeptApi, getDeptTreeApi } from '@/api/dept'
-import { DeptTreeVo, DeptVo } from '@/types/dept'
+import { DeptTreeVO, DeptVO } from '@/types/dept'
 
 interface FatherParam {
   isAdd?: boolean;
@@ -50,7 +50,7 @@ const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>('visible', { default: false })
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
-const formData = ref<DeptVo>({
+const formData = ref<DeptVO>({
   id: null,
   name: '',
   sortOrder: null,
@@ -110,7 +110,7 @@ const loadDeptTree = async () => {
 }
 
 // 部门搜索过滤
-const filterNode = (value: string, data: DeptTreeVo) => {
+const filterNode = (value: string, data: DeptTreeVO) => {
   if (!value) return true
   return data.name.toLowerCase().includes(value.toLowerCase())
 }

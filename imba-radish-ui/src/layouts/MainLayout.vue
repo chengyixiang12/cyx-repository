@@ -130,7 +130,7 @@ import {
     Upload
 } from '@element-plus/icons-vue'
 import { clearCache } from '../utils/clearCache'
-import { UserInfoVo } from '@/types/login'
+import { UserInfoVO } from '@/types/login'
 import { logouted } from '@/api/login'
 import { ElTooltip, ElMessageBox, ElNotification } from 'element-plus'
 import type { MenuItem } from '@/types/menu'
@@ -172,7 +172,7 @@ const cachedTabs = ref<CachedTabsType[]>([
 ])
 
 // 用户信息
-const userInfo: UserInfoVo = JSON.parse(sessionStorage.getItem('userInfo') || '');
+const userInfo: UserInfoVO = JSON.parse(sessionStorage.getItem('userInfo') || '');
 
 const toggleCollapse = () => {
     isCollapsed.value = !isCollapsed.value

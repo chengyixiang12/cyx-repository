@@ -108,8 +108,8 @@ import { Upload, Delete } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules, UploadProps } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { updatePasswordApi, getUserApi, editSelfApi } from '@/api/user'
-import { GetUserVo } from '@/types/user'
-import { UserInfoVo } from '@/types/login'
+import { GetUserVO } from '@/types/user'
+import { UserInfoVO } from '@/types/login'
 import { downloadFileApi, uploadFileApi } from '@/api/file'
 import { getPublicKeyApi } from '@/api/auth'
 import { RSAUtil } from '@/utils/rsa'
@@ -125,7 +125,7 @@ const passwordFormRef = ref<FormInstance>()
 const activeTab = ref('basic')
 
 // 用户信息表单
-const profileForm = ref<GetUserVo>({
+const profileForm = ref<GetUserVO>({
   id: '',
   username: null,
   nickname: null,
@@ -274,7 +274,7 @@ const resetPasswordForm = (formEl: FormInstance | undefined) => {
 
 // 获取用户信息：头像加载独立处理，避免头像文件丢失时整页初始化被判为失败
 const getUserInfo = async () => {
-  const userInfo: UserInfoVo = JSON.parse(sessionStorage.getItem('userInfo') || '{}')
+  const userInfo: UserInfoVO = JSON.parse(sessionStorage.getItem('userInfo') || '{}')
   try {
     const res = await getUserApi(userInfo.id)
     profileForm.value = res

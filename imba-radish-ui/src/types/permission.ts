@@ -1,19 +1,19 @@
-export interface GetAllPermissionVo {
+export interface GetAllPermissionVO {
     id: string,
     name: string
 }
 
-export interface GetAssignPerVo {
+export interface GetAssignPerVO {
     id: string,
     name: string
 }
 
-export interface SetPermissionsRequest {
+export interface SetPermissionsDTO {
     roleId: string | null,
     permissionIds: string[]
 }
 
-export interface PermissionsVo {
+export interface PermissionsVO {
     id: string,
     code: string | null,
     name: string | null,
@@ -22,7 +22,7 @@ export interface PermissionsVo {
     description: string | null
 }
 
-export interface PermissionsRequest {
+export interface PermissionsDTO {
     keyword: string | null,
     pageNum: number,
     pageSize: number,
@@ -30,7 +30,9 @@ export interface PermissionsRequest {
     type: string | null
 }
 
-export interface SavePermissionRequest {
+export interface SavePermissionDTO {
+    /** 编辑时必传，新增时不传 */
+    id?: string | null,
     name: string,
     code: string,
     type: string,
@@ -38,17 +40,7 @@ export interface SavePermissionRequest {
     description: string | null
 }
 
-export interface EditPermissionRequest {
-    id: string | null,
-    name: string,
-    code: string,
-    type: string,
-    status: number,
-    description: string | null
-
-}
-
-export interface GetPermissionVo {
+export interface GetPermissionVO {
     id: string,
     name: string,
     code: string,

@@ -1,4 +1,4 @@
-import { RegisterRequest } from '@/types/register'
+import { RegisterDTO } from '@/types/register'
 import { get, post } from '@/utils/http'
 
 /**
@@ -13,6 +13,6 @@ export async function sendRegistCaptchaApi(email: string | null) {
  * 
  * @param data 
  */
-export async function registerApi(data: RegisterRequest) {
+export async function registerApi(data: RegisterDTO) {
     await post('/auth/register', data, { flag: false })
 }

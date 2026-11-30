@@ -3,7 +3,7 @@ import { PageRequest } from "./api";
 /**
  * 保存用户的请求参数
  */
-export interface SaveUserRequest {
+export interface SaveUserDTO {
     username: string;
     password: string;
     nickname: string;
@@ -13,7 +13,7 @@ export interface SaveUserRequest {
     roleIds: string[];
 }
 
-export interface EditUserRequest {
+export interface EditUserDTO {
     id: string | null;
     nickname: string | null;
     deptId?: string | null;
@@ -22,7 +22,7 @@ export interface EditUserRequest {
     roleIds?: string[] | null;
 }
 
-export interface GetUserVo {
+export interface GetUserVO {
     id: string;
     username: string | null;
     nickname: string | null;
@@ -45,7 +45,7 @@ export interface UsersVO {
     miniProgramIsOnline: number;
 }
 
-export interface EditSelfRequest {
+export interface EditSelfDTO {
     nickname: string | null;
     email: string | null;
     phone: string | null;
