@@ -2,7 +2,7 @@
     <el-dialog :title="isAdd ? '新增字典类型' : '编辑字典类型'" v-model="visible" width="50vw" :close-on-click-modal="false"
         :before-close="handleClose">
         <div class="dialog-body-wrapper">
-            <el-form ref="formRef" :model="formData" :rules="rules" label-width="6vw" label-position="right"
+            <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
                 class="scrollable-form">
                 <el-form-item label="字典名称" prop="dictName">
                     <el-input v-model="formData.dictName" placeholder="请输入字典名称" />

@@ -256,3 +256,47 @@
   border-color: var(--radish-border-light);
   box-shadow: var(--radish-shadow-pop);
 }
+
+/* ============================================================
+   表单弹窗 (紧凑栅格风格, 全站 9 个 FormDialog 共用)
+   label 顶置: 各弹窗 el-form 已统一 label-position="top"
+   ============================================================ */
+.scrollable-form {
+  padding: var(--radish-space-5) var(--radish-space-6);
+}
+
+/* 字段间距按 4 的倍数收紧 */
+.scrollable-form .el-form-item {
+  margin-bottom: var(--radish-space-5);
+}
+.scrollable-form .el-form-item:last-child {
+  margin-bottom: 0;
+}
+
+/* 顶置 label: 加粗 + 主色必填星号 */
+.scrollable-form .el-form-item__label {
+  font-weight: var(--radish-weight-medium);
+  color: var(--radish-text-regular);
+  line-height: var(--radish-leading-tight);
+  padding-bottom: var(--radish-space-2);
+}
+.scrollable-form .el-form-item.is-required:not(.is-no-asterisk) .el-form-item__label-wrap .el-form-item__label::before,
+.scrollable-form .el-form-item.is-required:not(.is-no-asterisk) > .el-form-item__label::before {
+  color: var(--radish-danger);
+}
+
+/* 输入框: focus 主色柔光 (覆盖 Element Plus 默认) */
+.scrollable-form .el-input__wrapper.is-focus,
+.scrollable-form .el-select__wrapper.is-focused,
+.scrollable-form .el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--radish-primary) inset, 0 0 0 3px rgba(79, 110, 242, 0.12) !important;
+}
+
+/* 弹窗底部: 顶部分割线 + 右对齐按钮 */
+.el-dialog__footer {
+  padding: var(--radish-space-4) var(--radish-space-6);
+  border-top: 1px solid var(--radish-border-light);
+}
+.el-dialog__footer .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  min-width: 88px;
+}

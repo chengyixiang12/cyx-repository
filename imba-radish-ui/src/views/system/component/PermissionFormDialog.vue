@@ -2,7 +2,7 @@
 <el-dialog :title="isAdd ? '新增权限' : '编辑权限'" v-model="visible" width="50vw" :close-on-click-modal="false"
     :before-close="handleClose" class="custom-dialog">
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" :rules="rules" label-width="6vw" label-position="right"
+      <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
         class="scrollable-form">
         <el-form-item label="权限名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入权限名称" />

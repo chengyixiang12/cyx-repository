@@ -2,7 +2,7 @@
   <el-dialog :title="isAdd ? '新增任务' : '编辑任务'" v-model="visible" width="50vw" :close-on-click-modal="false"
     :before-close="handleClose">
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" :rules="rules" label-width="6vw" label-position="right"
+      <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
         class="scrollable-form">
         <!-- 任务名称 -->
         <el-form-item label="任务名称" prop="jobName">

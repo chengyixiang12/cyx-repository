@@ -2,7 +2,7 @@
 <el-dialog title="重命名" v-model="visible" width="50vw" :close-on-click-modal="false"
     :before-close="handleClose">
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" label-width="6vw" label-position="right"
+      <el-form ref="formRef" :model="formData" label-position="top"
         class="scrollable-form">
         <el-form-item label="标题" prop="title">
           <el-input v-model="formData.title" placeholder="请输入标题" />
@@ -86,11 +86,4 @@ onMounted(() => {
   border-radius: var(--radish-radius-sm);
 }
 
-.scrollable-form {
-  padding: 25px;
-}
-
-.el-form-item {
-  margin-bottom: 20px;
-}
-</style>
+/* 表单间距与 padding 已收敛到 theme.css 的全局 .scrollable-form, 此处不再重复 */</style>

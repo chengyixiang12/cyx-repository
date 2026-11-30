@@ -167,17 +167,8 @@ body {
   padding-right: 10px;
 }
 
-.scrollable-form {
-  padding: 25px;
-}
-
-.scrollable-form .el-form-item {
-  margin-bottom: 20px;
-}
-
-.scrollable-form .el-form-item:last-child {
-  margin-bottom: 0;
-}
+/* 表单弹窗样式 (.scrollable-form / .el-dialog__footer) 已收敛到 theme.css,
+   此处不再重复定义, 避免加载顺序覆盖令牌值 */
 
 .dialog-footer {
   display: flex;

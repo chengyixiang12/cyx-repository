@@ -2,7 +2,7 @@
   <el-dialog :title="dialogTitle" v-model="dialogVisible" width="50vw" :close-on-click-modal="false"
     @closed="handleClose">
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="5vw" label-position="right" class="scrollable-form">
+      <el-form ref="formRef" :model="formData" :rules="formRules" label-position="top" class="scrollable-form">
 
       <el-form-item label="用户名" prop="username" v-if="isAdd">
         <el-input v-model="formData.username" placeholder="请输入用户名" />

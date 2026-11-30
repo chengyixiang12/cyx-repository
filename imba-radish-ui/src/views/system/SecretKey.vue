@@ -13,7 +13,7 @@
         </el-table-column>
         <el-table-column prop="type" label="密钥类型" align="center" min-width="120">
           <template #default="scope">
-            {{ typeMap[scope.row.type] || '未知类型' }}
+            {{ typeMap[String(scope.row.type)] || '未知类型' }}
           </template>
         </el-table-column>
         <el-table-column prop="secretType" label="算法" align="center" min-width="80">
@@ -64,8 +64,9 @@
   <el-dialog v-model="dialogVisible" title="生成密钥" width="480px" :close-on-click-modal="false">
     <el-form ref="formRef" :model="generateForm" :rules="formRules" label-width="100px">
       <el-form-item label="密钥类型" prop="type">
-        <el-select v-model="generateForm.type" placeholder="请选择密钥类型" style="width: 100%">
-          <el-option v-for="(label, key) in typeMap" :key="key" :label="label" :value="key" />
+        <el-select v-model="generateForm.type" placeholder="请选择密钥类型" style="width: 100%"
+          :disabled="Object.keys(typeMap).length === 0">
+          <el-option v-for="(label, key) in typeMap" :key="key" :label="label" :value="Number(key)" />
         </el-select>
       </el-form-item>
       <el-form-item label="算法" prop="secretType">
@@ -92,6 +93,8 @@
 import ListPage from '@/components/layout/ListPage.vue'
 import { ref, onMounted, reactive } from 'vue'
 import { getSecretKeyListApi, generateKeyApi } from '@/api/secretKey'
+import { getDictMapApi } from '@/api/dictData'
+import { showMessage } from '@/utils/message'
 import type { GetSecretKeyListDTO, SysSecretKeyVO, GenerateKeyDTO } from '@/types/secretKey'
 import { SECRET_TYPE_MAP, SECRET_TYPE_OPTIONS } from '@/types/secretKey'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -108,10 +111,9 @@ const searchForm = ref<GetSecretKeyListDTO>({
   pageSize: 10
 })
 
-// 密钥用途类型映射（与后端 KeyTypeEnum 对应）
-const typeMap: Record<number, string> = {
-  0: '用户密码密钥'
-}
+// 密钥用途类型字典（value -> label），与后端共用 key_type 字典
+const KEY_TYPE_DICT = 'key_type'
+const typeMap = ref<Record<string, string>>({})
 
 const generateForm = reactive<GenerateKeyDTO>({
   type: 0,
@@ -139,8 +141,8 @@ const handleOpenGenerateDialog = (type?: number) => {
     // 单行生成：预填该行用途类型
     generateForm.type = type
   } else {
-    // 点"生成密钥"按钮：默认选第一个类型
-    const types = Object.keys(typeMap).map(Number)
+    // 点"生成密钥"按钮：默认选字典第一个类型
+    const types = Object.keys(typeMap.value).map(Number)
     generateForm.type = types.length > 0 ? types[0] : 0
   }
   generateForm.secretType = '1' // 默认 RSA
@@ -180,7 +182,18 @@ const tableRowClassName = ({ rowIndex }: { rowIndex: number }) => {
   return rowIndex % 2 === 0 ? 'even-row' : 'odd-row'
 }
 
-onMounted(() => {
+// 加载密钥用途类型字典（前端下拉与列表回显共用）
+const loadTypeDict = async () => {
+  try {
+    typeMap.value = await getDictMapApi(KEY_TYPE_DICT)
+  } catch (error) {
+    console.error('加载密钥用途类型字典失败:', error)
+    showMessage('密钥用途类型字典加载失败', 'warning')
+  }
+}
+
+onMounted(async () => {
+  await loadTypeDict()
   loadKeyList()
 })
 </script>
