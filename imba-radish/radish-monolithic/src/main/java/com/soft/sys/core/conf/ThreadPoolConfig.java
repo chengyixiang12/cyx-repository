@@ -19,7 +19,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 public class ThreadPoolConfig {
 
     /**
-     * flowable线程池
+     * 应用异步任务线程池
      * @return
      */
     @Bean(name = "applicationTaskExecutor")

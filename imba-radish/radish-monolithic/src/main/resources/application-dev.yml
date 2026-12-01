@@ -117,9 +117,6 @@ logging:
     # Mapper SQL 日志（打印 SQL 语句，方便调试）
     com.soft.sys.mapper: debug
     com.soft.module.mapper: debug
-
-    # Flowable 工作流引擎
-    org.flowable.job.service.impl.asyncexecutor: info
   config: classpath:logback-spring.xml
 # 临时文件存储路径
 tmp:
@@ -165,26 +162,6 @@ management:
 websocket:
   allowed-origins:
     - "*"
-# flowable
-flowable:
-  database-schema-update: true
-  check-process-definitions: true
-  idm:
-    # 禁用身份认证
-    enabled: false
-  # 禁用事件触发
-  eventregistry:
-    enabled: false
-  # 保留基础的历史记录
-  history-level: activity
-  db-history-used: false
-  cmmn:
-    async:
-      executor:
-        # 将轮询间隔从默认的 100ms 调整为 1~5 秒（根据业务需求）
-        default-async-job-acquire-wait-time: 2s
-        # 每次拉取的最大作业数量（减少频繁查询）
-        max-timer-jobs-per-acquisition: 20
 # 系统配置
 radish:
   captcha:

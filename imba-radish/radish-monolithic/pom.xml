@@ -15,7 +15,7 @@
     <!--
         版本一律由父 POM 的 dependencyManagement 管理，此处不写 version。
         lombok / spring-boot-starter-logging / spring-boot-starter-test 由父 POM 统一提供。
-        flowable 与 easyexcel 的 exclusions 已在父 POM 定义，此处不要重复声明。
+        easyexcel 的 exclusions 已在父 POM 定义，此处不要重复声明。
     -->
     <dependencies>
         <!-- ==================== 内部模块 ==================== -->
@@ -106,10 +106,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-batch</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowable</groupId>
-            <artifactId>flowable-spring-boot-starter-process</artifactId>
         </dependency>
 
         <!-- ==================== AI ==================== -->

@@ -59,7 +59,7 @@ mvn test -Dtest=YourTestClass -DfailIfNoTests=false
 
 ## Architecture Overview
 
-**Tech Stack**: Spring Boot 4.0.7 / Java 21 / MyBatis Plus 3.5.16 / Spring Security / WebSocket / Redis / RabbitMQ / Minio / Flyway / Flowable 7.2 / Spring AI 2.0.0 (DeepSeek) / Quartz / Spring Modulith 1.4.9
+**Tech Stack**: Spring Boot 4.0.7 / Java 21 / MyBatis Plus 3.5.16 / Spring Security / WebSocket / Redis / RabbitMQ / Minio / Flyway / Spring AI 2.0.0 (DeepSeek) / Quartz / Spring Modulith 1.4.9
 
 ### Package Layout
 
