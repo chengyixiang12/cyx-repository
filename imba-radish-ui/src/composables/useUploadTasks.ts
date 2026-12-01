@@ -57,8 +57,7 @@ let listenersBound = false
 export const isTerminal = (status: TaskStatus) => status === 'done' || status === 'failed' || status === 'cancelled'
 export const canRetry = (status: TaskStatus) => status === 'failed' || status === 'cancelled'
 
-/** Badge 展示任务列表总数；tooltip 用进行中数量补充语义 */
-const taskCount = computed(() => tasks.value.length)
+/** 进行中任务数: 顶栏红点与 tooltip 共用 (全部结束后红点自动消失) */
 const activeTaskCount = computed(() => tasks.value.filter(task => !isTerminal(task.status)).length)
 const summaryText = computed(() => {
   const running = activeTaskCount.value
@@ -417,7 +416,6 @@ export function useUploadTasks() {
     panelVisible,
     collapsed,
     dragOver,
-    taskCount,
     activeTaskCount,
     summaryText,
     successVersion,

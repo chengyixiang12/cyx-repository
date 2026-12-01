@@ -329,17 +329,18 @@ onMounted(() => {
 .config-options {
   background-color: var(--radish-fill);
   border-radius: var(--radish-radius-sm);
-  padding: 12px;
-  margin-bottom: 15px;
+  padding: var(--radish-space-4);
+  margin-bottom: var(--radish-space-5);
   height: auto;
-  max-height: 30vh;
+  /* 抬高上限，避免选项稍多就出现内部滚动条（原 30vh 会截断「指定」那一行的选项） */
+  max-height: 42vh;
   overflow: auto;
 }
 
 .config-option {
   display: block;
-  margin-bottom: 8px;
-  padding: 6px 0;
+  margin-bottom: var(--radish-space-3);
+  padding: var(--radish-space-2) 0;
   line-height: 1.4;
   font-size: var(--radish-font-sm);
 }
@@ -349,21 +350,22 @@ onMounted(() => {
   margin: 0 6px;
 }
 
-::v-deep .el-input-number {
+:deep(.el-input-number) {
   width: 100px;
   height: 26px;
 }
 
 .specific-values {
-  margin-top: 8px;
+  margin-top: var(--radish-space-3);
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  row-gap: 6px;
+  gap: var(--radish-space-2);
+  row-gap: var(--radish-space-2);
 }
 
+/* 与配置区拉开距离：父子/相邻兄弟的 margin 会折叠，这里取最大值决定最终间距 */
 .expression-area {
-  margin-top: 16px;
+  margin-top: var(--radish-space-8);
 }
 
 .section-title {
@@ -389,7 +391,7 @@ onMounted(() => {
 }
 
 .next-runs {
-  margin-top: 16px;
+  margin-top: var(--radish-space-4);
 }
 
 .run-time-list {
@@ -425,8 +427,8 @@ onMounted(() => {
 /* 响应式调整 */
 @media (max-width: 768px) {
   .config-options {
-    padding: 10px;
-    max-height: 22vh;
+    padding: var(--radish-space-3);
+    max-height: 30vh;
   }
 
   .config-option {
@@ -439,7 +441,7 @@ onMounted(() => {
     width: 60px;
   }
 
-  ::v-deep .el-input-number {
+  :deep(.el-input-number) {
     width: 60px;
     height: 24px;
   }
@@ -452,8 +454,8 @@ onMounted(() => {
 
 @media (max-width: 480px) {
   .config-options {
-    padding: 8px;
-    max-height: 20vh;
+    padding: var(--radish-space-2);
+    max-height: 26vh;
   }
 
   .config-option {
@@ -464,12 +466,12 @@ onMounted(() => {
     width: 55px;
   }
 
-  ::v-deep .el-input-number {
+  :deep(.el-input-number) {
     width: 55px;
     height: 22px;
   }
 
-  ::v-deep .el-input-number__input {
+  :deep(.el-input-number__input) {
     font-size: var(--radish-font-xs);
   }
 }

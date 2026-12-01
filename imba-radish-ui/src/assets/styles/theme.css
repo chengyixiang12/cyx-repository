@@ -258,6 +258,36 @@
   box-shadow: var(--radish-shadow-pop);
 }
 
+/* 下拉菜单项: 放大字号与点击区域 (顶栏头像 / 标签页 / 卡片操作全站统一)
+   下拉挂载到 body, 需定义在全局; hover 走主题主色, 不落 Element 默认蓝 */
+.el-dropdown-menu {
+  min-width: 140px;
+  padding: var(--radish-space-1) 0;
+}
+.el-dropdown-menu__item {
+  min-height: 40px;
+  padding: var(--radish-space-2) var(--radish-space-4);
+  font-size: var(--radish-font-md);
+  line-height: 1;
+  border-radius: var(--radish-radius-sm);
+  transition: background-color var(--radish-transition), color var(--radish-transition);
+}
+.el-dropdown-menu__item .el-icon {
+  font-size: var(--radish-font-lg);
+  margin-right: var(--radish-space-2);
+}
+.el-dropdown-menu__item:not(.is-disabled):hover,
+.el-dropdown-menu__item:not(.is-disabled):focus {
+  background-color: var(--radish-primary-light-9);
+  color: var(--radish-primary);
+}
+
+/* 确认弹窗按钮: 与弹窗底部按钮同规格, 避免偏小 */
+.el-message-box__btns .el-button {
+  min-width: 88px;
+  font-size: var(--radish-font-base);
+}
+
 /* ============================================================
    表单弹窗 (紧凑栅格风格, 全站 9 个 FormDialog 共用)
    label 顶置: 各弹窗 el-form 已统一 label-position="top"
@@ -274,15 +304,19 @@
   margin-bottom: 0;
 }
 
-/* 顶置 label: 加粗 + 主色必填星号 */
-.scrollable-form .el-form-item__label {
+/* 顶置 label: 加粗 + 主色必填星号
+   弹窗 .scrollable-form 与页面内 .radish-form 共用, 保证同一套视觉 */
+.scrollable-form .el-form-item__label,
+.radish-form .el-form-item__label {
   font-weight: var(--radish-weight-medium);
   color: var(--radish-text-regular);
   line-height: var(--radish-leading-tight);
   padding-bottom: var(--radish-space-2);
 }
 .scrollable-form .el-form-item.is-required:not(.is-no-asterisk) .el-form-item__label-wrap .el-form-item__label::before,
-.scrollable-form .el-form-item.is-required:not(.is-no-asterisk) > .el-form-item__label::before {
+.scrollable-form .el-form-item.is-required:not(.is-no-asterisk) > .el-form-item__label::before,
+.radish-form .el-form-item.is-required:not(.is-no-asterisk) .el-form-item__label-wrap .el-form-item__label::before,
+.radish-form .el-form-item.is-required:not(.is-no-asterisk) > .el-form-item__label::before {
   color: var(--radish-danger);
 }
 
@@ -299,5 +333,32 @@
   border-top: 1px solid var(--radish-border-light);
 }
 .el-dialog__footer .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  min-width: 88px;
+}
+
+/* ============================================================
+   页面内表单 (.radish-form, 与弹窗表单同款紧凑栅格)
+   用法: <el-form class="radish-form" label-position="top">
+   与 .scrollable-form 共用上面的顶置 label / 必填星号样式
+   ============================================================ */
+.radish-form .el-form-item {
+  margin-bottom: var(--radish-space-5);
+}
+.radish-form .el-form-item:last-child {
+  margin-bottom: 0;
+}
+.radish-form .el-form-item__label {
+  font-size: var(--radish-font-sm);
+}
+
+/* 页面表单底部: 顶部分割线 + 右对齐, 主按钮与弹窗/确认框同规格 */
+.radish-form__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--radish-space-3);
+  padding-top: var(--radish-space-4);
+  border-top: 1px solid var(--radish-border-light);
+}
+.radish-form__footer .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
   min-width: 88px;
 }

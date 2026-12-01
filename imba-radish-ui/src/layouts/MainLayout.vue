@@ -19,10 +19,9 @@
                 </div>
                 <el-tooltip :content="uploadTooltip" placement="bottom" effect="light">
                     <div class="upload-entry" @click="togglePanel">
-                        <el-badge v-if="taskCount > 0" :value="taskCount" :max="99" type="primary"
-                            class="upload-entry__badge" />
                         <el-icon class="upload-icon">
                             <Upload />
+                            <span v-if="activeTaskCount > 0" class="upload-dot"></span>
                         </el-icon>
                     </div>
                 </el-tooltip>
@@ -148,8 +147,8 @@ import UploadTaskPanel from '@/components/UploadTaskPanel.vue'
 
 const router = useRouter()
 const { avatarUrl, refreshAvatar } = useAvatar()
-// 顶栏图标 / 徽章 / 全局任务面板共用同一份上传队列
-const { taskCount, activeTaskCount, togglePanel, resetUploadTasks } = useUploadTasks()
+// 顶栏图标 / 红点 / 全局任务面板共用同一份上传队列
+const { activeTaskCount, togglePanel, resetUploadTasks } = useUploadTasks()
 const uploadTooltip = computed(() =>
     activeTaskCount.value > 0 ? `上传任务（${activeTaskCount.value} 个进行中）` : '上传任务'
 )
@@ -281,8 +280,7 @@ const handleLogout = async () => {
             {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
-                type: 'warning',
-                buttonSize: 'small'
+                type: 'warning'
             }
         )
         logout()
@@ -519,21 +517,17 @@ onMounted(() => {
 }
 
 /* ---------- 顶栏图标 ---------- */
-/* 上传入口: Badge 数字在图标左侧, 点击整块切换任务面板 */
+/* 上传入口: 进行中时在图标左上方显示小红点, 点击整块切换任务面板 */
 .upload-entry {
     display: inline-flex;
     align-items: center;
-    gap: var(--radish-space-2);
     margin-right: 16px;
     cursor: pointer;
     vertical-align: middle;
 }
 
-.upload-entry__badge {
-    flex-shrink: 0;
-}
-
 .upload-icon {
+    position: relative;
     font-size: var(--radish-font-xl);
     color: var(--radish-text-regular);
     transition: color 0.25s;
@@ -577,11 +571,11 @@ onMounted(() => {
     color: var(--radish-primary);
 }
 
-/* 小红点样式 */
-.message-dot {
+/* 顶栏图标小红点: 共用视觉规格, 消息在右上 / 上传在左上 */
+.message-dot,
+.upload-dot {
     position: absolute;
     top: -3px;
-    right: -3px;
     width: 8px;
     height: 8px;
     background-color: var(--radish-danger);
@@ -589,6 +583,14 @@ onMounted(() => {
     border: 2px solid var(--radish-bg-card);
     box-sizing: border-box;
     animation: pulse 1.5s infinite;
+}
+
+.message-dot {
+    right: -3px;
+}
+
+.upload-dot {
+    left: -3px;
 }
 
 @keyframes pulse {

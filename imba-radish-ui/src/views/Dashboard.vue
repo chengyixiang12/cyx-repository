@@ -40,36 +40,69 @@
       </div>
     </el-card>
 
-    <!-- 我的待办：仅当当前账号有工作流菜单权限时展示 -->
-    <el-card v-if="hasWorkflowMenu" shadow="hover" class="section-card">
-      <template #header>
-        <div class="card-header">
-          <span>我的待办<span v-if="todoTotal > 0" class="todo-count">（{{ todoTotal }}）</span></span>
-          <el-button v-if="todoPath" type="primary" size="small" plain @click="goTo(todoPath)">
-            查看全部
-          </el-button>
-        </div>
-      </template>
-      <ListSkeleton :loading="todoLoading" :count="todoList.length" />
-      <div v-if="!todoLoading && todoList.length === 0" class="empty-state">
-        <el-icon size="48" class="empty-icon">
-          <Tickets />
-        </el-icon>
-        <p>暂无待办任务</p>
-      </div>
-      <div v-else-if="!todoLoading" class="content-list">
-        <div v-for="item in todoList" :key="item.id" class="content-item" @click="openTodo">
-          <div class="content-title">{{ item.title || item.processName }}</div>
-          <div class="todo-meta">
-            <span>{{ item.processName }}</span>
-            <span class="todo-meta-dot">·</span>
-            <span>发起人：{{ item.startUserNickname || '-' }}</span>
-            <span class="todo-meta-dot">·</span>
-            <span>{{ formatTime(item.arriveTime) }}</span>
+    <!-- 我的待办（左）+ 日历（右）：无工作流权限时日历自动占满整行 -->
+    <el-row :gutter="16" class="todo-row">
+      <el-col v-if="hasWorkflowMenu" :xs="24" :sm="24" :md="12">
+        <el-card shadow="hover" class="fill-card">
+          <template #header>
+            <div class="card-header">
+              <span>我的待办<span v-if="todoTotal > 0" class="todo-count">（{{ todoTotal }}）</span></span>
+              <el-button v-if="todoPath" type="primary" size="small" plain @click="goTo(todoPath)">
+                查看全部
+              </el-button>
+            </div>
+          </template>
+          <!-- 日历选中日期后的筛选条：随时可回到「最近 5 条」视角 -->
+          <div v-if="selectedDate" class="todo-filter-bar">
+            <span class="todo-filter-bar__text">{{ selectedDateLabel }} 的待办 · {{ displayedTodos.length }} 条</span>
+            <el-button link type="primary" @click="clearSelectedDate">显示全部</el-button>
           </div>
-        </div>
-      </div>
-    </el-card>
+          <ListSkeleton :loading="todoLoading" :count="displayedTodos.length" />
+          <div v-if="!todoLoading && displayedTodos.length === 0" class="empty-state">
+            <el-icon size="48" class="empty-icon">
+              <Tickets />
+            </el-icon>
+            <p>{{ todoLoadFailed ? '待办加载失败' : selectedDate ? '该日期暂无待办' : '暂无待办任务' }}</p>
+          </div>
+          <div v-else-if="!todoLoading" class="content-list">
+            <div v-for="item in displayedTodos" :key="item.id" class="content-item" @click="openTodo">
+              <div class="content-title">{{ item.title || item.processName }}</div>
+              <div class="todo-meta">
+                <span>{{ item.processName }}</span>
+                <span class="todo-meta-dot">·</span>
+                <span>发起人：{{ item.startUserNickname || '-' }}</span>
+                <span class="todo-meta-dot">·</span>
+                <span>{{ formatTime(item.arriveTime) }}</span>
+              </div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+
+      <el-col :xs="24" :sm="24" :md="hasWorkflowMenu ? 12 : 24">
+        <el-card shadow="hover" class="fill-card">
+          <template #header>
+            <div class="card-header">
+              <span>日历</span>
+              <span class="card-hint">{{ hasWorkflowMenu ? '圆点标记为待办到达日，点击可筛选' : '可切换月份' }}</span>
+            </div>
+          </template>
+          <el-calendar v-model="calendarDate" class="dashboard-calendar">
+            <template #date-cell="{ data }">
+              <div class="calendar-cell" :class="{
+                'calendar-cell--today': isToday(data.day),
+                'calendar-cell--outside': data.type !== 'current-month',
+                'calendar-cell--selected': selectedDate === data.day,
+                'calendar-cell--clickable': isDateClickable(data.day)
+              }" :title="todoDateTitle(data.day)" @click.stop="onDateClick(data.day)">
+                <span class="calendar-cell__num">{{ Number(data.day.split('-')[2]) }}</span>
+                <span v-if="todoCountOn(data.day) > 0" class="calendar-cell__dot" />
+              </div>
+            </template>
+          </el-calendar>
+        </el-card>
+      </el-col>
+    </el-row>
 
     <!-- 最近对话 + 最近登录（均为当前登录人自己的数据） -->
     <el-row :gutter="16" class="content-row">
@@ -256,22 +289,83 @@ const historyPath = computed(() => allMenuEntries.value.some(item => item.path =
 const todoPath = computed(() => allMenuEntries.value.some(item => item.path === '/todo') ? '/todo' : null)
 const hasWorkflowMenu = computed(() => allMenuEntries.value.some(item => item.path === '/todo' || item.path === '/done'))
 
-// ==================== 我的待办 ====================
+// ==================== 我的待办 + 日历联动 ====================
 
-const todoList = ref<WfTasksVO[]>([])
+// 待办只有「当前未处理」的任务(wf_task.status=1)，规模天然有限，且按 arriveTime
+// 散落在各个历史月份。因此一次拉全量即可覆盖所有月份：日历打点、切月、按日筛选
+// 全部在前端完成，无需按月接口，也避免切一次月份就发一次请求。
+// 极端情况下按页补齐，防止单页装不下时漏标日期；上限做兜底保护。
+const TODO_PAGE_SIZE = 200
+const TODO_MAX_PAGES = 10
+
+const allTodos = ref<WfTasksVO[]>([])
 const todoTotal = ref(0)
 const todoLoading = ref(false)
+const todoLoadFailed = ref(false)
 
-// 首页只展示最近 5 条，完整列表在待办页
+// 后端 arriveTime 可能是空值/异常格式，统一收敛成 YYYY-MM-DD，非法值返回空串
+const toDateKey = (time?: string) => {
+  if (!time) return ''
+  const parsed = dayjs(time)
+  return parsed.isValid() ? parsed.format('YYYY-MM-DD') : ''
+}
+
+// 日期 -> 当日到达的待办数，日历圆点与筛选都基于这份聚合
+const todoCountByDate = computed<Record<string, number>>(() => {
+  const map: Record<string, number> = {}
+  for (const task of allTodos.value) {
+    const key = toDateKey(task.arriveTime)
+    if (key) map[key] = (map[key] || 0) + 1
+  }
+  return map
+})
+
+const todoCountOn = (day: string) => todoCountByDate.value[day] || 0
+
+// 日历当前选中的筛选日期；null 表示未筛选
+const selectedDate = ref<string | null>(null)
+
+// 未筛选时沿用首页习惯只展示最近 5 条；选中日期后展示该日全部，由列表自身滚动
+const displayedTodos = computed<WfTasksVO[]>(() => {
+  if (selectedDate.value) {
+    return allTodos.value.filter(task => toDateKey(task.arriveTime) === selectedDate.value)
+  }
+  return allTodos.value.slice(0, 5)
+})
+
+const selectedDateLabel = computed(() =>
+  selectedDate.value ? dayjs(selectedDate.value).format('M月D日') : ''
+)
+
 const loadTodos = async () => {
   if (!hasWorkflowMenu.value) return
   try {
     todoLoading.value = true
-    const res = await getWorkflowTodosApi({ keyword: '', pageNum: 1, pageSize: 5 })
-    todoList.value = res.records || []
-    todoTotal.value = res.total || 0
+    todoLoadFailed.value = false
+    const collected: WfTasksVO[] = []
+    let pageNum = 1
+    let total = 0
+    let fetched = 0
+    do {
+      const res = await getWorkflowTodosApi({ keyword: '', pageNum, pageSize: TODO_PAGE_SIZE })
+      total = res.total || 0
+      const records = res.records || []
+      collected.push(...records)
+      fetched = records.length
+      pageNum += 1
+    } while (fetched > 0 && collected.length < total && pageNum <= TODO_MAX_PAGES)
+
+    allTodos.value = collected
+    todoTotal.value = total
+    // 数据刷新后若选中日期已无待办，自动清除筛选，避免挂着筛选条却是空列表
+    if (selectedDate.value && todoCountOn(selectedDate.value) === 0) {
+      selectedDate.value = null
+    }
   } catch (error) {
     console.error('加载我的待办失败:', error)
+    todoLoadFailed.value = true
+    allTodos.value = []
+    todoTotal.value = 0
   } finally {
     todoLoading.value = false
   }
@@ -280,6 +374,33 @@ const loadTodos = async () => {
 // 点击待办条目进入待办页（待办页暂无按 id 定位，先统一跳转列表）
 const openTodo = () => {
   if (todoPath.value) router.push(todoPath.value)
+}
+
+// ==================== 日历 ====================
+
+const calendarDate = ref(new Date())
+// 每次渲染都重新取当天, 避免首页长时间不刷新时「今天」标记停在旧日期
+const isToday = (day: string) => day === dayjs().format('YYYY-MM-DD')
+
+// 只有有工作流权限、且当天确实有待办时才可点选
+const isDateClickable = (day: string) => hasWorkflowMenu.value && todoCountOn(day) > 0
+const todoDateTitle = (day: string) => {
+  const count = todoCountOn(day)
+  return count > 0 ? `${day} · ${count} 条待办，点击筛选` : ''
+}
+
+// date-cell 上用 @click.stop 阻断冒泡，避免触发 Element 内置 pickDay；
+// 否则「上/下月」按钮与点击日期都会写 v-model，无法区分「切月」和「筛选」。
+const onDateClick = (day: string) => {
+  if (!isDateClickable(day)) return
+  // 再次点击同一天取消筛选
+  selectedDate.value = selectedDate.value === day ? null : day
+  // 点到相邻月份的日期时同步切月，让选中态留在视野内
+  calendarDate.value = dayjs(day).toDate()
+}
+
+const clearSelectedDate = () => {
+  selectedDate.value = null
 }
 
 // ==================== 最近对话 / 最近登录 ====================
@@ -487,6 +608,129 @@ onMounted(() => {
 
 .todo-meta-dot {
   color: var(--radish-text-placeholder);
+}
+
+/* ============ 待办 + 日历 ============ */
+.todo-row {
+  margin-bottom: var(--radish-space-4);
+}
+
+/* 日历选中日期后的筛选条 */
+.todo-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--radish-space-2);
+  padding: var(--radish-space-2) var(--radish-space-3);
+  border-radius: var(--radish-radius-sm);
+  background: var(--radish-primary-light-9);
+  font-size: var(--radish-font-xs);
+}
+
+.todo-filter-bar__text {
+  color: var(--radish-primary);
+  font-weight: var(--radish-weight-medium);
+}
+
+/* 用 Element 官方变量把日历接到项目令牌上; 压缩单元格让左右两卡等高 */
+.dashboard-calendar {
+  --el-calendar-cell-width: 44px;
+  --el-calendar-border: 1px solid var(--radish-border-light);
+  /* 选中态由 .calendar-cell--selected 自己画: 内置 is-selected 会随上/下月按钮跑到每月 1 号 */
+  --el-calendar-selected-bg-color: transparent;
+  background-color: transparent;
+}
+
+.dashboard-calendar :deep(.el-calendar__header) {
+  padding: var(--radish-space-2) 0 var(--radish-space-3);
+}
+
+.dashboard-calendar :deep(.el-calendar__title) {
+  font-size: var(--radish-font-md);
+  font-weight: var(--radish-weight-medium);
+  color: var(--radish-text-primary);
+}
+
+.dashboard-calendar :deep(.el-calendar__body) {
+  padding: var(--radish-space-2) 0 0;
+}
+
+.dashboard-calendar :deep(.el-calendar-table thead th) {
+  padding: var(--radish-space-2) 0;
+  font-size: var(--radish-font-xs);
+  color: var(--radish-text-secondary);
+}
+
+.dashboard-calendar :deep(.el-calendar-table .el-calendar-day) {
+  padding: 0;
+}
+
+.calendar-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.calendar-cell--clickable {
+  cursor: pointer;
+}
+
+.calendar-cell__num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radish-radius-round);
+  font-size: var(--radish-font-sm);
+  color: var(--radish-text-regular);
+  transition: background-color var(--radish-transition), color var(--radish-transition),
+    box-shadow var(--radish-transition);
+}
+
+/* 有待办到达的日期: 右上角主色小圆点, 具体条数由 hover 提示与筛选条给出 */
+.calendar-cell__dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radish-radius-round);
+  background-color: var(--radish-primary);
+  border: 1px solid var(--radish-bg-card);
+  box-sizing: border-box;
+}
+
+.calendar-cell--outside .calendar-cell__num {
+  color: var(--radish-text-placeholder);
+}
+
+.calendar-cell--clickable:not(.calendar-cell--today):not(.calendar-cell--selected):hover .calendar-cell__num {
+  background-color: var(--radish-primary-light-9);
+  color: var(--radish-primary);
+}
+
+.calendar-cell--today .calendar-cell__num {
+  background-color: var(--radish-primary);
+  color: var(--radish-bg-card);
+  font-weight: var(--radish-weight-medium);
+}
+
+/* 筛选选中日: 主色浅底 + 描边, 与「今天」的实心圆区分 */
+.calendar-cell--selected .calendar-cell__num {
+  background-color: var(--radish-primary-light-9);
+  color: var(--radish-primary);
+  font-weight: var(--radish-weight-semibold);
+  box-shadow: inset 0 0 0 1px var(--radish-primary);
+}
+
+/* 今天同时被选中: 保留实心圆, 外加一圈浅色光环 */
+.calendar-cell--today.calendar-cell--selected .calendar-cell__num {
+  background-color: var(--radish-primary);
+  color: var(--radish-bg-card);
+  box-shadow: 0 0 0 2px var(--radish-primary-light-7);
 }
 
 /* ============ 内容区域 ============ */
