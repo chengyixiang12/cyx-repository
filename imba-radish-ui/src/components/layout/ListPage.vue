@@ -33,6 +33,7 @@
         <div v-if="hasPrefix" class="list-page__prefix">
           <slot name="prefix" />
         </div>
+        <el-divider v-if="hasPrefix" direction="vertical" class="list-page__divider" />
         <div class="list-page__title">
           <slot name="title">{{ title }}</slot>
         </div>
@@ -136,11 +137,18 @@ const hasFooter = computed(() => !!slots.footer)
   flex-shrink: 0;
 }
 
+/* 返回按钮与标题之间的竖线: 与日志详情头部保持一致 */
+.list-page__divider {
+  margin: 0;
+  height: var(--radish-font-md);
+}
+
 .list-page__title {
   display: flex;
   align-items: center;
   gap: var(--radish-space-2);
   font-size: var(--radish-font-md);
+  line-height: 1;
   font-weight: var(--radish-weight-semibold);
   color: var(--radish-text-primary);
   margin-right: auto;

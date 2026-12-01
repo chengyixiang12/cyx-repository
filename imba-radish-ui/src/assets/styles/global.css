@@ -117,6 +117,7 @@ body {
   align-items: center;
   gap: 8px;
   font-size: var(--radish-font-md);
+  line-height: 1;
   font-weight: 600;
   color: var(--radish-text-primary);
 }

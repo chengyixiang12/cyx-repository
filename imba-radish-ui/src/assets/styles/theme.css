@@ -180,7 +180,8 @@
     height: auto;
     padding: 2px 0;
     background: transparent;
-    font-size: var(--radish-font-base);
+    font-size: var(--radish-font-md);
+    line-height: 1;
     font-weight: var(--radish-weight-medium);
     color: var(--radish-text-regular);
     transition: color var(--radish-transition);
