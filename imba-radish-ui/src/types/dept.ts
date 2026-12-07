@@ -3,6 +3,10 @@ export interface DeptTreeVO {
     code: string,
     name: string,
     parentId: string | null,
+    /** 部门负责人用户id */
+    leaderId?: string | null,
+    /** 部门负责人显示名 */
+    leaderName?: string | null,
     children: DeptTreeVO[]
 }
 
@@ -35,6 +39,8 @@ export interface SaveDeptDTO {
     code: string;
     name: string;
     parentId: string | null;
+    /** 部门负责人用户id，可为空（清空时传 null） */
+    leaderId?: string | null;
 }
 
 export interface DeptVO {
@@ -43,6 +49,8 @@ export interface DeptVO {
     code: string;
     name: string;
     parentId: string | null;
+    /** 部门负责人用户id（与下拉选项 value 同为字符串） */
+    leaderId: string | null;
 }
 
 /** 前端下载辅助类型（非后端 VO）：export 接口拿 blob + 文件名 */

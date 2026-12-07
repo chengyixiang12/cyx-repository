@@ -35,6 +35,11 @@
           {{ formatLevel(row._level) }}
         </template>
       </el-table-column>
+      <el-table-column label="负责人" min-width="140" align="center" show-overflow-tooltip>
+        <template #default="{ row }">
+          {{ row.leaderName || '-' }}
+        </template>
+      </el-table-column>
       <el-table-column label="操作" min-width="180" align="center">
         <template #default="scope">
           <div class="action-buttons-container">
@@ -160,7 +165,13 @@ const handleEdit = (row: DeptTreeNode) => {
 // 提交新增部门
 const handleAddSubmit = async (formData: SaveDeptDTO) => {
   try {
-    await saveDeptApi(formData)
+    await saveDeptApi({
+      code: formData.code,
+      name: formData.name,
+      sortOrder: formData.sortOrder || 0,
+      parentId: formData.parentId,
+      leaderId: formData.leaderId ?? null
+    })
     addDialogVisible.value = false
     await loadDepts()
   } catch (e) {
@@ -176,7 +187,8 @@ const handleEditSubmit = async (formData: SaveDeptDTO) => {
       code: formData.code,
       name: formData.name,
       sortOrder: formData.sortOrder || 0,
-      parentId: formData.parentId
+      parentId: formData.parentId,
+      leaderId: formData.leaderId ?? null
     })
     editDialogVisible.value = false
     await loadDepts()

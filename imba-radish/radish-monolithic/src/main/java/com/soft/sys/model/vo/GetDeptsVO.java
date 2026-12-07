@@ -35,4 +35,7 @@ public class GetDeptsVO {
 
     @Schema(description = "排序")
     private Integer sortOrder;
+
+    @Schema(description = "部门负责人用户id（字符串）")
+    private String leaderId;
 }

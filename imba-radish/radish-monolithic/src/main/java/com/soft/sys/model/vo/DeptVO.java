@@ -31,4 +31,7 @@ public class DeptVO {
 
     @Schema(description = "父级名称")
     private String parentName;
+
+    @Schema(description = "部门负责人用户id（字符串，与前端下拉选项一致）")
+    private String leaderId;
 }

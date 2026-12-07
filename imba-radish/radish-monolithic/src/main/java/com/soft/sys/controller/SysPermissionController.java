@@ -56,7 +56,7 @@ public class SysPermissionController {
         return R.ok("权限添加成功");
     }
 
-    @PutMapping(value = "/editPermission")
+    @PutMapping
     @PreAuthorize(value = "@cps.hasPermission('sys_pms_edit')")
     @Operation(summary = "编辑权限")
     public R<Object> editPermission(@RequestBody EditPermissionDTO request) {

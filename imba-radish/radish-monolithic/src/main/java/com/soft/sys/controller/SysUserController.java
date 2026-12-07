@@ -12,6 +12,7 @@ import com.soft.sys.model.request.*;
 import com.soft.sys.model.vo.GetUserVO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.sys.model.vo.UserInfoVO;
+import com.soft.sys.model.vo.UserOptionVO;
 import com.soft.sys.model.vo.UsersVO;
 import com.soft.common.resultapi.R;
 import com.soft.sys.service.SecretKeyService;
@@ -66,6 +67,16 @@ public class SysUserController {
     public R<PageVO<UsersVO>> getUsers(@RequestBody GetUsersDTO request) {
         PageVO<UsersVO> allUsers = sysUsersService.getUsers(request);
         return R.ok(allUsers);
+    }
+
+    /**
+     * 下拉选项只暴露启用用户的 id / 用户名 / 昵称，与 /role/getRoleSelect 一样不额外挂权限码，
+     * 保证拥有部门新增/编辑权限的角色都能加载负责人候选，不会出现「按钮能点、下拉拉不到」。
+     */
+    @GetMapping(value = "/getUserOptions")
+    @Operation(summary = "获取用户下拉选项")
+    public R<List<UserOptionVO>> getUserOptions() {
+        return R.ok(sysUsersService.getUserOptions());
     }
 
     @SysLog(value = "修改密码", module = LogModuleEnum.USER)

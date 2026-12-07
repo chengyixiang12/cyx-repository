@@ -59,7 +59,9 @@ mvn test -Dtest=YourTestClass -DfailIfNoTests=false
 
 ## Architecture Overview
 
-**Tech Stack**: Spring Boot 4.0.7 / Java 21 / MyBatis Plus 3.5.16 / Spring Security / WebSocket / Redis / RabbitMQ / Minio / Flyway / Spring AI 2.0.0 (DeepSeek) / Quartz / Spring Modulith 1.4.9
+**Tech Stack**: Spring Boot 4.0.7 / Java 21 / MyBatis Plus 3.5.16 / Spring Security / WebSocket / Redis / RabbitMQ / Minio / Flyway / Warm-Flow 1.8.9 / Spring AI 2.0.0 (DeepSeek) / Quartz / Spring Modulith 1.4.9
+
+**Workflow definition ownership (V10)**: `wf_process` is the business-side process catalog and the single source of truth for process metadata; the launch dropdown reads `/workflow/process/getOptions`, not the `workflow_process` dict. `flow_definition` / `flow_node` / `flow_skip` belong to warm-flow — never CRUD them from business code. `ProcessEngineGateway` (noop / warm implementations selected by `radish.workflow.engine`) owns publish / unpublish / copy / import / export; the admin page only read-projects version and publish status. A process is startable only when `wf_process.status = 1` AND (noop engine OR an active published definition exists). `process_key` = `flow_code` and is immutable once instances exist.
 
 ### Package Layout
 

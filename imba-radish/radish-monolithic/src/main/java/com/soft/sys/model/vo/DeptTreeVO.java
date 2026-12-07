@@ -30,6 +30,12 @@ public class DeptTreeVO {
     @Schema(description = "父级id", hidden = true)
     private String parentId;
 
+    @Schema(description = "部门负责人用户id")
+    private String leaderId;
+
+    @Schema(description = "部门负责人显示名")
+    private String leaderName;
+
     @Schema(description = "子节点")
     private List<DeptTreeVO> children = new ArrayList<>();
 

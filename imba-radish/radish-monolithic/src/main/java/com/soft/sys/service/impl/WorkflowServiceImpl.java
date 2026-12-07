@@ -85,7 +85,8 @@ public class WorkflowServiceImpl implements WorkflowService {
         instance.setTitle(StringUtils.defaultIfBlank(request.getTitle(), request.getProcessName()));
         instance.setStatus(WorkflowInstanceStatusEnum.RUNNING.getCode());
         instance.setEngine(workflowEngine.getName());
-        // 引擎私有数据：no-op 引擎存串行审批人id序列
+        // 引擎私有数据：默认存发起时指定的审批人id序列；
+        // warm-flow 引擎另用 engine_instance_id 回指，两者互不覆盖
         instance.setEngineData(JSON.toJSONString(assigneeIds));
         wfInstanceMapper.insert(instance);
 
@@ -207,6 +208,8 @@ public class WorkflowServiceImpl implements WorkflowService {
         nextTask.setTaskKey(task.getTaskKey());
         nextTask.setTaskName(task.getTaskName());
         nextTask.setAssigneeId(request.getTargetUserId());
+        // 转办只换办理人，节点不变，必须沿用同一引擎任务id
+        nextTask.setEngineTaskId(task.getEngineTaskId());
         WfTask newTask = insertTask(instance, nextTask);
 
         String subject = StringUtils.defaultIfBlank(instance.getTitle(), instance.getProcessName());
@@ -390,6 +393,7 @@ public class WorkflowServiceImpl implements WorkflowService {
         task.setNodeOrder(nextTask.getNodeOrder());
         task.setTaskKey(nextTask.getTaskKey());
         task.setTaskName(nextTask.getTaskName());
+        task.setEngineTaskId(nextTask.getEngineTaskId());
         task.setAssigneeId(nextTask.getAssigneeId());
         task.setStatus(WorkflowTaskStatusEnum.TODO.getCode());
         task.setArriveTime(LocalDateTime.now());

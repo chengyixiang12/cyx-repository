@@ -58,3 +58,10 @@ export interface GetUsersDTO extends PageRequest {
     enabled?: number | null;
     accountNonLocked?: number | null;
 }
+
+/** 用户下拉选项（部门负责人、审批人等场景复用；id 为字符串） */
+export interface UserOptionVO {
+    id: string;
+    username: string;
+    nickname: string;
+}

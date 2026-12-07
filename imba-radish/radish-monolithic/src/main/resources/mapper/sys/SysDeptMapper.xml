@@ -15,6 +15,7 @@
             <result property="code" column="code" jdbcType="VARCHAR"/>
             <result property="name" column="name" jdbcType="VARCHAR"/>
             <result property="parentId" column="parent_id" jdbcType="BIGINT"/>
+            <result property="leaderId" column="leader_id" jdbcType="BIGINT"/>
             <result property="level" column="level" jdbcType="VARCHAR"/>
     </resultMap>
 
@@ -33,9 +34,12 @@
         sd.id,
         sd.`name`,
         sd.`code`,
-        sd.parent_id AS "parentId"
+        sd.parent_id AS "parentId",
+        sd.leader_id AS "leaderId",
+        COALESCE(NULLIF(su.nickname, ''), su.username) AS "leaderName"
         FROM
         sys_dept sd
+        LEFT JOIN sys_user su ON su.id = sd.leader_id
         WHERE
         sd.del_flag = '0'
         ORDER BY sd.create_time DESC
@@ -46,6 +50,7 @@
                sd.`code`,
                sd.`name`,
                sd.parent_id  AS "parentId",
+               sd.leader_id  AS "leaderId",
                sd1.name      AS "parentName"
         FROM sys_dept sd
                  LEFT JOIN sys_dept sd1
@@ -82,6 +87,7 @@
             sd.`name`,
             sd.`level`,
             sd.sort_order,
+            sd.leader_id AS "leaderId",
             sd1.`code` AS `parentCode`,
             sd1.`name` AS `parentName`
         FROM

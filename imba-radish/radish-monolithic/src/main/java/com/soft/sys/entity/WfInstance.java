@@ -65,8 +65,15 @@ public class WfInstance extends BaseEntity {
     private String engine;
 
     /**
-     * 引擎私有数据；noop引擎存储串行审批人id序列
+     * 引擎私有数据；默认存发起时指定的串行审批人id序列
      */
     @TableField(value = "engine_data")
     private String engineData;
+
+    /**
+     * 引擎流程实例id（warm-flow 的 flow_instance.id）。
+     * 与 engine_data 分开存放，避免覆盖 noop 引擎依赖的审批人序列。
+     */
+    @TableField(value = "engine_instance_id")
+    private Long engineInstanceId;
 }

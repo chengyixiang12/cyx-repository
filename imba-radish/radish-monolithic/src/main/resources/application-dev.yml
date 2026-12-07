@@ -162,6 +162,22 @@ management:
 websocket:
   allowed-origins:
     - "*"
+# warm-flow 工作流引擎 1.8.9
+warm-flow:
+  enabled: true
+  # 关闭启动 banner
+  banner: false
+  # 不启用 jar 内置设计器 UI：前端为 Vue3 + Element Plus，
+  # 流程设计器由业务侧按 theme.css 主题令牌实现，避免引入 RuoYi 风格静态页
+  ui: false
+  key_type: SnowId19
+  logic_delete: true
+  logic_delete_value: '2'
+  logic_not_delete_value: '0'
+  data_source_type: mysql
+  token-name: Authorization
+  permission_handler_path: com.soft.sys.workflow.warm.WarmFlowPermissionHandler
+  top-text-show: false
 # 系统配置
 radish:
   captcha:
@@ -173,6 +189,9 @@ radish:
     # 图形验证码过期时间（秒）
     expire-time: 60
   workflow:
+    # 执行引擎：noop=内置线性引擎（默认）；warm=warm-flow 适配器。
+    # 切换为 warm 前需先执行 V9__warm_flow.sql 建表并导入流程定义
+    engine: warm
     # 工作流通知邮件主题
     topic: 萝卜系统工作流通知
   token:

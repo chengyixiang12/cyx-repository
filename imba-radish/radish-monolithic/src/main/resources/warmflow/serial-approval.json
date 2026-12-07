@@ -1,0 +1,60 @@
+{
+  "flowCode": "radish_serial",
+  "flowName": "通用串行审批",
+  "category": "通用",
+  "version": "1",
+  "modelValue": "CLASSICS",
+  "formCustom": "N",
+  "nodeList": [
+    {
+      "nodeCode": "start",
+      "nodeName": "开始",
+      "nodeType": 0,
+      "coordinate": "100,200|100,200",
+      "skipList": [
+        {
+          "nowNodeCode": "start",
+          "nextNodeCode": "deptApproval",
+          "skipName": "提交",
+          "skipType": "PASS"
+        }
+      ]
+    },
+    {
+      "nodeCode": "deptApproval",
+      "nodeName": "部门审批",
+      "nodeType": 1,
+      "permissionFlag": "",
+      "coordinate": "300,200|300,200",
+      "skipList": [
+        {
+          "nowNodeCode": "deptApproval",
+          "nextNodeCode": "finalApproval",
+          "skipName": "通过",
+          "skipType": "PASS"
+        }
+      ]
+    },
+    {
+      "nodeCode": "finalApproval",
+      "nodeName": "终审",
+      "nodeType": 1,
+      "permissionFlag": "",
+      "coordinate": "500,200|500,200",
+      "skipList": [
+        {
+          "nowNodeCode": "finalApproval",
+          "nextNodeCode": "end",
+          "skipName": "通过",
+          "skipType": "PASS"
+        }
+      ]
+    },
+    {
+      "nodeCode": "end",
+      "nodeName": "结束",
+      "nodeType": 2,
+      "coordinate": "700,200|700,200"
+    }
+  ]
+}

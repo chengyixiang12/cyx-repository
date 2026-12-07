@@ -5,6 +5,7 @@ import com.soft.sys.entity.WfInstance;
 import com.soft.sys.entity.WfTask;
 import com.soft.sys.enums.WorkflowTaskActionEnum;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
@@ -20,8 +21,8 @@ import java.util.List;
  * <p>引擎私有数据存放在 wf_instance.engine_data（JSON 数组的审批人id序列）。
  * 该实现不含任何业务审批规则，仅保证框架链路（待办/已办/留痕/通知）可独立运转。</p>
  *
- * <p>作为默认实现注册；未来引入真实引擎（如 warm-flow adapter）时，
- * 新实现标注 {@code @Primary} 即可顶替本实现，门面层无需改动。</p>
+ * <p>作为默认实现注册；{@code radish.workflow.engine=warm} 时本实现不注册，
+ * 由 {@code WarmFlowWorkflowEngine} 顶替，两者互斥，门面层无需改动。</p>
  *
  * @Author: cyx
  * @Description: 内置线性工作流引擎
@@ -29,6 +30,7 @@ import java.util.List;
  **/
 @Slf4j
 @Component
+@ConditionalOnProperty(prefix = "radish.workflow", name = "engine", havingValue = "noop", matchIfMissing = true)
 public class NoopWorkflowEngine implements WorkflowEngine {
 
     /**

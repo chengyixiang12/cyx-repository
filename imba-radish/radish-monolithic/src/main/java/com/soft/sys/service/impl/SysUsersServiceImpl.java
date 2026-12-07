@@ -22,6 +22,7 @@ import com.soft.sys.model.request.ResetUsernameDTO;
 import com.soft.sys.model.request.SaveUserDTO;
 import com.soft.sys.model.vo.GetUserVO;
 import com.soft.sys.model.vo.PageVO;
+import com.soft.sys.model.vo.UserOptionVO;
 import com.soft.sys.model.vo.UsersVO;
 import com.soft.sys.event.EmailPublisher;
 import com.soft.sys.service.*;
@@ -295,6 +296,24 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
     @Override
     public Long getPrimaryKeyByUsername(String username) {
         return sysUsersMapper.getPrimaryKeyByUsername(username);
+    }
+
+    @Override
+    public List<UserOptionVO> getUserOptions() {
+        return lambdaQuery()
+                .eq(SysUser::getEnabled, true)
+                .select(SysUser::getId, SysUser::getUsername, SysUser::getNickname)
+                .orderByAsc(SysUser::getNickname)
+                .list()
+                .stream()
+                .map(user -> {
+                    UserOptionVO option = new UserOptionVO();
+                    option.setId(String.valueOf(user.getId()));
+                    option.setUsername(user.getUsername());
+                    option.setNickname(StringUtils.defaultIfBlank(user.getNickname(), user.getUsername()));
+                    return option;
+                })
+                .collect(Collectors.toList());
     }
 
     /**

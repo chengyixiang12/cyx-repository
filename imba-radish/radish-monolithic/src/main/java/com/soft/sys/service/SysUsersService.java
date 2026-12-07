@@ -8,7 +8,10 @@ import com.soft.sys.model.request.ResetUsernameDTO;
 import com.soft.sys.model.request.SaveUserDTO;
 import com.soft.sys.model.vo.GetUserVO;
 import com.soft.sys.model.vo.PageVO;
+import com.soft.sys.model.vo.UserOptionVO;
 import com.soft.sys.model.vo.UsersVO;
+
+import java.util.List;
 
 /**
 * @author cyq
@@ -45,4 +48,9 @@ public interface SysUsersService extends IService<SysUser> {
     SysUser getUserByEmail(String email);
 
     Long getPrimaryKeyByUsername(String username);
+
+    /**
+     * 启用用户的下拉选项（部门负责人 / 审批人等场景复用）
+     */
+    List<UserOptionVO> getUserOptions();
 }

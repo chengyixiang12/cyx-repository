@@ -1,5 +1,5 @@
 import { get, post, put, del } from '@/utils/http';
-import { SaveUserDTO, EditUserDTO, GetUserVO, UsersVO, EditSelfDTO, GetUsersDTO } from '@/types/user';
+import { SaveUserDTO, EditUserDTO, GetUserVO, UsersVO, EditSelfDTO, GetUsersDTO, UserOptionVO } from '@/types/user';
 import { ApiResponse, PaginatedData } from '@/types/api'
 import { UserInfoVO } from '@/types/login';
 
@@ -11,6 +11,14 @@ import { UserInfoVO } from '@/types/login';
 export async function getUserList(data: GetUsersDTO): Promise<PaginatedData<UsersVO>> {
    const res = await post<PaginatedData<UsersVO>>('/user/getUsers', data, { flag: true });
    return res.data;
+}
+
+/**
+ * 获取启用用户下拉选项（部门负责人 / 审批人等场景复用）
+ */
+export async function getUserOptionsApi(): Promise<UserOptionVO[]> {
+   const res = await get<UserOptionVO[]>('/user/getUserOptions', { flag: true })
+   return res.data
 }
 
 /**
