@@ -30,7 +30,7 @@
                         <HomeFilled />
                     </el-icon>
                 </el-tooltip>
-                <el-dropdown>
+                <el-dropdown popper-class="user-dropdown-menu">
                     <span class="user-info">
                         <el-avatar :size="36" :src="avatarUrl" />
                         <span class="user-name">{{ userInfo.nickname }}</span>

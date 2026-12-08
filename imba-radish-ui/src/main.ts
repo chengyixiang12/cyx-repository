@@ -16,5 +16,6 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 app.use(router)
 .use(ElementPlus, {
     locale: zhCn, // 设置为中文
+    size: 'small', // 全局组件尺寸 (服务式 MessageBox 也通过 app context 继承)
 })
 .mount('#app')

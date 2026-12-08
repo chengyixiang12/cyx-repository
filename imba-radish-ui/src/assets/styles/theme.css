@@ -282,10 +282,18 @@
   color: var(--radish-primary);
 }
 
-/* 确认弹窗按钮: 与弹窗底部按钮同规格, 避免偏小 */
-.el-message-box__btns .el-button {
-  min-width: 88px;
-  font-size: var(--radish-font-base);
+/* 顶栏用户下拉: 收紧容器宽度, 图标 + 文案整体居中 (下拉挂载到 body, 用 popper-class 定位) */
+.user-dropdown-menu.el-dropdown-menu {
+  min-width: 0;
+  width: max-content;
+}
+.user-dropdown-menu .el-dropdown-menu__item {
+  justify-content: center;
+  gap: var(--radish-space-1);
+  padding: var(--radish-space-2);
+}
+.user-dropdown-menu .el-dropdown-menu__item .el-icon {
+  margin-right: 0;
 }
 
 /* ============================================================

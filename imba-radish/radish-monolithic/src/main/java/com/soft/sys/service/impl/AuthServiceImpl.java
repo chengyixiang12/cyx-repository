@@ -196,6 +196,6 @@ public class AuthServiceImpl implements AuthService {
             }
             remaining = redisTemplate.opsForValue().decrement(errorKey);
         }
-        return new BadCredentialsException(e.getMessage() + "，您还有" + remaining + "次登录机会");
+        return new BadCredentialsException(e.getMessage() + "，您还有" + remaining + "次登录次数");
     }
 }

@@ -154,8 +154,8 @@ public class MonitorServiceImpl implements MonitorService {
 
     private static Map<String, MetricDef> buildMetrics() {
         Map<String, MetricDef> map = new LinkedHashMap<>();
-        put(map, new MetricDef("cpu_usage", "宿主机 CPU", "%", row -> row.getCpuUsage()));
-        put(map, new MetricDef("process_cpu_usage", "应用 CPU", "%", row -> row.getProcessCpuUsage()));
+        put(map, new MetricDef("cpu_usage", "宿主机 CPU", "%", MetricRowDTO::getCpuUsage));
+        put(map, new MetricDef("process_cpu_usage", "应用 CPU", "%", MetricRowDTO::getProcessCpuUsage));
         put(map, new MetricDef("heap_usage", "堆使用率", "%", MonitorServiceImpl::heapUsage));
         put(map, new MetricDef("heap_used", "堆已用", "MB", row -> toMb(row.getHeapUsed())));
         put(map, new MetricDef("nonheap_used", "非堆已用", "MB", row -> toMb(row.getNonheapUsed())));
@@ -163,10 +163,10 @@ public class MonitorServiceImpl implements MonitorService {
                 row -> row.getThreadsLive() == null ? null : row.getThreadsLive().doubleValue()));
         put(map, new MetricDef("gc_pause_ms", "GC 停顿", "ms",
                 row -> row.getGcPauseMs() == null ? null : row.getGcPauseMs().doubleValue()));
-        put(map, new MetricDef("qps", "QPS", "次/秒", row -> row.getQps()));
+        put(map, new MetricDef("qps", "QPS", "次/秒", MetricRowDTO::getQps));
         put(map, new MetricDef("p95_ms", "P95 延迟", "ms",
                 row -> row.getP95Ms() == null ? null : row.getP95Ms().doubleValue()));
-        put(map, new MetricDef("error_rate", "5xx 占比", "%", row -> row.getErrorRate()));
+        put(map, new MetricDef("error_rate", "5xx 占比", "%", MetricRowDTO::getErrorRate));
         put(map, new MetricDef("pool_pending", "连接池等待", "个",
                 row -> row.getPoolPending() == null ? null : row.getPoolPending().doubleValue()));
         put(map, new MetricDef("disk_free", "磁盘可用", "GB", row -> {
