@@ -35,9 +35,6 @@ public class WfProcessVO {
     @Schema(description = "发起时是否必填业务标识")
     private String businessKeyRequired;
 
-    @Schema(description = "默认审批人策略")
-    private String assigneeMode;
-
     @Schema(description = "发起权限码")
     private String startPermission;
 

@@ -3,6 +3,9 @@ package com.soft.sys.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.soft.common.exception.GlobalException;
+import com.soft.sys.entity.SysRole;
+import com.soft.sys.entity.SysUser;
+import com.soft.sys.entity.SysUserRole;
 import com.soft.sys.entity.WfInstance;
 import com.soft.sys.entity.WfProcess;
 import com.soft.sys.mapper.WfInstanceMapper;
@@ -12,10 +15,16 @@ import com.soft.sys.model.request.GetProcessesDTO;
 import com.soft.sys.model.request.ImportProcessDefDTO;
 import com.soft.sys.model.request.SaveProcessDTO;
 import com.soft.sys.model.vo.PageVO;
+import com.soft.sys.model.vo.WfListenerOptionVO;
 import com.soft.sys.model.vo.WfProcessOptionVO;
 import com.soft.sys.model.vo.WfProcessVO;
+import com.soft.sys.model.vo.WfUserOptionVO;
+import com.soft.sys.service.SysRoleService;
+import com.soft.sys.service.SysUserRoleService;
+import com.soft.sys.service.SysUsersService;
 import com.soft.sys.service.WfProcessService;
 import com.soft.sys.workflow.ProcessEngineGateway;
+import com.soft.sys.workflow.listener.FlowEventListenerInvoker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -24,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -46,6 +56,14 @@ public class WfProcessServiceImpl implements WfProcessService {
     private final WfInstanceMapper wfInstanceMapper;
 
     private final ProcessEngineGateway engineGateway;
+
+    private final FlowEventListenerInvoker listenerInvoker;
+
+    private final SysRoleService sysRoleService;
+
+    private final SysUserRoleService sysUserRoleService;
+
+    private final SysUsersService sysUsersService;
 
     @Override
     public PageVO<WfProcessVO> getProcesses(GetProcessesDTO request) {
@@ -227,6 +245,42 @@ public class WfProcessServiceImpl implements WfProcessService {
         // 导入只生成新版本，需再点「发布」才会生效
     }
 
+    @Override
+    public List<WfListenerOptionVO> getListenerOptions() {
+        return listenerInvoker.available().stream()
+                .map(bean -> {
+                    WfListenerOptionVO option = new WfListenerOptionVO();
+                    option.setName(bean.name());
+                    option.setDescription(bean.description());
+                    return option;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<WfUserOptionVO> getRoleUserOptions(String roleCode) {
+        if (StringUtils.isBlank(roleCode)) {
+            return Collections.emptyList();
+        }
+        SysRole role = sysRoleService.lambdaQuery().eq(SysRole::getCode, roleCode).one();
+        if (role == null || role.getId() == null) {
+            return Collections.emptyList();
+        }
+        List<SysUserRole> relations = sysUserRoleService.lambdaQuery()
+                .eq(SysUserRole::getRoleId, role.getId()).list();
+        List<WfUserOptionVO> options = new ArrayList<>();
+        for (SysUserRole relation : relations) {
+            SysUser user = sysUsersService.getById(relation.getUserId());
+            if (user != null && Boolean.TRUE.equals(user.getEnabled())) {
+                WfUserOptionVO option = new WfUserOptionVO();
+                option.setId(String.valueOf(user.getId()));
+                option.setNickname(StringUtils.defaultIfBlank(user.getNickname(), user.getUsername()));
+                options.add(option);
+            }
+        }
+        return options;
+    }
+
     private WfProcess requireByKey(String processKey) {
         WfProcess entity = wfProcessMapper.selectOne(new LambdaQueryWrapper<WfProcess>()
                 .eq(WfProcess::getProcessKey, processKey)
@@ -287,9 +341,6 @@ public class WfProcessServiceImpl implements WfProcessService {
         }
         if (StringUtils.isBlank(entity.getBusinessKeyRequired())) {
             entity.setBusinessKeyRequired("N");
-        }
-        if (StringUtils.isBlank(entity.getAssigneeMode())) {
-            entity.setAssigneeMode("MANUAL");
         }
         if (StringUtils.isBlank(entity.getStartPermission())) {
             entity.setStartPermission("sys_workflow_start");

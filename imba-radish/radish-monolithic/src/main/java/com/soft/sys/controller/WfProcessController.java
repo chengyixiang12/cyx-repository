@@ -144,8 +144,10 @@ public class WfProcessController {
     @GetMapping(value = "/export")
     @Operation(summary = "导出引擎流程定义 JSON")
     @PreAuthorize(value = "@cps.hasPermission('sys_workflow_process_publish')")
-    public R<String> export(@RequestParam("processKey") @NotBlank(message = "流程编码不能为空") String processKey) {
-        return R.ok(wfProcessService.exportDefinition(processKey));
+    public R<ExportProcessDefVO> export(@RequestParam("processKey") @NotBlank(message = "流程编码不能为空") String processKey) {
+        ExportProcessDefVO vo = new ExportProcessDefVO();
+        vo.setDefinitionJson(wfProcessService.exportDefinition(processKey));
+        return R.ok(vo);
     }
 
     @GetMapping(value = "/designDefinitionId")
@@ -166,6 +168,21 @@ public class WfProcessController {
         DesignerDslVO designerDslVO = new DesignerDslVO();
         designerDslVO.setDesignerDsl(designerDsl);
         return R.ok(designerDslVO);
+    }
+
+    @GetMapping(value = "/listenerOptions")
+    @Operation(summary = "获取可选的流程监听器（实现 FlowListener 的 Bean）")
+    @PreAuthorize(value = "@cps.hasPermission('sys_workflow_process_edit')")
+    public R<List<WfListenerOptionVO>> listenerOptions() {
+        return R.ok(wfProcessService.getListenerOptions());
+    }
+
+    @GetMapping(value = "/roleUsers")
+    @Operation(summary = "获取指定角色下的启用用户（设计器办理人级联下拉）")
+    @Parameter(name = "roleCode", description = "角色编码", required = true, in = ParameterIn.QUERY)
+    @PreAuthorize(value = "@cps.hasPermission('sys_workflow_process_edit')")
+    public R<List<WfUserOptionVO>> roleUsers(@RequestParam("roleCode") @NotBlank(message = "角色编码不能为空") String roleCode) {
+        return R.ok(wfProcessService.getRoleUserOptions(roleCode));
     }
 
     @SysLock(name = "workflow")

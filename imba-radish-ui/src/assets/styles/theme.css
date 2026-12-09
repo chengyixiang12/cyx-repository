@@ -19,6 +19,7 @@
   --radish-warning: #FF7D00;
   --radish-danger:  #F53F3F;
   --radish-info:    #86909C;
+  --radish-purple:  #722ED1;  /* 会签/装饰主色（深色，可安全用作图标与文字） */
 
   /* ---------- 中性色 ---------- */
   --radish-text-primary:   #1F2D3D;  /* 标题 */
@@ -27,6 +28,9 @@
   --radish-text-placeholder: #C0C4CC; /* 占位符/禁用 */
   --radish-success-light: #F0F9EB;   /* 成功提示底 */
   --radish-danger-light:  #FCEBEB;   /* 危险提示底 */
+  --radish-warning-light: #FFF3E8;   /* 警告浅底（节点/标签图标底） */
+  --radish-info-light:    #F2F3F5;   /* 中性浅底（并行/汇聚图标底） */
+  --radish-purple-light:  #F3F0FE;   /* 会签浅底 */
   --radish-border:         #E5E6EB;  /* 分割线 */
   --radish-border-light:   #F0F1F3;  /* 次级分割线 */
   --radish-fill:           #F7F8FA;  /* 填充底色 */
@@ -79,7 +83,7 @@
   --radish-grad-candy: linear-gradient(135deg, #A18CD1 0%, #FBC2EB 100%);
   --radish-grad-violet: linear-gradient(135deg, #8F5AE0 0%, #6A5AE0 100%);
   --radish-grad-brand: linear-gradient(120deg, var(--radish-primary) 0%, #6A5AE0 55%, #8F5AE0 100%);
-  --radish-deco-purple: #F3F0FE;
+  --radish-deco-purple: var(--radish-purple-light);
   --radish-deco-teal: #4ECDC4;   /* 登录/注册页装饰浅紫 */
 
   /* ---------- 组件健康状态胶囊 (系统监控) ---------- */
@@ -104,6 +108,9 @@
   --radish-radius-round: 999px;  /* 胶囊/圆形 */
   --radish-shadow-card: 0 1px 2px rgba(31, 45, 61, 0.04), 0 2px 8px rgba(31, 45, 61, 0.06);
   --radish-shadow-pop: 0 4px 16px rgba(31, 45, 61, 0.12);
+  /* 单层阴影：SVG filter: drop-shadow() 只接受一套参数，上面的多层阴影无法直接复用 */
+  --radish-shadow-soft: 0 2px 4px rgba(31, 45, 61, 0.10);
+  --radish-shadow-hover: 0 4px 10px rgba(31, 45, 61, 0.16);
 
   /* ============================================================
      Element Plus 主题变量覆盖 (必须写在 :root, 覆盖官方默认值)

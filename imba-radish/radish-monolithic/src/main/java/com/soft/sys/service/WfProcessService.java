@@ -5,8 +5,10 @@ import com.soft.sys.model.request.GetProcessesDTO;
 import com.soft.sys.model.request.ImportProcessDefDTO;
 import com.soft.sys.model.request.SaveProcessDTO;
 import com.soft.sys.model.vo.PageVO;
+import com.soft.sys.model.vo.WfListenerOptionVO;
 import com.soft.sys.model.vo.WfProcessOptionVO;
 import com.soft.sys.model.vo.WfProcessVO;
+import com.soft.sys.model.vo.WfUserOptionVO;
 
 import java.util.List;
 
@@ -51,4 +53,16 @@ public interface WfProcessService {
      * 流程尚无定义时按默认模板补齐后返回。
      */
     String getDesignerDsl(String processKey);
+
+    /**
+     * 设计器可选的监听器 Bean（实现 FlowListener 的那些），供节点/连线属性面板下拉
+     */
+    List<WfListenerOptionVO> getListenerOptions();
+
+    /**
+     * 指定角色下启用的用户下拉：节点先选角色再选办理人时用于收窄候选。
+     *
+     * @param roleCode 角色编码；为空返回空列表
+     */
+    List<WfUserOptionVO> getRoleUserOptions(String roleCode);
 }

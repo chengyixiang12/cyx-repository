@@ -128,12 +128,6 @@
             <el-radio value="Y">必填</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="审批人策略">
-          <el-select v-model="formData.assigneeMode" class="form-select">
-            <el-option label="发起时手选（MANUAL）" value="MANUAL" />
-            <el-option label="部门负责人（DEPT_LEADER）" value="DEPT_LEADER" />
-          </el-select>
-        </el-form-item>
         <el-form-item label="发起权限码">
           <el-input v-model="formData.startPermission" placeholder="默认 sys_workflow_start" />
         </el-form-item>
@@ -230,7 +224,6 @@ interface ProcessForm {
   status: number
   formPath: string
   businessKeyRequired: string
-  assigneeMode: string
   startPermission: string
   description: string
   remark: string
@@ -247,7 +240,6 @@ const emptyForm = (): ProcessForm => ({
   status: 1,
   formPath: '',
   businessKeyRequired: 'N',
-  assigneeMode: 'MANUAL',
   startPermission: 'sys_workflow_start',
   description: '',
   remark: '',
@@ -284,7 +276,6 @@ const handleEdit = (row: WfProcessVO) => {
     status: row.status ?? 1,
     formPath: row.formPath || '',
     businessKeyRequired: row.businessKeyRequired || 'N',
-    assigneeMode: row.assigneeMode || 'MANUAL',
     startPermission: row.startPermission || 'sys_workflow_start',
     description: row.description || '',
     remark: row.remark || '',
@@ -309,7 +300,6 @@ const submitForm = async () => {
         status: formData.value.status,
         formPath: formData.value.formPath || null,
         businessKeyRequired: formData.value.businessKeyRequired,
-        assigneeMode: formData.value.assigneeMode,
         startPermission: formData.value.startPermission || null,
         description: formData.value.description || null,
         remark: formData.value.remark || null,
@@ -326,7 +316,6 @@ const submitForm = async () => {
         status: formData.value.status,
         formPath: formData.value.formPath || null,
         businessKeyRequired: formData.value.businessKeyRequired,
-        assigneeMode: formData.value.assigneeMode,
         startPermission: formData.value.startPermission || null,
         description: formData.value.description || null,
         remark: formData.value.remark || null

@@ -18,6 +18,10 @@ public class GetRoleSelectVO {
     @Schema(description = "主键")
     private String id;
 
+    /** 角色编码：流程节点 role:{code} 表达式依赖它，不能只给 id */
+    @Schema(description = "角色编码")
+    private String code;
+
     @Schema(description = "名称")
     private String name;
 }

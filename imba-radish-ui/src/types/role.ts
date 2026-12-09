@@ -44,5 +44,7 @@ export interface SetMenusDTO {
 
 export interface GetRoleSelectVO {
     id: string;
+    /** 角色编码：流程节点 role:{code} 表达式与按角色过滤用户都依赖它 */
+    code: string;
     name: string;
 }

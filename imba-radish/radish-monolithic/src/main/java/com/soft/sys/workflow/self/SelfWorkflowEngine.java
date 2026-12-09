@@ -13,6 +13,9 @@ import com.soft.sys.entity.WfEngineRuntime;
 import com.soft.sys.entity.WfFlowDefinition;
 import com.soft.sys.mapper.WfEngineRuntimeMapper;
 import com.soft.sys.mapper.WfFlowDefinitionMapper;
+import com.soft.sys.workflow.listener.FlowEventContext;
+import com.soft.sys.workflow.listener.FlowEventListenerInvoker;
+import com.soft.sys.workflow.listener.FlowEventType;
 import com.soft.sys.workflow.self.model.FlowDefinition;
 import com.soft.sys.workflow.self.model.FlowEdge;
 import com.soft.sys.workflow.self.model.FlowNode;
@@ -23,8 +26,11 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -48,8 +54,8 @@ import java.util.Set;
  * 返回 finished，由门面层落终止状态。回退会截断已走路径并清空并行到达登记，
  * 避免旧分支的到达记录让汇聚点提前放行。</p>
  *
- * <p>办理人优先取节点 config.assignee 表达式；未配置则回退到发起时给定的审批人序列，
- * 按节点序号顺序消耗。</p>
+ * <p>办理人取节点 config.assignee 表达式（user/role/deptLeader/initiator），发布流程时
+ * 强制校验所有任务节点均已配置，发起方不再指定审批人。</p>
  */
 @Slf4j
 @Component
@@ -60,6 +66,17 @@ public class SelfWorkflowEngine implements WorkflowEngine {
 
     /** 并行汇聚到达登记的变量名 */
     private static final String VAR_JOIN_ARRIVALS = "__joinArrivals";
+
+    /**
+     * 节点监听配置未写 event 时的默认事件。
+     *
+     * <p>必须固定为“到达节点”，不能取“当前正在触发的事件”——否则同一份配置会在
+     * node_enter 和 node_leave 各触发一次。</p>
+     */
+    private static final String DEFAULT_NODE_EVENT = FlowEventType.NODE_ENTER.getCode();
+
+    /** 连线监听配置未写 event 时的默认事件 */
+    private static final String DEFAULT_EDGE_EVENT = FlowEventType.EDGE_TAKEN.getCode();
 
     private static final int RUNTIME_RUNNING = 1;
 
@@ -73,13 +90,15 @@ public class SelfWorkflowEngine implements WorkflowEngine {
 
     private final FlowExpressionEvaluator expressionEvaluator;
 
+    private final FlowEventListenerInvoker listenerInvoker;
+
     @Override
     public String getName() {
         return ENGINE_NAME;
     }
 
     @Override
-    public Resolution resolveFirstTasks(WfInstance instance, List<Long> assigneeIds) {
+    public Resolution resolveFirstTasks(WfInstance instance) {
         WfFlowDefinition definition = requirePublished(instance.getProcessKey());
         FlowDefinition dsl = parseDsl(definition);
 
@@ -88,7 +107,7 @@ public class SelfWorkflowEngine implements WorkflowEngine {
             throw new GlobalException("流程定义[" + instance.getProcessKey() + "]缺少开始节点");
         }
 
-        JSONObject variables = buildVariables(instance, assigneeIds);
+        JSONObject variables = buildVariables(instance);
         WfEngineRuntime runtime = new WfEngineRuntime();
         runtime.setInstanceId(instance.getId());
         runtime.setDefinitionId(definition.getId());
@@ -97,7 +116,7 @@ public class SelfWorkflowEngine implements WorkflowEngine {
         runtime.setVisitedPath("");
         runtimeMapper.insert(runtime);
 
-        Resolution resolution = advance(dsl, start.getId(), start.getId(), runtime, assigneeIds, 0);
+        Resolution resolution = advance(dsl, start.getId(), start.getId(), runtime, 0);
         applyRuntimeStatus(runtime, resolution);
         persistRuntime(runtime);
         return resolution;
@@ -113,6 +132,17 @@ public class SelfWorkflowEngine implements WorkflowEngine {
         }
         FlowDefinition dsl = parseDsl(definition);
 
+        // 先把本次动作写进变量：监听器在 node_leave 里读 lastAction/lastComment 才是本次的值
+        JSONObject variables = variables(runtime);
+        variables.put("lastAction", action.getCode());
+        variables.put("lastComment", handledTask.getComment());
+        runtime.setVariablesJson(variables.toJSONString());
+
+        // 通过/驳回都会离开当前节点；转办只是换人，不算离开
+        if (action == WorkflowTaskActionEnum.APPROVE || action == WorkflowTaskActionEnum.REJECT) {
+            fireNodeLeave(runtime, dsl, handledTask, action);
+        }
+
         if (action == WorkflowTaskActionEnum.REJECT) {
             return reject(dsl, runtime, handledTask, targetNodeKey);
         }
@@ -120,11 +150,6 @@ public class SelfWorkflowEngine implements WorkflowEngine {
             // 转办只换办理人，节点不推进
             return Resolution.of(Collections.emptyList());
         }
-
-        JSONObject variables = variables(runtime);
-        variables.put("lastAction", action.getCode());
-        variables.put("lastComment", handledTask.getComment());
-        runtime.setVariablesJson(variables.toJSONString());
 
         String fromNodeId = handledTask.getTaskKey();
         List<FlowEdge> nextEdges = outgoing(dsl, fromNodeId);
@@ -138,7 +163,7 @@ public class SelfWorkflowEngine implements WorkflowEngine {
         boolean anyBranchFinished = false;
         int cursorOffset = offsetOf(handledTask);
         for (FlowEdge edge : nextEdges) {
-            Resolution branch = advance(dsl, fromNodeId, edge.getTo(), runtime, parseAssigneeIds(instance), cursorOffset);
+            Resolution branch = advance(dsl, fromNodeId, edge.getTo(), runtime, cursorOffset);
             if (branch.isFinished()) {
                 anyBranchFinished = true;
                 continue;
@@ -214,10 +239,10 @@ public class SelfWorkflowEngine implements WorkflowEngine {
      *
      * @param fromNodeId 进入 nodeId 的上游节点，用于并行汇聚判定到达来源
      * @param nodeId     当前节点
-     * @param offset     已消耗的节点序号，用于审批人序列回退
+     * @param offset     已消耗的节点序号，用于生成任务序号
      */
     private Resolution advance(FlowDefinition dsl, String fromNodeId, String nodeId, WfEngineRuntime runtime,
-                               List<Long> fallbackAssignees, int offset) {
+                               int offset) {
         // 防环：单次推进最多 100 步
         Guard guard = new Guard();
         String from = fromNodeId;
@@ -230,6 +255,15 @@ public class SelfWorkflowEngine implements WorkflowEngine {
                 throw new GlobalException("流程定义引用了不存在的节点：" + cursor);
             }
 
+            // 进入节点前先抛"连线被选中"：条件是选边时才判定的，顺序必须是
+            // 上游节点 enter → 连线 taken → 下游节点 enter
+            if (from != null) {
+                FlowEdge taken = edgeBetween(dsl, from, cursor);
+                if (taken != null) {
+                    fireEdgeTaken(dsl, runtime, taken);
+                }
+            }
+
             if (!joined && isJoin(dsl, node)) {
                 if (!arrive(runtime, dsl, cursor, from)) {
                     return Resolution.waiting();
@@ -239,13 +273,19 @@ public class SelfWorkflowEngine implements WorkflowEngine {
             }
             markVisited(runtime, cursor);
 
+            // 任务节点先解析办理人再抛事件，监听器才知道这一节点派给了谁
+            if (isTaskNode(node)) {
+                runtime.setCurrentNodeId(cursor);
+                List<NextTask> tasks = buildTasks(dsl, node, runtime, offset);
+                fireNodeEnter(runtime, node, tasks.stream().map(NextTask::getAssigneeId).filter(Objects::nonNull).toList());
+                return Resolution.of(tasks);
+            }
+
+            fireNodeEnter(runtime, node, null);
+
             switch (node.getType()) {
                 case FlowNode.TYPE_END -> {
                     return Resolution.finished();
-                }
-                case FlowNode.TYPE_APPROVAL, FlowNode.TYPE_COUNTERSIGN -> {
-                    runtime.setCurrentNodeId(cursor);
-                    return Resolution.of(buildTasks(dsl, node, runtime, fallbackAssignees, offset));
                 }
                 case FlowNode.TYPE_CONDITION -> {
                     String next = pickConditionNext(dsl, node, runtime);
@@ -267,7 +307,7 @@ public class SelfWorkflowEngine implements WorkflowEngine {
                     boolean allFinished = true;
                     int childOffset = offset;
                     for (FlowEdge edge : outs) {
-                        Resolution branch = advance(dsl, cursor, edge.getTo(), runtime, fallbackAssignees, childOffset);
+                        Resolution branch = advance(dsl, cursor, edge.getTo(), runtime, childOffset);
                         if (branch.isFinished()) {
                             continue;
                         }
@@ -331,16 +371,12 @@ public class SelfWorkflowEngine implements WorkflowEngine {
     }
 
     /**
-     * 为任务节点生成待办。办理人来自节点表达式；未配置时按序号从审批人序列回退取值。
+     * 为任务节点生成待办。办理人来自节点 config.assignee 表达式，发布时已校验必填。
      */
-    private List<NextTask> buildTasks(FlowDefinition dsl, FlowNode node, WfEngineRuntime runtime,
-                                      List<Long> fallbackAssignees, int offset) {
+    private List<NextTask> buildTasks(FlowDefinition dsl, FlowNode node, WfEngineRuntime runtime, int offset) {
         List<Long> assignees = assigneeResolver.resolve(node, currentInstanceFor(runtime));
         if (assignees.isEmpty()) {
-            assignees = fallbackByOrder(fallbackAssignees, offset);
-        }
-        if (assignees.isEmpty()) {
-            throw new GlobalException("节点「" + node.getName() + "」未解析到办理人，请配置节点办理人或指定审批人序列");
+            throw new GlobalException("节点「" + node.getName() + "」未解析到办理人，请检查节点办理人配置（角色下需有启用用户）");
         }
         List<NextTask> tasks = new ArrayList<>();
         for (int i = 0; i < assignees.size(); i++) {
@@ -357,8 +393,8 @@ public class SelfWorkflowEngine implements WorkflowEngine {
     /**
      * 驳回后重新派发目标节点待办。
      *
-     * <p>节点未配置办理人时不强行报错，而是留空由门面层按历史办理人补齐——
-     * 手工发起、按审批人序列推进的流程，节点本身没有 assignee 配置。</p>
+     * <p>节点办理人发布时已强制校验；此处仍保留解析为空时留空、由门面层按历史
+     * 办理人补齐的防御逻辑，兼容历史数据或角色下用户被停用的情况。</p>
      */
     private List<NextTask> buildRejectTasks(FlowNode node, WfEngineRuntime runtime, WfTask handledTask) {
         List<Long> assignees = assigneeResolver.resolve(node, currentInstanceFor(runtime));
@@ -504,12 +540,15 @@ public class SelfWorkflowEngine implements WorkflowEngine {
         runtime.setVisitedPath(String.join(",", visited));
     }
 
-    private JSONObject buildVariables(WfInstance instance, List<Long> assigneeIds) {
+    private JSONObject buildVariables(WfInstance instance) {
         JSONObject variables = new JSONObject();
         variables.put("businessKey", instance.getBusinessKey());
         variables.put("createBy", instance.getCreateBy());
         variables.put("processKey", instance.getProcessKey());
-        variables.put("assigneeCount", assigneeIds == null ? 0 : assigneeIds.size());
+        // 实例元信息一并入库：监听器与条件表达式都能直接用，不必回查 wf_instance
+        variables.put("instanceId", instance.getId());
+        variables.put("processName", instance.getProcessName());
+        variables.put("title", instance.getTitle());
         return variables;
     }
 
@@ -522,26 +561,9 @@ public class SelfWorkflowEngine implements WorkflowEngine {
         return parsed == null ? new JSONObject() : parsed;
     }
 
-    private List<Long> fallbackByOrder(List<Long> fallbackAssignees, int offset) {
-        if (fallbackAssignees == null || offset >= fallbackAssignees.size()) {
-            return Collections.emptyList();
-        }
-        return List.of(fallbackAssignees.get(offset));
-    }
-
-    /** 已消耗的节点序号：取已办任务序号，缺失时回到 0 由审批人序列首位置兜底 */
+    /** 已消耗的节点序号：取已办任务序号，缺失时回到 0 */
     private int offsetOf(WfTask task) {
         return task.getNodeOrder() == null ? 0 : task.getNodeOrder();
-    }
-
-    private List<Long> parseAssigneeIds(WfInstance instance) {
-        try {
-            List<Long> ids = JSON.parseArray(instance.getEngineData(), Long.class);
-            return ids == null ? Collections.emptyList() : ids;
-        } catch (Exception e) {
-            log.warn("解析审批人序列失败，实例 {}", instance.getId(), e);
-            return Collections.emptyList();
-        }
     }
 
     private WfEngineRuntime requireRuntime(WfInstance instance) {
@@ -592,6 +614,97 @@ public class SelfWorkflowEngine implements WorkflowEngine {
             runtimeMapper.insert(runtime);
         } else {
             runtimeMapper.updateById(runtime);
+        }
+    }
+
+    /* ---------- 监听器事件 ---------- */
+
+    /** 到达节点：任务节点带上解析出的办理人，其它节点为空 */
+    private void fireNodeEnter(WfEngineRuntime runtime, FlowNode node, List<Long> assignees) {
+        FlowEventContext context = baseContext(runtime)
+                .event(FlowEventType.NODE_ENTER)
+                .nodeId(node.getId())
+                .nodeType(node.getType())
+                .nodeName(node.getName())
+                .assignees(assignees == null ? Collections.emptyList() : assignees)
+                .build();
+        listenerInvoker.fire(FlowEventType.NODE_ENTER, node.getListeners(), DEFAULT_NODE_EVENT, context);
+    }
+
+    /** 办理完成并离开节点：通过/驳回时触发，带上动作与审批意见 */
+    private void fireNodeLeave(WfEngineRuntime runtime, FlowDefinition dsl, WfTask task, WorkflowTaskActionEnum action) {
+        FlowNode node = dsl.node(task.getTaskKey());
+        if (node == null) {
+            return;
+        }
+        FlowEventContext context = baseContext(runtime)
+                .event(FlowEventType.NODE_LEAVE)
+                .nodeId(node.getId())
+                .nodeType(node.getType())
+                .nodeName(node.getName())
+                .action(String.valueOf(action.getCode()))
+                .operatorId(task.getAssigneeId())
+                .comment(task.getComment())
+                .build();
+        listenerInvoker.fire(FlowEventType.NODE_LEAVE, node.getListeners(), DEFAULT_NODE_EVENT, context);
+    }
+
+    /** 连线被选中：条件节点选边、普通流转、并行分支扩散都走这里 */
+    private void fireEdgeTaken(FlowDefinition dsl, WfEngineRuntime runtime, FlowEdge edge) {
+        FlowNode fromNode = dsl.node(edge.getFrom());
+        FlowEventContext context = baseContext(runtime)
+                .event(FlowEventType.EDGE_TAKEN)
+                .nodeId(edge.getFrom())
+                .nodeType(fromNode == null ? null : fromNode.getType())
+                .nodeName(fromNode == null ? null : fromNode.getName())
+                .edgeId(edge.getId())
+                .fromNodeId(edge.getFrom())
+                .toNodeId(edge.getTo())
+                .condition(edge.getCondition())
+                .build();
+        listenerInvoker.fire(FlowEventType.EDGE_TAKEN, edge.getListeners(), DEFAULT_EDGE_EVENT, context);
+    }
+
+    /** 事件上下文公共部分：实例元信息 + 变量快照（剔除 __ 开头的引擎内部变量） */
+    private FlowEventContext.FlowEventContextBuilder baseContext(WfEngineRuntime runtime) {
+        Map<String, Object> snapshot = new LinkedHashMap<>();
+        variables(runtime).forEach((key, value) -> {
+            if (!key.startsWith("__")) {
+                snapshot.put(key, value);
+            }
+        });
+        return FlowEventContext.builder()
+                .instanceId(runtime.getInstanceId())
+                .processKey(asString(snapshot.get("processKey")))
+                .processName(asString(snapshot.get("processName")))
+                .title(asString(snapshot.get("title")))
+                .businessKey(asString(snapshot.get("businessKey")))
+                .createBy(asLong(snapshot.get("createBy")))
+                .variables(snapshot);
+    }
+
+    private FlowEdge edgeBetween(FlowDefinition dsl, String from, String to) {
+        return dsl.getEdges().stream()
+                .filter(edge -> from.equals(edge.getFrom()) && to.equals(edge.getTo()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private String asString(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private Long asLong(Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        if (value == null) {
+            return null;
+        }
+        try {
+            return Long.valueOf(String.valueOf(value));
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 

@@ -27,7 +27,7 @@ import java.util.Map;
  *   <li>{@code deptLeader} —— 发起人部门负责人</li>
  *   <li>{@code initiator} —— 发起人本人</li>
  * </ul>
- * 空表达式或解析不到时返回空列表，由引擎回退到发起时给定的审批人序列。</p>
+ * 空表达式或解析不到（角色下无启用用户等）时返回空列表，由引擎报错拦截或门面层兜底。</p>
  */
 @Slf4j
 @Component

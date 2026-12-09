@@ -7,7 +7,9 @@ import com.soft.common.exception.GlobalException;
 import com.soft.sys.workflow.ProcessEngineGateway;
 import com.soft.sys.entity.WfFlowDefinition;
 import com.soft.sys.mapper.WfFlowDefinitionMapper;
+import com.soft.sys.workflow.listener.FlowEventListenerInvoker;
 import com.soft.sys.workflow.self.model.FlowDefinition;
+import com.soft.sys.workflow.self.model.FlowNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 自研引擎的流程定义网关：流程目录页操作自有 DSL 定义的唯一入口。
@@ -33,6 +36,8 @@ public class SelfProcessEngineGateway implements ProcessEngineGateway {
     private static final int STATUS_INVALID = 9;
 
     private final WfFlowDefinitionMapper definitionMapper;
+
+    private final FlowEventListenerInvoker listenerInvoker;
 
     @Value("classpath:flow/default.json")
     private Resource defaultDslResource;
@@ -178,6 +183,10 @@ public class SelfProcessEngineGateway implements ProcessEngineGateway {
     }
 
     private boolean doPublish(WfFlowDefinition target) {
+        // 发布前静态校验：Bean 名写错、审批节点没配办理人都在发布时暴露，
+        // 而不是等线上发起/办理才发现（发起方已不再指定审批人）。
+        validateListeners(target);
+        validateAssignees(target);
         List<WfFlowDefinition> all = definitionMapper.selectList(
                 Wrappers.lambdaQuery(WfFlowDefinition.class)
                         .eq(WfFlowDefinition::getFlowCode, target.getFlowCode()));
@@ -231,5 +240,49 @@ public class SelfProcessEngineGateway implements ProcessEngineGateway {
     private Integer nextVersion(String flowCode) {
         WfFlowDefinition latest = latest(flowCode);
         return latest == null || latest.getVersion() == null ? 1 : latest.getVersion() + 1;
+    }
+
+    private void validateListeners(WfFlowDefinition definition) {
+        try {
+            listenerInvoker.validate(JSON.parseObject(definition.getDslJson(), FlowDefinition.class));
+        } catch (GlobalException e) {
+            throw e;
+        } catch (Exception e) {
+            // DSL 本身无法解析时不在这里拦，保持原有发布行为
+            log.debug("流程[{}]监听器校验跳过：{}", definition.getFlowCode(), e.toString());
+        }
+    }
+
+    /**
+     * 发布前校验所有审批/会签节点都配置了办理人。
+     *
+     * <p>发起方已不再指定审批人，办理人完全来自节点 config.assignee。若不在此拦截，
+     * 缺配置的流程能发布但发起时必然报「未解析到办理人」，问题被推迟到线上且难定位。</p>
+     */
+    private void validateAssignees(WfFlowDefinition definition) {
+        FlowDefinition dsl;
+        try {
+            dsl = JSON.parseObject(definition.getDslJson(), FlowDefinition.class);
+        } catch (Exception e) {
+            // DSL 无法解析交给后续引擎报错，这里不重复拦
+            log.debug("流程[{}]办理人校验跳过：DSL 解析失败 {}", definition.getFlowCode(), e.toString());
+            return;
+        }
+        if (dsl == null || dsl.getNodes() == null) {
+            return;
+        }
+        for (FlowNode node : dsl.getNodes()) {
+            boolean taskNode = FlowNode.TYPE_APPROVAL.equals(node.getType())
+                    || FlowNode.TYPE_COUNTERSIGN.equals(node.getType());
+            if (!taskNode) {
+                continue;
+            }
+            Map<String, Object> config = node.getConfig();
+            Object assignee = config == null ? null : config.get("assignee");
+            if (assignee == null || String.valueOf(assignee).isBlank()) {
+                throw new GlobalException("流程[" + definition.getFlowCode() + "]发布失败：审批节点「"
+                        + node.getName() + "」（" + node.getId() + "）未配置办理人");
+            }
+        }
     }
 }

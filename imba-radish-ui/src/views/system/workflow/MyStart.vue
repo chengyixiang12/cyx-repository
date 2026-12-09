@@ -81,6 +81,7 @@
                         </div>
                     </el-option>
                 </el-select>
+                <div class="form-tip">审批人由流程设计器的节点配置决定，发起后将按流程定义依次流转</div>
             </el-form-item>
             <el-form-item label="流程名称:" required>
                 <el-input v-model="startForm.processName" maxlength="100" readonly placeholder="选择流程标识后自动带出" />
@@ -92,12 +93,6 @@
                 <el-input v-model="startForm.businessKey" maxlength="128"
                     :placeholder="businessKeyRequired ? '必填，业务单据id' : '选填，业务单据id'" />
                 <div v-if="currentProcess?.description" class="form-tip">{{ currentProcess.description }}</div>
-            </el-form-item>
-            <el-form-item label="审批人:" required>
-                <el-select v-model="startForm.assigneeIds" multiple filterable placeholder="按顺序依次审批" style="width: 100%">
-                    <el-option v-for="user in approverOptions" :key="user.id" :label="user.nickname" :value="user.id" />
-                </el-select>
-                <div class="form-tip">所选顺序即审批顺序：前一人通过后，后一人收到待办</div>
             </el-form-item>
             <el-form-item label="发起备注:">
                 <el-input v-model="startForm.comment" type="textarea" :rows="3" maxlength="500" show-word-limit
@@ -118,9 +113,9 @@
 import ListPage from '@/components/layout/ListPage.vue'
 import TraceDrawer from './components/TraceDrawer.vue'
 import { computed, ref, onMounted } from 'vue'
-import { getApproverOptionsApi, getMyWorkflowInstancesApi, startWorkflowApi } from '@/api/workflow'
+import { getMyWorkflowInstancesApi, startWorkflowApi } from '@/api/workflow'
 import { getProcessOptionsApi } from '@/api/process'
-import type { WfInstancesVO, WfUserOptionVO } from '@/types/workflow'
+import type { WfInstancesVO } from '@/types/workflow'
 import type { WfProcessOptionVO } from '@/types/process'
 import { showMessage } from '@/utils/message'
 
@@ -171,13 +166,11 @@ const loadInstances = async () => {
 
 // ---------- 发起流程 ----------
 const startDialogVisible = ref(false)
-const approverOptions = ref<WfUserOptionVO[]>([])
 const startForm = ref({
     processKey: '',
     processName: '',
     title: '',
     businessKey: '',
-    assigneeIds: [] as string[],
     comment: ''
 })
 
@@ -217,7 +210,6 @@ const openStartDialog = async () => {
         processName: '',
         title: '',
         businessKey: '',
-        assigneeIds: [],
         comment: ''
     }
     processKeyword.value = ''
@@ -227,13 +219,6 @@ const openStartDialog = async () => {
         } catch (error) {
             console.error('加载可发起流程失败:', error)
             showMessage('可发起流程加载失败', 'warning')
-        }
-    }
-    if (approverOptions.value.length === 0) {
-        try {
-            approverOptions.value = await getApproverOptionsApi()
-        } catch (error) {
-            console.error('加载审批人选项失败:', error)
         }
     }
     startDialogVisible.value = true
@@ -252,10 +237,6 @@ const submitStart = async () => {
         showMessage('该流程要求填写业务标识', 'warning')
         return
     }
-    if (startForm.value.assigneeIds.length === 0) {
-        showMessage('请选择审批人', 'warning')
-        return
-    }
     try {
         submitting.value = true
         await startWorkflowApi({
@@ -263,7 +244,6 @@ const submitStart = async () => {
             processName: startForm.value.processName.trim(),
             title: startForm.value.title.trim() || undefined,
             businessKey: startForm.value.businessKey.trim() || undefined,
-            assigneeIds: startForm.value.assigneeIds,
             comment: startForm.value.comment.trim() || undefined
         })
         startDialogVisible.value = false

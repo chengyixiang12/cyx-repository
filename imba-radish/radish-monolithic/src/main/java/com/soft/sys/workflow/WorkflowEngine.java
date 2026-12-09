@@ -27,13 +27,13 @@ public interface WorkflowEngine {
     String getName();
 
     /**
-     * 发起流程后，推进到第一批待办任务
+     * 发起流程后，推进到第一批待办任务。
+     * 办理人由各节点 config.assignee 表达式解析，发起方不再指定审批人。
      *
-     * @param instance     流程实例（engineData 已写入引擎私有数据）
-     * @param assigneeIds  发起时指定的审批人id序列
+     * @param instance 流程实例
      * @return 推进结果；finished 表示无需审批直接结束，tasks 为空
      */
-    Resolution resolveFirstTasks(WfInstance instance, List<Long> assigneeIds);
+    Resolution resolveFirstTasks(WfInstance instance);
 
     /**
      * 任务办理完成后，推进到下一批待办任务

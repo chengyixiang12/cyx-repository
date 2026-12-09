@@ -2,7 +2,9 @@ package com.soft.sys.workflow.self.model;
 
 import lombok.Data;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -32,6 +34,14 @@ public class FlowNode {
 
     /** 节点配置（办理人、会签比例、条件等） */
     private Map<String, Object> config = new HashMap<>();
+
+    /**
+     * 节点监听器：到达节点（node_enter）/ 办理完成（node_leave）时执行的 Bean 方法。
+     *
+     * <p>与 config 分开存放：config 是面向业务的表单参数，listeners 是引擎的扩展点，
+     * 混在一起会让设计器渲染和引擎解析互相牵连。</p>
+     */
+    private List<FlowListenerDef> listeners = new ArrayList<>();
 
     @Data
     public static class Position {

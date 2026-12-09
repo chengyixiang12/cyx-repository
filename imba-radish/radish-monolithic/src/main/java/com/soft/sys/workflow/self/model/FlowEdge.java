@@ -2,6 +2,9 @@ package com.soft.sys.workflow.self.model;
 
 import lombok.Data;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * DSL 连线。condition 为空表示默认流转；非空时为表达式，条件节点据此选择出边。
  */
@@ -22,4 +25,10 @@ public class FlowEdge {
 
     /** 条件节点默认出边标记：所有条件都不匹配时走该边 */
     private Boolean defaultBranch = false;
+
+    /**
+     * 连线监听器：该边被选中（条件命中或走默认分支）时执行的 Bean 方法，
+     * 默认事件为 edge_taken。
+     */
+    private List<FlowListenerDef> listeners = new ArrayList<>();
 }

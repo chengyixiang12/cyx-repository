@@ -45,9 +45,6 @@ public class EditProcessDTO {
     @Schema(description = "发起时是否必填业务标识：Y/N")
     private String businessKeyRequired;
 
-    @Schema(description = "默认审批人策略：MANUAL / DEPT_LEADER")
-    private String assigneeMode;
-
     @Size(max = 100)
     @Schema(description = "发起权限码")
     private String startPermission;

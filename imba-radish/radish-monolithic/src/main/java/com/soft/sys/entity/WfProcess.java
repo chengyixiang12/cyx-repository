@@ -46,10 +46,6 @@ public class WfProcess extends BaseEntity {
     @TableField(value = "business_key_required", updateStrategy = FieldStrategy.ALWAYS)
     private String businessKeyRequired;
 
-    /** MANUAL / DEPT_LEADER */
-    @TableField(value = "assignee_mode", updateStrategy = FieldStrategy.ALWAYS)
-    private String assigneeMode;
-
     @TableField(value = "start_permission", updateStrategy = FieldStrategy.ALWAYS)
     private String startPermission;
 

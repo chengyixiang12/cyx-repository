@@ -89,7 +89,6 @@ export interface StartWorkflowDTO {
     processName: string;
     businessKey?: string;
     title?: string;
-    assigneeIds: string[];
     comment?: string;
 }
 

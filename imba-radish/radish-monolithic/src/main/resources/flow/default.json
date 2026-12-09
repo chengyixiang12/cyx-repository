@@ -24,7 +24,7 @@
       "type": "approval",
       "name": "终审",
       "pos": { "x": 520, "y": 160 },
-      "config": {}
+      "config": { "assignee": "deptLeader" }
     },
     {
       "id": "end",

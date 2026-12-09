@@ -7,8 +7,11 @@ import {
     EditProcessDTO,
     ImportProcessDefDTO,
     DesignDefinitionIdVO,
-    DesignerDslVO
+    DesignerDslVO,
+    ExportProcessDefVO,
+    WfListenerOptionVO
 } from '@/types/process';
+import type { WfUserOptionVO } from '@/types/workflow';
 import { get, post, put, del } from '@/utils/http';
 
 /** 流程目录列表 */
@@ -66,8 +69,8 @@ export async function copyProcessApi(processKey: string) {
 
 /** 导出引擎定义 JSON */
 export async function exportProcessDefApi(processKey: string): Promise<string> {
-    const res = await get<string>('/workflow/process/export', { flag: true, params: { processKey } });
-    return res.data;
+    const res = await get<ExportProcessDefVO>('/workflow/process/export', { flag: true, params: { processKey } });
+    return res.data.definitionJson;
 }
 
 /** 导入引擎定义 JSON（生成新版本，需再点发布） */
@@ -99,4 +102,19 @@ export async function getDesignerDslApi(processKey: string): Promise<DesignerDsl
 /** 保存设计器编辑的流程（生成新版本草稿，需再点发布） */
 export async function saveDesignerDslApi(data: ImportProcessDefDTO) {
     await post('/workflow/process/designerSave', data, { flag: true });
+}
+
+/** 可选监听器 Bean（实现 FlowListener 的 Spring Bean） */
+export async function getListenerOptionsApi(): Promise<WfListenerOptionVO[]> {
+    const res = await get<WfListenerOptionVO[]>('/workflow/process/listenerOptions', { flag: true });
+    return res.data;
+}
+
+/** 指定角色下的启用用户：设计器办理人级联下拉使用 */
+export async function getRoleUserOptionsApi(roleCode: string): Promise<WfUserOptionVO[]> {
+    const res = await get<WfUserOptionVO[]>('/workflow/process/roleUsers', {
+        flag: true,
+        params: { roleCode }
+    });
+    return res.data;
 }

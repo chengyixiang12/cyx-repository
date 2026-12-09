@@ -1,6 +1,5 @@
 package com.soft.sys.service.impl;
 
-import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -77,8 +76,6 @@ public class WorkflowServiceImpl implements WorkflowService {
     @Transactional(rollbackFor = Exception.class)
     public Long start(StartWorkflowDTO request) {
         UserDTO currentUser = securityUtil.getUserInfo();
-        List<Long> assigneeIds = request.getAssigneeIds();
-        validateAssignees(assigneeIds);
 
         WfInstance instance = new WfInstance();
         instance.setProcessKey(request.getProcessKey());
@@ -87,11 +84,9 @@ public class WorkflowServiceImpl implements WorkflowService {
         instance.setTitle(StringUtils.defaultIfBlank(request.getTitle(), request.getProcessName()));
         instance.setStatus(WorkflowInstanceStatusEnum.RUNNING.getCode());
         instance.setEngine(workflowEngine.getName());
-        // 引擎私有数据：存发起时指定的审批人id序列，自研引擎按节点序号回退取值
-        instance.setEngineData(JSON.toJSONString(assigneeIds));
         wfInstanceMapper.insert(instance);
 
-        WorkflowEngine.Resolution firstResolution = workflowEngine.resolveFirstTasks(instance, assigneeIds);
+        WorkflowEngine.Resolution firstResolution = workflowEngine.resolveFirstTasks(instance);
         List<WorkflowEngine.NextTask> firstTasks = firstResolution.getTasks();
         String currentNode = null;
         for (WorkflowEngine.NextTask nextTask : firstTasks) {
@@ -403,17 +398,6 @@ public class WorkflowServiceImpl implements WorkflowService {
                     return nodeVo;
                 })
                 .collect(Collectors.toList());
-    }
-
-    /**
-     * 校验审批人序列存在
-     */
-    private void validateAssignees(List<Long> assigneeIds) {
-        for (Long assigneeId : assigneeIds) {
-            if (sysUsersService.getById(assigneeId) == null) {
-                throw new GlobalException("审批人不存在：" + assigneeId);
-            }
-        }
     }
 
     /**
