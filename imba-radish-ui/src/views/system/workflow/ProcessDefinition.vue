@@ -1,7 +1,7 @@
 <template>
   <ListPage title="流程定义" :loading="loading" :count="list.length" :columns="10" :model="searchForm">
     <template #prefix>
-      <el-tooltip placement="bottom" content="wf_process 是业务侧事实源；flow_definition 的版本与发布状态只读投影，不落库">
+      <el-tooltip placement="bottom" content="wf_process 是业务侧事实源；wf_flow_definition 的版本与发布状态只读投影，不落库">
         <span class="engine-badge">引擎：{{ engineMode }}</span>
       </el-tooltip>
     </template>
@@ -160,7 +160,7 @@
     <p class="form-tip">
       {{ jsonMode === 'export'
         ? '引擎当前定义的原始 JSON，可用于备份或在其他环境导入。'
-        : '粘贴 warm-flow 定义 JSON；flowCode / flowName 会以目录中的值为准。导入只生成新版本草稿，需再点「发布」生效。' }}
+        : '粘贴流程定义 JSON；流程编码 / 名称会以目录中的值为准。导入只生成新版本草稿，需再点「发布」生效。' }}
     </p>
     <el-input v-model="jsonText" type="textarea" :rows="16" :readonly="jsonMode === 'export'" spellcheck="false" />
     <template #footer>
@@ -190,7 +190,7 @@ const searchForm = ref<GetProcessesDTO>({ pageNum: 1, pageSize: 10, keyword: '',
 
 const engineMode = computed(() => {
   if (list.value.length === 0) return '—'
-  return 'warm-flow'
+  return '自研引擎'
 })
 
 const engineStatusText = (row: WfProcessVO) => {
@@ -316,7 +316,6 @@ const submitForm = async () => {
         createDefaultDefinition: formData.value.createDefaultDefinition
       }
       await saveProcessApi(payload)
-      showMessage('新增成功', 'success')
     } else {
       const payload: EditProcessDTO = {
         id: formData.value.id as string,
@@ -333,7 +332,6 @@ const submitForm = async () => {
         remark: formData.value.remark || null
       }
       await editProcessApi(payload)
-      showMessage('修改成功', 'success')
     }
     formVisible.value = false
     await loadProcesses()
@@ -349,7 +347,6 @@ const handleToggleStatus = async (row: WfProcessVO) => {
   const next = row.status === 1 ? 0 : 1
   try {
     await toggleProcessStatusApi(row.id, next)
-    showMessage(next === 1 ? '已启用' : '已停用', 'success')
     await loadProcesses()
   } catch (error) {
     console.error('切换状态失败:', error)
@@ -365,7 +362,6 @@ const handlePublish = async (row: WfProcessVO) => {
   } catch { return }
   try {
     await publishProcessApi(row.processKey)
-    showMessage('发布成功', 'success')
     await loadProcesses()
   } catch (error) {
     console.error('发布失败:', error)
@@ -388,7 +384,6 @@ const handleSimpleAction = async (label: string, row: WfProcessVO, action: () =>
   } catch { return }
   try {
     await action()
-    showMessage(`${label}成功`, 'success')
     await loadProcesses()
   } catch (error) {
     console.error(`${label}失败:`, error)
@@ -404,7 +399,6 @@ const handleDelete = async (row: WfProcessVO) => {
   } catch { return }
   try {
     await deleteProcessApi(row.id)
-    showMessage('删除成功', 'success')
     await loadProcesses()
   } catch (error) {
     console.error('删除失败:', error)
@@ -443,7 +437,6 @@ const submitImport = async () => {
   submitting.value = true
   try {
     await importProcessDefApi({ processKey: jsonProcessKey.value, definitionJson: jsonText.value.trim() })
-    showMessage('导入成功，请点击「发布」使新版本生效', 'success')
     jsonVisible.value = false
     await loadProcesses()
   } catch (error) {

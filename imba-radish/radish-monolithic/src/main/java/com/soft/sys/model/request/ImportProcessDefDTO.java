@@ -15,6 +15,6 @@ public class ImportProcessDefDTO {
     private String processKey;
 
     @NotBlank(message = "定义 JSON 不能为空")
-    @Schema(description = "warm-flow 流程定义 JSON（flowCode/flowName 会被覆盖为目录中的值）")
+    @Schema(description = "流程定义 JSON（流程编码/名称会被覆盖为目录中的值）")
     private String definitionJson;
 }

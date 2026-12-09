@@ -1,0 +1,608 @@
+package com.soft.sys.workflow.self;
+
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.soft.common.exception.GlobalException;
+import com.soft.sys.entity.WfInstance;
+import com.soft.sys.entity.WfTask;
+import com.soft.sys.enums.WorkflowTaskActionEnum;
+import com.soft.sys.workflow.WorkflowEngine;
+import com.soft.sys.entity.WfEngineRuntime;
+import com.soft.sys.entity.WfFlowDefinition;
+import com.soft.sys.mapper.WfEngineRuntimeMapper;
+import com.soft.sys.mapper.WfFlowDefinitionMapper;
+import com.soft.sys.workflow.self.model.FlowDefinition;
+import com.soft.sys.workflow.self.model.FlowEdge;
+import com.soft.sys.workflow.self.model.FlowNode;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * 自研工作流执行引擎。
+ *
+ * <p>按自有 DSL 图推进流程：从 start 节点出发，经 condition 节点按表达式选边，
+ * 到达 approval/countersign 节点生成待办，parallel 节点按出边分叉派发。
+ * 运行时游标、已走路径与并行状态存 wf_engine_runtime，业务事实
+ * （wf_instance/wf_task/wf_record）仍由门面层持有。</p>
+ *
+ * <h3>并行汇聚</h3>
+ * <p>parallel 节点入边大于 1 时按汇聚点处理：每个分支推进到该节点时只登记自己的来源节点，
+ * 未凑齐全部入边则返回 {@link Resolution#waiting()}（实例保持运行、不产生待办）；
+ * 最后一个分支到达后清空登记并继续向下游推进。登记表放在运行时变量
+ * {@code __joinArrivals} 中，形如 {@code {joinNodeId: [上游节点id...]}}，
+ * 因此同一实例多次经过同一汇聚点（重跑/驳回后重走）不会互相污染。</p>
+ *
+ * <h3>驳回</h3>
+ * <p>驳回不再直接终止实例：优先回退到调用方指定的 {@code targetNodeKey}，
+ * 未指定则回退到已走路径中最近的一个任务节点；两者都取不到时（当前已是第一个审批节点）
+ * 返回 finished，由门面层落终止状态。回退会截断已走路径并清空并行到达登记，
+ * 避免旧分支的到达记录让汇聚点提前放行。</p>
+ *
+ * <p>办理人优先取节点 config.assignee 表达式；未配置则回退到发起时给定的审批人序列，
+ * 按节点序号顺序消耗。</p>
+ */
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class SelfWorkflowEngine implements WorkflowEngine {
+
+    public static final String ENGINE_NAME = "self";
+
+    /** 并行汇聚到达登记的变量名 */
+    private static final String VAR_JOIN_ARRIVALS = "__joinArrivals";
+
+    private static final int RUNTIME_RUNNING = 1;
+
+    private static final int RUNTIME_FINISHED = 2;
+
+    private final WfFlowDefinitionMapper definitionMapper;
+
+    private final WfEngineRuntimeMapper runtimeMapper;
+
+    private final AssigneeResolver assigneeResolver;
+
+    private final FlowExpressionEvaluator expressionEvaluator;
+
+    @Override
+    public String getName() {
+        return ENGINE_NAME;
+    }
+
+    @Override
+    public Resolution resolveFirstTasks(WfInstance instance, List<Long> assigneeIds) {
+        WfFlowDefinition definition = requirePublished(instance.getProcessKey());
+        FlowDefinition dsl = parseDsl(definition);
+
+        FlowNode start = dsl.startNode();
+        if (start == null) {
+            throw new GlobalException("流程定义[" + instance.getProcessKey() + "]缺少开始节点");
+        }
+
+        JSONObject variables = buildVariables(instance, assigneeIds);
+        WfEngineRuntime runtime = new WfEngineRuntime();
+        runtime.setInstanceId(instance.getId());
+        runtime.setDefinitionId(definition.getId());
+        runtime.setVariablesJson(variables.toJSONString());
+        runtime.setStatus(RUNTIME_RUNNING);
+        runtime.setVisitedPath("");
+        runtimeMapper.insert(runtime);
+
+        Resolution resolution = advance(dsl, start.getId(), start.getId(), runtime, assigneeIds, 0);
+        applyRuntimeStatus(runtime, resolution);
+        persistRuntime(runtime);
+        return resolution;
+    }
+
+    @Override
+    public Resolution resolveNextTasks(WfInstance instance, WfTask handledTask, WorkflowTaskActionEnum action,
+                                       String targetNodeKey) {
+        WfEngineRuntime runtime = requireRuntime(instance);
+        WfFlowDefinition definition = definitionMapper.selectById(runtime.getDefinitionId());
+        if (definition == null) {
+            throw new GlobalException("流程实例绑定的定义已不存在，无法继续办理");
+        }
+        FlowDefinition dsl = parseDsl(definition);
+
+        if (action == WorkflowTaskActionEnum.REJECT) {
+            return reject(dsl, runtime, handledTask, targetNodeKey);
+        }
+        if (action != WorkflowTaskActionEnum.APPROVE) {
+            // 转办只换办理人，节点不推进
+            return Resolution.of(Collections.emptyList());
+        }
+
+        JSONObject variables = variables(runtime);
+        variables.put("lastAction", action.getCode());
+        variables.put("lastComment", handledTask.getComment());
+        runtime.setVariablesJson(variables.toJSONString());
+
+        String fromNodeId = handledTask.getTaskKey();
+        List<FlowEdge> nextEdges = outgoing(dsl, fromNodeId);
+        if (nextEdges.isEmpty()) {
+            runtime.setStatus(RUNTIME_FINISHED);
+            persistRuntime(runtime);
+            return Resolution.finished();
+        }
+
+        List<NextTask> tasks = new ArrayList<>();
+        boolean anyBranchFinished = false;
+        int cursorOffset = offsetOf(handledTask);
+        for (FlowEdge edge : nextEdges) {
+            Resolution branch = advance(dsl, fromNodeId, edge.getTo(), runtime, parseAssigneeIds(instance), cursorOffset);
+            if (branch.isFinished()) {
+                anyBranchFinished = true;
+                continue;
+            }
+            tasks.addAll(branch.getTasks());
+            cursorOffset += branch.getTasks().size();
+        }
+
+        Resolution resolution;
+        if (!tasks.isEmpty()) {
+            resolution = Resolution.of(tasks);
+        } else if (anyBranchFinished) {
+            // 单出边的终点分支：没有后续任务即视为流程结束
+            resolution = Resolution.finished();
+        } else {
+            // 所有出边都在并行汇聚点等待，实例继续运行
+            resolution = Resolution.waiting();
+        }
+        applyRuntimeStatus(runtime, resolution);
+        persistRuntime(runtime);
+        return resolution;
+    }
+
+    /**
+     * 驳回：回退到目标节点并重新派发待办。
+     *
+     * @param targetNodeKey 调用方指定的目标节点；为空则退回上一个任务节点
+     */
+    private Resolution reject(FlowDefinition dsl, WfEngineRuntime runtime, WfTask handledTask, String targetNodeKey) {
+        String currentKey = handledTask.getTaskKey();
+        String target = targetNodeKey;
+        if (target == null || target.isBlank()) {
+            target = previousTaskNode(dsl, runtime, currentKey);
+        }
+        if (target == null) {
+            // 已是首个任务节点，没有可退回的审批节点：终止流程（回到发起人重新发起）
+            runtime.setStatus(RUNTIME_FINISHED);
+            persistRuntime(runtime);
+            return Resolution.finished();
+        }
+        if (target.equals(currentKey)) {
+            throw new GlobalException("驳回目标不能是当前节点");
+        }
+        FlowNode targetNode = dsl.node(target);
+        if (targetNode == null || !isTaskNode(targetNode)) {
+            throw new GlobalException("驳回目标节点不存在或不是审批节点：" + target);
+        }
+        // 目标必须排在本节点之前：并行分支的兄弟节点可能已"到达"但尚未办理，不能作为退回目标
+        List<String> path = pathOf(runtime.getVisitedPath());
+        int currentIndex = path.lastIndexOf(currentKey);
+        int targetIndex = path.lastIndexOf(target);
+        if (targetIndex < 0 || (currentIndex >= 0 && targetIndex > currentIndex)) {
+            throw new GlobalException("驳回目标节点不在当前节点之前：" + target);
+        }
+
+        JSONObject variables = variables(runtime);
+        // 并行状态作废：旧分支的到达登记若留着，重走时汇聚点会提前放行
+        variables.remove(VAR_JOIN_ARRIVALS);
+        variables.put("lastAction", WorkflowTaskActionEnum.REJECT.getCode());
+        variables.put("lastComment", handledTask.getComment());
+        runtime.setVariablesJson(variables.toJSONString());
+        runtime.setStatus(RUNTIME_RUNNING);
+        runtime.setCurrentNodeId(target);
+        runtime.setVisitedPath(truncateVisited(runtime.getVisitedPath(), target));
+
+        List<NextTask> tasks = buildRejectTasks(targetNode, runtime, handledTask);
+        persistRuntime(runtime);
+        return Resolution.of(tasks);
+    }
+
+    /**
+     * 从指定节点沿出边推进，直到生成任务节点、走到结束，或在汇聚点等待。
+     *
+     * @param fromNodeId 进入 nodeId 的上游节点，用于并行汇聚判定到达来源
+     * @param nodeId     当前节点
+     * @param offset     已消耗的节点序号，用于审批人序列回退
+     */
+    private Resolution advance(FlowDefinition dsl, String fromNodeId, String nodeId, WfEngineRuntime runtime,
+                               List<Long> fallbackAssignees, int offset) {
+        // 防环：单次推进最多 100 步
+        Guard guard = new Guard();
+        String from = fromNodeId;
+        String cursor = nodeId;
+        boolean joined = false;
+        while (cursor != null) {
+            guard.step();
+            FlowNode node = dsl.node(cursor);
+            if (node == null) {
+                throw new GlobalException("流程定义引用了不存在的节点：" + cursor);
+            }
+
+            if (!joined && isJoin(dsl, node)) {
+                if (!arrive(runtime, dsl, cursor, from)) {
+                    return Resolution.waiting();
+                }
+                // 本轮已处理汇聚，落到下方按普通节点继续（复合网关可继续分叉）
+                joined = true;
+            }
+            markVisited(runtime, cursor);
+
+            switch (node.getType()) {
+                case FlowNode.TYPE_END -> {
+                    return Resolution.finished();
+                }
+                case FlowNode.TYPE_APPROVAL, FlowNode.TYPE_COUNTERSIGN -> {
+                    runtime.setCurrentNodeId(cursor);
+                    return Resolution.of(buildTasks(dsl, node, runtime, fallbackAssignees, offset));
+                }
+                case FlowNode.TYPE_CONDITION -> {
+                    String next = pickConditionNext(dsl, node, runtime);
+                    if (next == null) {
+                        return Resolution.finished();
+                    }
+                    from = cursor;
+                    cursor = next;
+                    joined = false;
+                    continue;
+                }
+                case FlowNode.TYPE_PARALLEL -> {
+                    runtime.setCurrentNodeId(cursor);
+                    List<FlowEdge> outs = outgoing(dsl, cursor);
+                    if (outs.isEmpty()) {
+                        return Resolution.finished();
+                    }
+                    List<NextTask> all = new ArrayList<>();
+                    boolean allFinished = true;
+                    int childOffset = offset;
+                    for (FlowEdge edge : outs) {
+                        Resolution branch = advance(dsl, cursor, edge.getTo(), runtime, fallbackAssignees, childOffset);
+                        if (branch.isFinished()) {
+                            continue;
+                        }
+                        allFinished = false;
+                        all.addAll(branch.getTasks());
+                        childOffset += branch.getTasks().size();
+                    }
+                    if (allFinished) {
+                        return Resolution.finished();
+                    }
+                    // 所有分支都停在汇聚点等待时，本节点同样没有待办产生
+                    return all.isEmpty() ? Resolution.waiting() : Resolution.of(all);
+                }
+                case FlowNode.TYPE_START -> {
+                    String next = firstOutgoing(dsl, cursor);
+                    if (next == null) {
+                        return Resolution.finished();
+                    }
+                    from = cursor;
+                    cursor = next;
+                    joined = false;
+                    continue;
+                }
+                default -> throw new GlobalException("不支持的节点类型：" + node.getType());
+            }
+        }
+        return Resolution.finished();
+    }
+
+    /**
+     * 并行汇聚：登记当前分支已到达。
+     *
+     * @return true 表示所有入边分支均已到达，可以继续向下游推进
+     */
+    private boolean arrive(WfEngineRuntime runtime, FlowDefinition dsl, String joinNodeId, String fromNodeId) {
+        JSONObject variables = variables(runtime);
+        JSONObject arrivals = variables.getJSONObject(VAR_JOIN_ARRIVALS);
+        if (arrivals == null) {
+            arrivals = new JSONObject();
+        }
+        JSONArray reached = arrivals.getJSONArray(joinNodeId);
+        if (reached == null) {
+            reached = new JSONArray();
+        }
+        if (fromNodeId != null && !reached.contains(fromNodeId)) {
+            reached.add(fromNodeId);
+        }
+        int required = incoming(dsl, joinNodeId).size();
+        boolean ready = reached.size() >= required;
+        if (ready) {
+            // 清空登记，允许同一个汇聚点在驳回重走后再次使用
+            arrivals.remove(joinNodeId);
+        } else {
+            arrivals.put(joinNodeId, reached);
+        }
+        variables.put(VAR_JOIN_ARRIVALS, arrivals);
+        runtime.setVariablesJson(variables.toJSONString());
+        runtime.setCurrentNodeId(joinNodeId);
+        log.debug("并行汇聚[{}] 已到达 {} / 需要 {}", joinNodeId, reached.size(), required);
+        return ready;
+    }
+
+    /**
+     * 为任务节点生成待办。办理人来自节点表达式；未配置时按序号从审批人序列回退取值。
+     */
+    private List<NextTask> buildTasks(FlowDefinition dsl, FlowNode node, WfEngineRuntime runtime,
+                                      List<Long> fallbackAssignees, int offset) {
+        List<Long> assignees = assigneeResolver.resolve(node, currentInstanceFor(runtime));
+        if (assignees.isEmpty()) {
+            assignees = fallbackByOrder(fallbackAssignees, offset);
+        }
+        if (assignees.isEmpty()) {
+            throw new GlobalException("节点「" + node.getName() + "」未解析到办理人，请配置节点办理人或指定审批人序列");
+        }
+        List<NextTask> tasks = new ArrayList<>();
+        for (int i = 0; i < assignees.size(); i++) {
+            NextTask task = new NextTask();
+            task.setNodeOrder(offset + i + 1);
+            task.setTaskKey(node.getId());
+            task.setTaskName(node.getName());
+            task.setAssigneeId(assignees.get(i));
+            tasks.add(task);
+        }
+        return tasks;
+    }
+
+    /**
+     * 驳回后重新派发目标节点待办。
+     *
+     * <p>节点未配置办理人时不强行报错，而是留空由门面层按历史办理人补齐——
+     * 手工发起、按审批人序列推进的流程，节点本身没有 assignee 配置。</p>
+     */
+    private List<NextTask> buildRejectTasks(FlowNode node, WfEngineRuntime runtime, WfTask handledTask) {
+        List<Long> assignees = assigneeResolver.resolve(node, currentInstanceFor(runtime));
+        int baseOrder = handledTask.getNodeOrder() == null ? 1 : handledTask.getNodeOrder();
+        if (assignees.isEmpty()) {
+            NextTask task = new NextTask();
+            task.setNodeOrder(baseOrder);
+            task.setTaskKey(node.getId());
+            task.setTaskName(node.getName());
+            return List.of(task);
+        }
+        List<NextTask> tasks = new ArrayList<>();
+        for (int i = 0; i < assignees.size(); i++) {
+            NextTask task = new NextTask();
+            task.setNodeOrder(baseOrder + i);
+            task.setTaskKey(node.getId());
+            task.setTaskName(node.getName());
+            task.setAssigneeId(assignees.get(i));
+            tasks.add(task);
+        }
+        return tasks;
+    }
+
+    /**
+     * 办理人解析需要一个 WfInstance（读取发起人）；运行时只存了变量快照，
+     * 这里用变量里的 createBy 造一个最小实例。assigneeResolver 只读 createBy，足够。
+     */
+    private WfInstance currentInstanceFor(WfEngineRuntime runtime) {
+        JSONObject variables = variables(runtime);
+        WfInstance instance = new WfInstance();
+        Object createBy = variables.get("createBy");
+        if (createBy instanceof Number n) {
+            instance.setCreateBy(n.longValue());
+        } else if (createBy != null) {
+            try {
+                instance.setCreateBy(Long.valueOf(String.valueOf(createBy)));
+            } catch (NumberFormatException ignored) {
+                // 无发起人时 deptLeader/initiator 表达式解析为空，属预期分支
+            }
+        }
+        return instance;
+    }
+
+    private String pickConditionNext(FlowDefinition dsl, FlowNode node, WfEngineRuntime runtime) {
+        JSONObject variables = variables(runtime);
+        List<FlowEdge> edges = outgoing(dsl, node.getId());
+        String defaultTarget = null;
+        for (FlowEdge edge : edges) {
+            if (Boolean.TRUE.equals(edge.getDefaultBranch())) {
+                defaultTarget = edge.getTo();
+            }
+        }
+        for (FlowEdge edge : edges) {
+            if (Boolean.TRUE.equals(edge.getDefaultBranch())) {
+                continue;
+            }
+            if (expressionEvaluator.evaluate(edge.getCondition(), variables)) {
+                return edge.getTo();
+            }
+        }
+        return defaultTarget;
+    }
+
+    /** 入边大于 1 的并行网关按汇聚点处理 */
+    private boolean isJoin(FlowDefinition dsl, FlowNode node) {
+        return FlowNode.TYPE_PARALLEL.equals(node.getType()) && incoming(dsl, node.getId()).size() > 1;
+    }
+
+    private List<FlowEdge> incoming(FlowDefinition dsl, String nodeId) {
+        return dsl.getEdges().stream().filter(e -> nodeId.equals(e.getTo())).toList();
+    }
+
+    private List<FlowEdge> outgoing(FlowDefinition dsl, String nodeId) {
+        return dsl.getEdges().stream().filter(e -> nodeId.equals(e.getFrom())).toList();
+    }
+
+    private String firstOutgoing(FlowDefinition dsl, String nodeId) {
+        return outgoing(dsl, nodeId).stream().findFirst().map(FlowEdge::getTo).orElse(null);
+    }
+
+    private boolean isTaskNode(FlowNode node) {
+        return FlowNode.TYPE_APPROVAL.equals(node.getType())
+                || FlowNode.TYPE_COUNTERSIGN.equals(node.getType());
+    }
+
+    /**
+     * 已走路径中当前节点之前、最近的一个任务节点。
+     *
+     * <p>只向前看是必要的：并行分叉时兄弟分支也会被记录为"到达"，
+     * 但它们尚未办理，退回它们等于把任务派回一个还没走过审批的节点。</p>
+     */
+    private String previousTaskNode(FlowDefinition dsl, WfEngineRuntime runtime, String currentKey) {
+        List<String> path = pathOf(runtime.getVisitedPath());
+        int currentIndex = path.lastIndexOf(currentKey);
+        int limit = currentIndex < 0 ? path.size() : currentIndex;
+        for (int i = limit - 1; i >= 0; i--) {
+            String id = path.get(i);
+            if (id.isEmpty() || id.equals(currentKey)) {
+                continue;
+            }
+            FlowNode node = dsl.node(id);
+            if (node != null && isTaskNode(node)) {
+                return id;
+            }
+        }
+        return null;
+    }
+
+    private List<String> pathOf(String visitedPath) {
+        if (visitedPath == null || visitedPath.isBlank()) {
+            return Collections.emptyList();
+        }
+        List<String> ids = new ArrayList<>();
+        for (String id : visitedPath.split(",")) {
+            String trimmed = id.trim();
+            if (!trimmed.isEmpty()) {
+                ids.add(trimmed);
+            }
+        }
+        return ids;
+    }
+
+    /** 截断已走路径到目标节点（含），保证后续驳回仍能在正确范围内定位 */
+    private String truncateVisited(String visitedPath, String target) {
+        if (visitedPath == null || visitedPath.isBlank()) {
+            return target;
+        }
+        List<String> ids = new ArrayList<>(Arrays.asList(visitedPath.split(",")));
+        int index = ids.lastIndexOf(target);
+        if (index < 0) {
+            ids.add(target);
+            return String.join(",", ids);
+        }
+        return String.join(",", ids.subList(0, index + 1));
+    }
+
+    private void markVisited(WfEngineRuntime runtime, String nodeId) {
+        Set<String> visited = new LinkedHashSet<>();
+        if (runtime.getVisitedPath() != null && !runtime.getVisitedPath().isBlank()) {
+            Collections.addAll(visited, runtime.getVisitedPath().split(","));
+        }
+        visited.add(nodeId);
+        runtime.setVisitedPath(String.join(",", visited));
+    }
+
+    private JSONObject buildVariables(WfInstance instance, List<Long> assigneeIds) {
+        JSONObject variables = new JSONObject();
+        variables.put("businessKey", instance.getBusinessKey());
+        variables.put("createBy", instance.getCreateBy());
+        variables.put("processKey", instance.getProcessKey());
+        variables.put("assigneeCount", assigneeIds == null ? 0 : assigneeIds.size());
+        return variables;
+    }
+
+    private JSONObject variables(WfEngineRuntime runtime) {
+        String json = runtime.getVariablesJson();
+        if (json == null || json.isBlank()) {
+            return new JSONObject();
+        }
+        JSONObject parsed = JSON.parseObject(json);
+        return parsed == null ? new JSONObject() : parsed;
+    }
+
+    private List<Long> fallbackByOrder(List<Long> fallbackAssignees, int offset) {
+        if (fallbackAssignees == null || offset >= fallbackAssignees.size()) {
+            return Collections.emptyList();
+        }
+        return List.of(fallbackAssignees.get(offset));
+    }
+
+    /** 已消耗的节点序号：取已办任务序号，缺失时回到 0 由审批人序列首位置兜底 */
+    private int offsetOf(WfTask task) {
+        return task.getNodeOrder() == null ? 0 : task.getNodeOrder();
+    }
+
+    private List<Long> parseAssigneeIds(WfInstance instance) {
+        try {
+            List<Long> ids = JSON.parseArray(instance.getEngineData(), Long.class);
+            return ids == null ? Collections.emptyList() : ids;
+        } catch (Exception e) {
+            log.warn("解析审批人序列失败，实例 {}", instance.getId(), e);
+            return Collections.emptyList();
+        }
+    }
+
+    private WfEngineRuntime requireRuntime(WfInstance instance) {
+        WfEngineRuntime runtime = runtimeMapper.selectOne(
+                Wrappers.lambdaQuery(WfEngineRuntime.class)
+                        .eq(WfEngineRuntime::getInstanceId, instance.getId()));
+        if (runtime == null) {
+            throw new GlobalException("流程实例[" + instance.getId() + "]缺少引擎运行时状态");
+        }
+        return runtime;
+    }
+
+    private WfFlowDefinition requirePublished(String flowCode) {
+        List<WfFlowDefinition> list = definitionMapper.selectList(
+                Wrappers.lambdaQuery(WfFlowDefinition.class)
+                        .eq(WfFlowDefinition::getFlowCode, flowCode)
+                        .eq(WfFlowDefinition::getPublishStatus, 1)
+                        .orderByDesc(WfFlowDefinition::getVersion));
+        WfFlowDefinition definition = list.isEmpty() ? null : list.get(0);
+        if (definition == null) {
+            throw new GlobalException("流程定义未发布：" + flowCode);
+        }
+        return definition;
+    }
+
+    private FlowDefinition parseDsl(WfFlowDefinition definition) {
+        FlowDefinition dsl = JSON.parseObject(definition.getDslJson(), FlowDefinition.class);
+        if (dsl == null || dsl.getNodes() == null || dsl.getNodes().isEmpty()) {
+            throw new GlobalException("流程定义[" + definition.getFlowCode() + "]的 DSL 为空或损坏");
+        }
+        // 以库里的编码/名称为准，防止设计器导出 JSON 与目录脱钩
+        dsl.setCode(definition.getFlowCode());
+        dsl.setName(definition.getFlowName());
+        return dsl;
+    }
+
+    /** 只有整体推进结束时才把运行态标记为完成，避免并行分支提前置位 */
+    private void applyRuntimeStatus(WfEngineRuntime runtime, Resolution resolution) {
+        if (resolution.isFinished()) {
+            runtime.setStatus(RUNTIME_FINISHED);
+        } else if (runtime.getStatus() == null || runtime.getStatus() == RUNTIME_FINISHED) {
+            runtime.setStatus(RUNTIME_RUNNING);
+        }
+    }
+
+    private void persistRuntime(WfEngineRuntime runtime) {
+        if (runtime.getId() == null) {
+            runtimeMapper.insert(runtime);
+        } else {
+            runtimeMapper.updateById(runtime);
+        }
+    }
+
+    /** 循环保护层，防止 DSL 出现环导致死循环。 */
+    private static class Guard {
+        private int steps = 0;
+
+        void step() {
+            if (++steps > 100) {
+                throw new GlobalException("流程节点流转超过 100 步，疑似存在环，已中止");
+            }
+        }
+    }
+}

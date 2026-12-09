@@ -5,11 +5,11 @@ import {
     TransferWorkflowDTO,
     WfInstancesVO,
     GetMyInstancesDTO,
-    WfRecordsVO,
     GetWorkflowTasksDTO,
     WfTasksVO,
     WfTraceVO,
-    WfUserOptionVO
+    WfUserOptionVO,
+    WfRejectNodeVO
 } from '@/types/workflow';
 import { get, post } from '@/utils/http';
 
@@ -84,6 +84,15 @@ export async function approveWorkflowApi(data: HandleWorkflowDTO) {
  */
 export async function rejectWorkflowApi(data: HandleWorkflowDTO) {
     await post('/workflow/reject', data, { flag: true });
+}
+
+/**
+ * 获取某条待办可驳回的历史节点
+ * @param taskId 当前待办任务id
+ */
+export async function getRejectNodesApi(taskId: string): Promise<WfRejectNodeVO[]> {
+    const res = await get<WfRejectNodeVO[]>('/workflow/getRejectNodes', { flag: true, params: { taskId } });
+    return res.data;
 }
 
 /**

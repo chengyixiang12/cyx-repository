@@ -1,4 +1,4 @@
-package com.soft.sys.workflow.warm;
+package com.soft.sys.workflow.self;
 
 import com.soft.sys.entity.SysDept;
 import com.soft.sys.entity.SysUser;
@@ -14,7 +14,7 @@ import java.util.Set;
  * 轻量组织解析器：把「部门 → 负责人」这一层关系提供给流程引擎。
  *
  * <p>当前组织模型只有 sys_dept 树 + sys_user.dept_id（单部门），
- * V9 增补了 sys_dept.leader_id。本类不引入岗位表与汇报线表，保持最小增量；
+ * sys_dept 增补了 leader_id。本类不引入岗位表与汇报线表，保持最小增量；
  * 本部门未配置负责人时沿 parent_id 向上查找，并用 visited 防止脏数据形成环。</p>
  */
 @Component

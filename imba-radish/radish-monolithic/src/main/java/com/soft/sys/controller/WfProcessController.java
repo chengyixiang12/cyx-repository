@@ -8,9 +8,7 @@ import com.soft.sys.model.request.EditProcessDTO;
 import com.soft.sys.model.request.GetProcessesDTO;
 import com.soft.sys.model.request.ImportProcessDefDTO;
 import com.soft.sys.model.request.SaveProcessDTO;
-import com.soft.sys.model.vo.PageVO;
-import com.soft.sys.model.vo.WfProcessOptionVO;
-import com.soft.sys.model.vo.WfProcessVO;
+import com.soft.sys.model.vo.*;
 import com.soft.sys.service.WfProcessService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -148,6 +146,36 @@ public class WfProcessController {
     @PreAuthorize(value = "@cps.hasPermission('sys_workflow_process_publish')")
     public R<String> export(@RequestParam("processKey") @NotBlank(message = "流程编码不能为空") String processKey) {
         return R.ok(wfProcessService.exportDefinition(processKey));
+    }
+
+    @GetMapping(value = "/designDefinitionId")
+    @Operation(summary = "获取设计器可编辑的定义id（最新版本）")
+    @PreAuthorize(value = "@cps.hasPermission('sys_workflow_process_edit')")
+    public R<DesignDefinitionIdVO> designDefinitionId(@RequestParam("processKey") @NotBlank(message = "流程编码不能为空") String processKey) {
+        String designDefinitionId = wfProcessService.getDesignDefinitionId(processKey);
+        DesignDefinitionIdVO designDefinitionIdVO = new DesignDefinitionIdVO();
+        designDefinitionIdVO.setDesignDefinitionId(designDefinitionId);
+        return R.ok(designDefinitionIdVO);
+    }
+
+    @GetMapping(value = "/designerDsl")
+    @Operation(summary = "读取设计器可编辑的定义 JSON（最新版本）")
+    @PreAuthorize(value = "@cps.hasPermission('sys_workflow_process_edit')")
+    public R<DesignerDslVO> designerDsl(@RequestParam("processKey") @NotBlank(message = "流程编码不能为空") String processKey) {
+        String designerDsl = wfProcessService.getDesignerDsl(processKey);
+        DesignerDslVO designerDslVO = new DesignerDslVO();
+        designerDslVO.setDesignerDsl(designerDsl);
+        return R.ok(designerDslVO);
+    }
+
+    @SysLock(name = "workflow")
+    @SysLog(value = "保存设计器流程", module = LogModuleEnum.WORKFLOW)
+    @PostMapping(value = "/designerSave")
+    @Operation(summary = "保存设计器编辑的流程（生成新版本草稿）")
+    @PreAuthorize(value = "@cps.hasPermission('sys_workflow_process_edit')")
+    public R<Object> designerSave(@RequestBody @Valid ImportProcessDefDTO request) {
+        wfProcessService.importDefinition(request);
+        return R.ok("保存成功，请点击「发布」使新版本生效");
     }
 
     @SysLock(name = "workflow")

@@ -23,4 +23,11 @@ public class HandleWorkflowDTO {
     @Schema(description = "审批意见")
     @Size(max = 500, message = "审批意见长度不能超过500")
     private String comment;
+
+    /**
+     * 驳回目标节点 id；为空表示退回上一个已办任务节点。
+     * 通过 / 转办动作忽略该字段。
+     */
+    @Schema(description = "驳回目标节点id；为空则退回上一步")
+    private String targetNodeKey;
 }

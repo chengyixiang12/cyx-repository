@@ -38,7 +38,6 @@
         <jansi.version>2.4.0</jansi.version>
         <spring.ai.version>2.0.0</spring.ai.version>
         <postgresql.version>42.7.10</postgresql.version>
-        <warm-flow.version>1.8.9</warm-flow.version>
         <modulith.version>1.4.9</modulith.version>
         <easyexcel.version>4.0.3</easyexcel.version>
         <poi-ooxml.version>5.4.1</poi-ooxml.version>
@@ -93,17 +92,12 @@
                 <artifactId>mybatis-plus-jsqlparser</artifactId>
                 <version>${mybatisplus.version}</version>
             </dependency>
-            <!-- warm-flow 的 sb4 starter 会传递 mybatis-plus-extension/spring-boot4-starter 3.5.15，
-                 此处统一钉到项目版本，避免同一工程出现两套 MyBatis-Plus 自动配置 -->
+            <!-- 第三方组件可能传递 mybatis-plus-extension，此处显式钉版本，
+                 避免同一工程出现两套 MyBatis-Plus 自动配置 -->
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-extension</artifactId>
                 <version>${mybatisplus.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.dromara.warm</groupId>
-                <artifactId>warm-flow-mybatis-plus-sb4-starter</artifactId>
-                <version>${warm-flow.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.baomidou</groupId>

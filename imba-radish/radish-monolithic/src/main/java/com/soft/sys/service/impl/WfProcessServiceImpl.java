@@ -127,7 +127,7 @@ public class WfProcessServiceImpl implements WfProcessService {
         }
         WfProcess entity = new WfProcess();
         BeanUtils.copyProperties(request, entity);
-        // 编码不可改：wf_instance / flow_instance 都靠它关联历史实例
+        // 编码不可改：wf_instance / wf_flow_definition 都靠它关联历史实例
         entity.setProcessKey(null);
         wfProcessMapper.updateById(entity);
     }
@@ -141,7 +141,7 @@ public class WfProcessServiceImpl implements WfProcessService {
         if (countRunning(entity.getProcessKey()) > 0) {
             throw new GlobalException("该流程存在运行中的实例，不能删除；可先停用");
         }
-        // 只删业务目录行；引擎定义与版本链保留，避免误删 flow_node / flow_skip
+        // 只删业务目录行；引擎定义与版本链保留，避免误删历史流程定义
         wfProcessMapper.deleteById(id);
     }
 
@@ -194,6 +194,30 @@ public class WfProcessServiceImpl implements WfProcessService {
     public String exportDefinition(String processKey) {
         requireByKey(processKey);
         return engineGateway.exportJson(processKey);
+    }
+
+    @Override
+    public String getDesignDefinitionId(String processKey) {
+        WfProcess entity = requireByKey(processKey);
+        Long definitionId = engineGateway.latestDefinitionId(processKey);
+        if (definitionId == null) {
+            // 目录里有、引擎里还没有（历史数据或引擎表刚初始化）时补一份默认定义再设计，
+            // 否则设计器拿到空 id 只能新建，容易与目录里的 flowCode 脱钩
+            engineGateway.ensurePublished(processKey, entity.getProcessName());
+            definitionId = engineGateway.latestDefinitionId(processKey);
+        }
+        if (definitionId == null) {
+            throw new GlobalException("流程[" + processKey + "]无法初始化流程定义，请检查引擎日志");
+        }
+        return String.valueOf(definitionId);
+    }
+
+    @Override
+    public String getDesignerDsl(String processKey) {
+        requireByKey(processKey);
+        // 复用 getDesignDefinitionId 的补齐逻辑：没有定义先补一份默认定义
+        getDesignDefinitionId(processKey);
+        return engineGateway.latestJson(processKey);
     }
 
     @Override

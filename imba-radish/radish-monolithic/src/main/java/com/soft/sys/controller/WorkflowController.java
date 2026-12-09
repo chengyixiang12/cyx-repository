@@ -11,6 +11,7 @@ import com.soft.sys.model.request.StartWorkflowDTO;
 import com.soft.sys.model.request.TransferWorkflowDTO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.sys.model.vo.WfInstancesVO;
+import com.soft.sys.model.vo.WfRejectNodeVO;
 import com.soft.sys.model.vo.WfTasksVO;
 import com.soft.sys.model.vo.WfTraceVO;
 import com.soft.sys.model.vo.WfUserOptionVO;
@@ -91,6 +92,14 @@ public class WorkflowController {
     public R<Object> transfer(@RequestBody @Valid TransferWorkflowDTO request) {
         workflowService.transfer(request);
         return R.ok("已转办");
+    }
+
+    @GetMapping(value = "/getRejectNodes")
+    @Operation(summary = "获取可驳回的节点（本实例已办理过的任务节点）")
+    @Parameter(name = "taskId", description = "当前待办任务id", required = true, in = ParameterIn.QUERY)
+    @PreAuthorize(value = "@cps.hasPermission('sys_workflow_approve')")
+    public R<List<WfRejectNodeVO>> getRejectNodes(@RequestParam("taskId") @NotNull(message = "taskId不能为空") Long taskId) {
+        return R.ok(workflowService.getRejectNodes(taskId));
     }
 
     @PostMapping(value = "/getTodos")

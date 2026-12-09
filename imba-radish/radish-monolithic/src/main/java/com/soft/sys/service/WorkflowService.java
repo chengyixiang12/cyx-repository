@@ -7,6 +7,7 @@ import com.soft.sys.model.request.StartWorkflowDTO;
 import com.soft.sys.model.request.TransferWorkflowDTO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.sys.model.vo.WfInstancesVO;
+import com.soft.sys.model.vo.WfRejectNodeVO;
 import com.soft.sys.model.vo.WfTasksVO;
 import com.soft.sys.model.vo.WfTraceVO;
 import com.soft.sys.model.vo.WfUserOptionVO;
@@ -34,7 +35,7 @@ public interface WorkflowService {
     void approve(HandleWorkflowDTO request);
 
     /**
-     * 驳回任务（终止流程）
+     * 驳回任务：可指定退回节点，未指定则退回上一个已办任务节点
      */
     void reject(HandleWorkflowDTO request);
 
@@ -67,4 +68,9 @@ public interface WorkflowService {
      * 获取审批人下拉选项（启用用户）
      */
     List<WfUserOptionVO> getApproverOptions();
+
+    /**
+     * 获取某条待办可驳回的历史节点（本实例已办理过的任务节点，不含当前节点）
+     */
+    List<WfRejectNodeVO> getRejectNodes(Long taskId);
 }

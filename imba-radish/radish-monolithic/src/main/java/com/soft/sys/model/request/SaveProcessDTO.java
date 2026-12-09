@@ -60,6 +60,6 @@ public class SaveProcessDTO {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "是否同时创建并发布默认串行流程定义（warm 模式生效）")
+    @Schema(description = "是否同时创建并发布默认两级串行流程定义")
     private Boolean createDefaultDefinition;
 }

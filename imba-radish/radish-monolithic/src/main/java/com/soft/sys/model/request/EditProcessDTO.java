@@ -13,7 +13,7 @@ import org.apache.ibatis.type.Alias;
 @Alias(value = "EditProcessDTO")
 public class EditProcessDTO {
 
-    /** 编码不可修改：已有 wf_instance / flow_instance 通过它关联，改了会让历史实例失联 */
+    /** 编码不可修改：已有 wf_instance / wf_flow_definition 通过它关联，改了会让历史实例失联 */
     @NotNull(message = "id不能为空")
     @Schema(description = "主键")
     private Long id;

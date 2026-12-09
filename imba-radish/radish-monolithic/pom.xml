@@ -108,12 +108,8 @@
             <artifactId>spring-boot-starter-batch</artifactId>
         </dependency>
 
-        <!-- 工作流引擎：warm-flow 1.8.9（Boot 4 + MyBatis-Plus + Jackson 3 专用 starter）。
-             无需任何 exclusion：MP 版本由父 POM 的 dependencyManagement 统一仲裁到 3.5.16 -->
-        <dependency>
-            <groupId>org.dromara.warm</groupId>
-            <artifactId>warm-flow-mybatis-plus-sb4-starter</artifactId>
-        </dependency>
+        <!-- 工作流引擎为项目自研实现（com.soft.sys.workflow.self），不再引入外部流程引擎依赖；
+             流程定义/运行时状态落在 V13 创建的 wf_flow_definition / wf_engine_runtime -->
 
         <!-- ==================== AI ==================== -->
         <dependency>

@@ -1,0 +1,42 @@
+{
+  "code": "",
+  "name": "",
+  "version": 1,
+  "category": "",
+  "formPath": "",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "name": "开始",
+      "pos": { "x": 80, "y": 160 },
+      "config": {}
+    },
+    {
+      "id": "approve_1",
+      "type": "approval",
+      "name": "部门审批",
+      "pos": { "x": 300, "y": 160 },
+      "config": { "assignee": "deptLeader" }
+    },
+    {
+      "id": "approve_2",
+      "type": "approval",
+      "name": "终审",
+      "pos": { "x": 520, "y": 160 },
+      "config": {}
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "name": "结束",
+      "pos": { "x": 740, "y": 160 },
+      "config": {}
+    }
+  ],
+  "edges": [
+    { "id": "e1", "from": "start", "to": "approve_1" },
+    { "id": "e2", "from": "approve_1", "to": "approve_2" },
+    { "id": "e3", "from": "approve_2", "to": "end" }
+  ]
+}

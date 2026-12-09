@@ -5,7 +5,9 @@ import {
     WfProcessOptionVO,
     SaveProcessDTO,
     EditProcessDTO,
-    ImportProcessDefDTO
+    ImportProcessDefDTO,
+    DesignDefinitionIdVO,
+    DesignerDslVO
 } from '@/types/process';
 import { get, post, put, del } from '@/utils/http';
 
@@ -71,4 +73,30 @@ export async function exportProcessDefApi(processKey: string): Promise<string> {
 /** 导入引擎定义 JSON（生成新版本，需再点发布） */
 export async function importProcessDefApi(data: ImportProcessDefDTO) {
     await post('/workflow/process/import', data, { flag: true });
+}
+
+/**
+ * 设计器可编辑的定义 id（最新版本，含未发布草稿）。
+ * 流程尚无定义时后端会自动按模板补一份，返回的 id 一定可用。
+ */
+export async function getDesignDefinitionIdApi(processKey: string): Promise<DesignDefinitionIdVO> {
+    const res = await get<DesignDefinitionIdVO>('/workflow/process/designDefinitionId', {
+        flag: true,
+        params: { processKey }
+    });
+    return res.data;
+}
+
+/** 读取设计器可编辑的定义 JSON（最新版本草稿） */
+export async function getDesignerDslApi(processKey: string): Promise<DesignerDslVO> {
+    const res = await get<DesignerDslVO>('/workflow/process/designerDsl', {
+        flag: true,
+        params: { processKey }
+    });
+    return res.data;
+}
+
+/** 保存设计器编辑的流程（生成新版本草稿，需再点发布） */
+export async function saveDesignerDslApi(data: ImportProcessDefDTO) {
+    await post('/workflow/process/designerSave', data, { flag: true });
 }

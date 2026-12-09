@@ -82,3 +82,11 @@ export interface ImportProcessDefDTO {
     processKey: string;
     definitionJson: string;
 }
+
+export interface DesignDefinitionIdVO {
+    designDefinitionId: string;
+}
+
+export interface DesignerDslVO {
+    designerDsl: string;
+}

@@ -37,13 +37,6 @@ public class WfTask extends BaseEntity {
     private String taskKey;
 
     /**
-     * 引擎待办任务id（warm-flow 的 flow_task.id）。
-     * 用于办理时回指引擎任务，wf_task 由门面层持有但不再与引擎任务失联。
-     */
-    @TableField(value = "engine_task_id")
-    private Long engineTaskId;
-
-    /**
      * 任务节点名称
      */
     @TableField(value = "task_name")

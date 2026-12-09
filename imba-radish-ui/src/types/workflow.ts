@@ -99,6 +99,16 @@ export interface StartWorkflowDTO {
 export interface HandleWorkflowDTO {
     taskId: string;
     comment?: string;
+    /** 驳回目标节点；为空表示退回上一个已办任务节点 */
+    targetNodeKey?: string;
+}
+
+/**
+ * 可驳回节点选项
+ */
+export interface WfRejectNodeVO {
+    nodeKey: string;
+    nodeName: string;
 }
 
 /**

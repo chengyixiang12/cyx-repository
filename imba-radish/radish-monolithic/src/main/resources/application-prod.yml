@@ -149,20 +149,6 @@ management:
 websocket:
   allowed-origins:
     - imba-radish.top
-# warm-flow 工作流引擎 1.8.9
-warm-flow:
-  enabled: true
-  banner: false
-  # 不启用 jar 内置设计器 UI（前端由业务侧按主题令牌实现）
-  ui: false
-  key_type: SnowId19
-  logic_delete: true
-  logic_delete_value: '2'
-  logic_not_delete_value: '0'
-  data_source_type: mysql
-  token-name: Authorization
-  permission_handler_path: com.soft.sys.workflow.warm.WarmFlowPermissionHandler
-  top-text-show: false
 # 登录验证码
 radish:
   captcha:

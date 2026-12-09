@@ -25,7 +25,7 @@
 | MinIO | 8.6.0 | 对象存储（含头像桶） |
 | Flyway | 11.x | 数据库版本迁移 |
 | Spring AI | 2.0.0 | AI 集成（DeepSeek，WebFlux 流式） |
-| Warm-Flow | 1.8.9 | 工作流引擎（Boot 4 / MyBatis-Plus / Jackson 3 专用 starter，唯一引擎实现）。流程目录由业务表 `wf_process` 管理（V10），引擎 `flow_definition` 的版本与发布状态只读投影 |
+| Warm-Flow | 1.8.9 | 工作流引擎（Boot 4 / MyBatis-Plus / Jackson 3 专用 starter，唯一引擎实现）。流程目录由业务表 `wf_process` 管理（V10），引擎 `flow_definition` 的版本与发布状态只读投影。流程画图用官方设计器 `warm-flow-plugin-ui-sb-web`（V12 菜单，`/warm-flow-ui` 静态页 + iframe 嵌入） |
 | Quartz | - | 定时任务（单机模式） |
 | Spring Modulith | 1.4.9 | 模块化扩展（高德天气第三方 API 封装） |
 | Knife4j | 4.6.0 | 接口文档（仅开发环境） |

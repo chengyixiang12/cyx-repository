@@ -59,7 +59,7 @@ public class WfInstance extends BaseEntity {
     private java.time.LocalDateTime endTime;
 
     /**
-     * 执行引擎标识（当前固定为 warm：warm-flow 适配器）
+     * 执行引擎标识（当前固定为 self：自研引擎）
      */
     @TableField(value = "engine")
     private String engine;
@@ -69,11 +69,4 @@ public class WfInstance extends BaseEntity {
      */
     @TableField(value = "engine_data")
     private String engineData;
-
-    /**
-     * 引擎流程实例id（warm-flow 的 flow_instance.id）。
-     * 与 engine_data 分开存放，避免覆盖门面层回退用的审批人序列。
-     */
-    @TableField(value = "engine_instance_id")
-    private Long engineInstanceId;
 }

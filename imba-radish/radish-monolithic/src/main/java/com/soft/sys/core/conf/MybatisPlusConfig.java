@@ -23,8 +23,8 @@ import java.util.Date;
 
 @Slf4j
 @Configuration
-// warm-flow 的 Mapper 接口未标注 @Mapper，必须显式纳入扫描，否则其 DaoImpl 拿不到 Mapper bean
-@MapperScan({"com.soft.module.mapper", "com.soft.sys.mapper", "org.dromara.warm.flow.orm.mapper"})
+// 业务 Mapper 接口未标注 @Mapper，需显式纳入扫描
+@MapperScan({"com.soft.module.mapper", "com.soft.sys.mapper"})
 public class MybatisPlusConfig implements MetaObjectHandler {
 
     @Bean
@@ -100,8 +100,7 @@ public class MybatisPlusConfig implements MetaObjectHandler {
      * 按目标字段的实际类型适配后再填充。
      *
      * <p>本类是全局唯一的 {@link MetaObjectHandler}，第三方 ORM 实体同样会走这里。
-     * warm-flow 的 Flow* 实体审计字段是 {@code String delFlag} / {@code java.util.Date createTime}
-     * / {@code String createBy}，却标注了 {@code @TableField(fill = INSERT)}；
+     * 外部实体的审计字段类型可能与项目不一致（如 {@code String createBy} 对 {@code Long}），
      * 直接把本项目的 {@code Integer} / {@code LocalDateTime} / {@code Long} 塞进去会抛
      * {@code ReflectionException: argument type mismatch}。因此统一走类型适配，
      * 项目自身实体因类型本就匹配，行为保持不变；无法安全适配时宁可跳过也不阻断业务。</p>

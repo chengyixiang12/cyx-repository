@@ -9,7 +9,7 @@ import lombok.EqualsAndHashCode;
 /**
  * 流程目录（业务侧事实源）。
  *
- * <p>与 warm-flow 的 {@code flow_definition} 只通过 {@code process_key = flow_code} 关联。
+ * <p>与自研引擎的 {@code wf_flow_definition} 只通过 {@code process_key = flow_code} 关联。
  * 引擎表的版本、发布状态、节点由引擎自己维护，本表不存 definition_id（会随版本变化），
  * 也不复制发布状态（避免双写不一致），页面展示时只读投影。</p>
  */
@@ -18,7 +18,7 @@ import lombok.EqualsAndHashCode;
 @TableName("wf_process")
 public class WfProcess extends BaseEntity {
 
-    /** 流程编码：= flow_definition.flow_code = wf_instance.process_key */
+    /** 流程编码：= wf_flow_definition.flow_code = wf_instance.process_key */
     @TableField("process_key")
     private String processKey;
 

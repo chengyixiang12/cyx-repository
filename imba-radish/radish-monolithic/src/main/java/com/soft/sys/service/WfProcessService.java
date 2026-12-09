@@ -37,4 +37,18 @@ public interface WfProcessService {
     String exportDefinition(String processKey);
 
     void importDefinition(ImportProcessDefDTO request);
+
+    /**
+     * 设计器可编辑的定义 id（最新版本，含未发布草稿）；流程尚无定义时自动按模板补齐。
+     *
+     * <p>返回 String 而非 Long：定义 id 是 19 位雪花，超出 JS 安全整数范围，
+     * 直接以 number 下发会被前端四舍五入成另一个 id。</p>
+     */
+    String getDesignDefinitionId(String processKey);
+
+    /**
+     * 读取设计器可编辑的流程定义 JSON（最新版本，含未发布草稿）。
+     * 流程尚无定义时按默认模板补齐后返回。
+     */
+    String getDesignerDsl(String processKey);
 }
