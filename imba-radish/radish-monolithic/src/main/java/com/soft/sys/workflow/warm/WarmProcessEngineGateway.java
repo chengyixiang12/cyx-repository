@@ -10,7 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.dromara.warm.flow.core.entity.Definition;
 import org.dromara.warm.flow.core.service.DefService;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
@@ -27,7 +26,6 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "radish.workflow", name = "engine", havingValue = "warm")
 public class WarmProcessEngineGateway implements ProcessEngineGateway {
 
     private final DefService defService;
@@ -38,11 +36,6 @@ public class WarmProcessEngineGateway implements ProcessEngineGateway {
     @Override
     public String getName() {
         return "warm";
-    }
-
-    @Override
-    public boolean isAvailable() {
-        return true;
     }
 
     @Override

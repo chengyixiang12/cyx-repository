@@ -50,9 +50,6 @@ public class WfProcessVO {
     @Schema(description = "创建时间")
     private String createTime;
 
-    @Schema(description = "是否已接入外部引擎")
-    private Boolean engineAvailable;
-
     @Schema(description = "引擎当前生效定义id")
     private String engineDefinitionId;
 

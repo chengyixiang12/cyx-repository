@@ -6,14 +6,11 @@ import lombok.Data;
  * 流程定义管理页与底层引擎之间的窄接口。
  *
  * <p>门面只认 flowCode 字符串，不感知 warm-flow 实体、版本链和表结构；
- * noop / warm 各有一个实现，靠 {@code radish.workflow.engine} 互斥注册。</p>
+ * 唯一实现为 warm-flow 网关（{@code WarmProcessEngineGateway}）。</p>
  */
 public interface ProcessEngineGateway {
 
     String getName();
-
-    /** false 表示当前是内置线性引擎，页面隐藏发布相关操作、发起下拉不过滤引擎状态 */
-    boolean isAvailable();
 
     /** 该编码是否已有已发布且可用的定义 */
     boolean isPublished(String flowCode);

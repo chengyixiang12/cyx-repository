@@ -74,8 +74,7 @@ public class WfProcessServiceImpl implements WfProcessService {
         if (entity == null) {
             throw new GlobalException("流程目录记录不存在");
         }
-        return toVo(entity, engineGateway.isAvailable()
-                ? engineGateway.view(entity.getProcessKey()) : null);
+        return toVo(entity, engineGateway.view(entity.getProcessKey()));
     }
 
     @Override
@@ -87,10 +86,9 @@ public class WfProcessServiceImpl implements WfProcessService {
         if (list.isEmpty()) {
             return Collections.emptyList();
         }
-        boolean engineRequired = engineGateway.isAvailable();
         return list.stream()
-                // 接入引擎后，只列出引擎里确实已发布的流程，根治「选得到却发不起」
-                .filter(item -> !engineRequired || engineGateway.isPublished(item.getProcessKey()))
+                // 只列出引擎里确实已发布的流程，根治「选得到却发不起」
+                .filter(item -> engineGateway.isPublished(item.getProcessKey()))
                 .map(item -> {
                     WfProcessOptionVO vo = new WfProcessOptionVO();
                     BeanUtils.copyProperties(item, vo);
@@ -114,7 +112,6 @@ public class WfProcessServiceImpl implements WfProcessService {
 
         // 新增时直接把默认两级串行定义建好并发布，页面保存完即可发起
         if (!Boolean.FALSE.equals(request.getCreateDefaultDefinition())
-                && engineGateway.isAvailable()
                 && !engineGateway.isPublished(request.getProcessKey())) {
             if (!engineGateway.ensurePublished(request.getProcessKey(), request.getProcessName())) {
                 throw new GlobalException("默认流程定义创建/发布未成功，请检查引擎日志");
@@ -225,7 +222,7 @@ public class WfProcessServiceImpl implements WfProcessService {
 
     /** 列表按 flowCode 聚合查询一次，避免每行单独查引擎（同页重复编码也只查一次） */
     private Map<String, ProcessEngineGateway.EngineDefinitionView> loadViews(List<WfProcess> list) {
-        if (!engineGateway.isAvailable() || list.isEmpty()) {
+        if (list.isEmpty()) {
             return Collections.emptyMap();
         }
         // 手工 put：Collectors.toMap 不接受 null value，而「引擎里没有定义」正是合法结果
@@ -244,12 +241,6 @@ public class WfProcessServiceImpl implements WfProcessService {
         vo.setCreateTime(entity.getCreateTime() == null ? null : entity.getCreateTime().format(TIME_FORMAT));
         vo.setRunningInstanceCount(countRunning(entity.getProcessKey()));
 
-        boolean available = engineGateway.isAvailable();
-        vo.setEngineAvailable(available);
-        if (!available) {
-            vo.setStartable(Integer.valueOf(1).equals(entity.getStatus()));
-            return vo;
-        }
         if (view != null) {
             vo.setEngineDefinitionId(view.getDefinitionId() == null ? null : String.valueOf(view.getDefinitionId()));
             vo.setEngineVersion(view.getVersion());

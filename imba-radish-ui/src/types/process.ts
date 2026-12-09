@@ -23,7 +23,6 @@ export interface WfProcessVO {
     description: string | null;
     remark: string | null;
     createTime: string | null;
-    engineAvailable: boolean;
     engineDefinitionId: string | null;
     engineVersion: string | null;
     enginePublishStatus: number | null;

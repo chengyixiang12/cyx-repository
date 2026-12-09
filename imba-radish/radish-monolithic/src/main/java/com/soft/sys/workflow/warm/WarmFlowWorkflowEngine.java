@@ -17,7 +17,6 @@ import org.dromara.warm.flow.core.enums.SkipType;
 import org.dromara.warm.flow.core.service.DefService;
 import org.dromara.warm.flow.core.service.InsService;
 import org.dromara.warm.flow.core.service.TaskService;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -39,13 +38,10 @@ import java.util.Map;
  * 需要「部门经理审批 / 按角色会签」时，在流程定义的 permissionFlag 中写入对应标识，
  * 或由 {@link OrgResolver} 扩展办理人表达式。</p>
  *
- * <p>由 {@code radish.workflow.engine=warm} 启用，与 NoopWorkflowEngine 互斥注册；
- * 未启用时本类不进容器，可零成本回退。</p>
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "radish.workflow", name = "engine", havingValue = "warm")
 public class WarmFlowWorkflowEngine implements WorkflowEngine {
 
     public static final String ENGINE_NAME = "warm";

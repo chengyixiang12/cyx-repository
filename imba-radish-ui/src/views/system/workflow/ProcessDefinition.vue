@@ -50,7 +50,7 @@
       </el-table-column>
       <el-table-column label="版本/节点" width="100" align="center">
         <template #default="{ row }">
-          {{ row.engineAvailable ? `v${row.engineVersion || '-'} / ${row.engineNodeCount ?? '-'}` : '-' }}
+          {{ `v${row.engineVersion || '-'} / ${row.engineNodeCount ?? '-'}` }}
         </template>
       </el-table-column>
       <el-table-column label="运行中" width="80" align="center">
@@ -67,7 +67,7 @@
         <template #default="{ row }">
           <div class="action-buttons-container">
             <el-button type="primary" size="small" class="action-button" @click="handleEdit(row)">编辑</el-button>
-            <el-button type="primary" size="small" class="action-button" :disabled="!row.engineAvailable"
+            <el-button type="primary" size="small" class="action-button"
               @click="handlePublish(row)">
               {{ row.enginePublishStatus === 1 ? '重新发布' : '发布' }}
             </el-button>
@@ -75,10 +75,10 @@
               <el-button type="primary" size="small" class="action-button">更多</el-button>
               <template #dropdown>
                 <el-dropdown-menu>
-                  <el-dropdown-item command="export" :disabled="!row.engineAvailable">导出定义 JSON</el-dropdown-item>
-                  <el-dropdown-item command="import" :disabled="!row.engineAvailable">导入定义 JSON</el-dropdown-item>
-                  <el-dropdown-item command="copy" :disabled="!row.engineAvailable">复制为新版本</el-dropdown-item>
-                  <el-dropdown-item command="unpublish" :disabled="!row.engineAvailable || row.enginePublishStatus !== 1">
+                  <el-dropdown-item command="export">导出定义 JSON</el-dropdown-item>
+                  <el-dropdown-item command="import">导入定义 JSON</el-dropdown-item>
+                  <el-dropdown-item command="copy">复制为新版本</el-dropdown-item>
+                  <el-dropdown-item command="unpublish" :disabled="row.enginePublishStatus !== 1">
                     取消发布
                   </el-dropdown-item>
                   <el-dropdown-item command="delete" divided>删除</el-dropdown-item>
@@ -144,7 +144,7 @@
           <el-input v-model="formData.remark" type="textarea" :rows="2" maxlength="500" show-word-limit />
         </el-form-item>
         <el-form-item v-if="isAdd" label="默认定义">
-          <el-checkbox v-model="formData.createDefaultDefinition">同时创建并发布两级串行默认定义（warm 模式）</el-checkbox>
+          <el-checkbox v-model="formData.createDefaultDefinition">同时创建并发布两级串行默认定义</el-checkbox>
         </el-form-item>
         <p class="form-tip">编码同时是引擎的 flowCode，已有实例后不可修改。引擎表的版本与发布状态只读展示，请通过「发布」按钮维护。</p>
       </el-form>
@@ -190,11 +190,10 @@ const searchForm = ref<GetProcessesDTO>({ pageNum: 1, pageSize: 10, keyword: '',
 
 const engineMode = computed(() => {
   if (list.value.length === 0) return '—'
-  return list.value[0].engineAvailable ? 'warm-flow' : 'noop（未接入）'
+  return 'warm-flow'
 })
 
 const engineStatusText = (row: WfProcessVO) => {
-  if (!row.engineAvailable) return '未接入'
   if (row.enginePublishStatus === 1) return '已发布'
   if (row.enginePublishStatus === 9) return '已失效'
   if (row.enginePublishStatus === 0) return '未发布'
@@ -202,7 +201,6 @@ const engineStatusText = (row: WfProcessVO) => {
 }
 
 const engineTagType = (row: WfProcessVO) => {
-  if (!row.engineAvailable) return 'info'
   if (row.enginePublishStatus === 1) return 'success'
   if (row.enginePublishStatus === 0) return 'warning'
   return 'danger'

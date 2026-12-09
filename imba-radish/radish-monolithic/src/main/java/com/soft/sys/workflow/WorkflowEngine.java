@@ -11,8 +11,7 @@ import java.util.List;
  * 工作流执行引擎抽象。
  *
  * <p>门面层（WorkflowService）只依赖本接口完成流程推进，业务层与页面不感知具体引擎。
- * 通过 {@code radish.workflow.engine} 选择实现：noop 为内置线性引擎，warm 为 warm-flow 适配器，
- * 两者互斥注册，门面、表结构与页面均无需改动。</p>
+ * 唯一实现为 warm-flow 适配器（{@code WarmFlowWorkflowEngine}）。</p>
  *
  * @Author: cyx
  * @Description: 工作流引擎接口
@@ -71,7 +70,7 @@ public interface WorkflowEngine {
         private Long assigneeId;
 
         /**
-         * 引擎侧任务id（warm-flow 的 flow_task.id）；noop 引擎为空。
+         * 引擎侧任务id（warm-flow 的 flow_task.id）。
          * 门面层落库到 wf_task.engine_task_id，办理时据此回指引擎任务。
          */
         private Long engineTaskId;
