@@ -1,4 +1,4 @@
-package com.soft.sys.utils;
+package com.soft.common.utils;
 
 import java.util.ArrayList;
 import java.util.Collection;

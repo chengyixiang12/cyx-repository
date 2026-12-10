@@ -1,4 +1,4 @@
-package com.soft.sys.enums;
+package com.soft.common.enums;
 
 import java.util.HashMap;
 import java.util.Map;

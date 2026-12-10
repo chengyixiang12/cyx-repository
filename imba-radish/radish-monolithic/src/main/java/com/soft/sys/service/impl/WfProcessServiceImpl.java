@@ -23,7 +23,7 @@ import com.soft.sys.service.SysRoleService;
 import com.soft.sys.service.SysUserRoleService;
 import com.soft.sys.service.SysUsersService;
 import com.soft.sys.service.WfProcessService;
-import com.soft.sys.workflow.ProcessEngineGateway;
+import com.soft.common.workflow.ProcessEngineGateway;
 import com.soft.sys.workflow.listener.FlowEventListenerInvoker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

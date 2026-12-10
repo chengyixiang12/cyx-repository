@@ -7,7 +7,7 @@ import com.soft.sys.entity.WfInstance;
 import com.soft.sys.service.SysRoleService;
 import com.soft.sys.service.SysUserRoleService;
 import com.soft.sys.service.SysUsersService;
-import com.soft.sys.workflow.self.model.FlowNode;
+import com.soft.common.workflow.model.FlowNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

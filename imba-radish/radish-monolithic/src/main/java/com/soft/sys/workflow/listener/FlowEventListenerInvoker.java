@@ -1,10 +1,13 @@
 package com.soft.sys.workflow.listener;
 
 import com.soft.common.exception.GlobalException;
-import com.soft.sys.workflow.self.model.FlowDefinition;
-import com.soft.sys.workflow.self.model.FlowEdge;
-import com.soft.sys.workflow.self.model.FlowListenerDef;
-import com.soft.sys.workflow.self.model.FlowNode;
+import com.soft.common.workflow.listener.FlowEventContext;
+import com.soft.common.workflow.listener.FlowEventType;
+import com.soft.common.workflow.listener.FlowListener;
+import com.soft.common.workflow.model.FlowDefinition;
+import com.soft.common.workflow.model.FlowEdge;
+import com.soft.common.workflow.model.FlowListenerDef;
+import com.soft.common.workflow.model.FlowNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

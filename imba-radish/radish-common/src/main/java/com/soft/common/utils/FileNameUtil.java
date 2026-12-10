@@ -1,4 +1,4 @@
-package com.soft.sys.utils;
+package com.soft.common.utils;
 
 import com.soft.common.exception.GlobalException;
 

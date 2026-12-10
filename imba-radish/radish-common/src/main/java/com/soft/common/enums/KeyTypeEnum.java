@@ -1,10 +1,10 @@
-package com.soft.sys.enums;
+package com.soft.common.enums;
 
 import lombok.Getter;
 
 /**
  * @Author: cyx
- * @Description: 
+ * @Description:
  * @DateTime: 2024/11/26 16:48
  **/
 

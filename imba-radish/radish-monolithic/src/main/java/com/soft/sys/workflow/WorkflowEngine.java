@@ -2,7 +2,7 @@ package com.soft.sys.workflow;
 
 import com.soft.sys.entity.WfInstance;
 import com.soft.sys.entity.WfTask;
-import com.soft.sys.enums.WorkflowTaskActionEnum;
+import com.soft.common.enums.WorkflowTaskActionEnum;
 import lombok.Data;
 
 import java.util.ArrayList;

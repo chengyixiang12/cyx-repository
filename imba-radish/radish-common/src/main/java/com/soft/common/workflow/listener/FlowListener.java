@@ -1,4 +1,4 @@
-package com.soft.sys.workflow.listener;
+package com.soft.common.workflow.listener;
 
 /**
  * 流程监听器契约。

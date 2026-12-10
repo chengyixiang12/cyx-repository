@@ -28,7 +28,7 @@ import com.soft.sys.model.vo.UploadFileVO;
 import com.soft.sys.properties.MinioProperty;
 import com.soft.sys.service.SysDictDataService;
 import com.soft.sys.service.SysFileService;
-import com.soft.sys.utils.FileNameUtil;
+import com.soft.common.utils.FileNameUtil;
 import com.soft.sys.utils.MinioUtil;
 import com.soft.sys.utils.SecurityUtil;
 import lombok.RequiredArgsConstructor;

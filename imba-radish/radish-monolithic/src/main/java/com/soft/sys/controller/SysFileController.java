@@ -15,7 +15,7 @@ import com.soft.sys.model.request.FilesDTO;
 import com.soft.sys.model.vo.*;
 import com.soft.sys.properties.RadishProperty;
 import com.soft.sys.service.SysFileService;
-import com.soft.sys.utils.FileNameUtil;
+import com.soft.common.utils.FileNameUtil;
 import com.soft.sys.utils.MinioUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

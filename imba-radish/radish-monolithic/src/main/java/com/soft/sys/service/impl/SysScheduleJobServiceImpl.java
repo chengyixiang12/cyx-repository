@@ -9,7 +9,7 @@ import com.soft.common.constants.BaseConstant;
 import com.soft.common.constants.DictConstant;
 import com.soft.sys.entity.SysScheduleJob;
 import com.soft.sys.entity.SysScheduleRecord;
-import com.soft.sys.enums.QuartzIntervalEnum;
+import com.soft.common.enums.QuartzIntervalEnum;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.mapper.SysScheduleJobMapper;
 import com.soft.sys.mapper.SysScheduleRecordMapper;

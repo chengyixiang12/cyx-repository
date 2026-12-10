@@ -12,7 +12,7 @@ import com.soft.common.constants.RegexConstant;
 import com.soft.common.enums.DeviceTypeEnum;
 import com.soft.sys.entity.SysUser;
 import com.soft.sys.entity.SysUserRole;
-import com.soft.sys.enums.KeyTypeEnum;
+import com.soft.common.enums.KeyTypeEnum;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.mapper.SysUsersMapper;
 import com.soft.sys.model.dto.GetUsersQueryDTO;

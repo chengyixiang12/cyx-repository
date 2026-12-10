@@ -5,7 +5,7 @@ import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.soft.common.constants.BaseConstant;
 import com.soft.sys.entity.SysScheduleJob;
-import com.soft.sys.enums.QuartzIntervalEnum;
+import com.soft.common.enums.QuartzIntervalEnum;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.quartz.listener.LoggingJobListener;
 import com.soft.sys.service.SysScheduleJobService;

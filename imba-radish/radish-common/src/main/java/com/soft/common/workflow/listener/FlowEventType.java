@@ -1,4 +1,4 @@
-package com.soft.sys.workflow.listener;
+package com.soft.common.workflow.listener;
 
 import lombok.Getter;
 

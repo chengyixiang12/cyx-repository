@@ -2,9 +2,9 @@ package com.test;
 
 import com.alibaba.fastjson2.JSON;
 import com.soft.sys.workflow.self.FlowExpressionEvaluator;
-import com.soft.sys.workflow.self.model.FlowDefinition;
-import com.soft.sys.workflow.self.model.FlowEdge;
-import com.soft.sys.workflow.self.model.FlowNode;
+import com.soft.common.workflow.model.FlowDefinition;
+import com.soft.common.workflow.model.FlowEdge;
+import com.soft.common.workflow.model.FlowNode;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;

@@ -1,4 +1,4 @@
-package com.soft.sys.workflow.self.model;
+package com.soft.common.workflow.model;
 
 import lombok.Data;
 

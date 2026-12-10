@@ -16,7 +16,7 @@ import com.soft.sys.model.request.SaveMenuDTO;
 import com.soft.sys.model.vo.*;
 import com.soft.sys.service.SysMenuService;
 import com.soft.sys.utils.SecurityUtil;
-import com.soft.sys.utils.TreeCascadeUtil;
+import com.soft.common.utils.TreeCascadeUtil;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.BeanUtils;

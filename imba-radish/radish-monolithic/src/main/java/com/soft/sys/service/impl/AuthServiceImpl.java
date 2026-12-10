@@ -5,7 +5,7 @@ import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.enums.DeviceTypeEnum;
 import com.soft.sys.entity.SysUser;
 import com.soft.sys.entity.SysUserRole;
-import com.soft.sys.enums.KeyTypeEnum;
+import com.soft.common.enums.KeyTypeEnum;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.model.request.ForgotPasswordDTO;
 import com.soft.sys.model.request.LoginDTO;

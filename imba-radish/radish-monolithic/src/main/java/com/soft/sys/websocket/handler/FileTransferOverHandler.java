@@ -9,7 +9,7 @@ import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.model.dto.UserDTO;
 import com.soft.sys.properties.MinioProperty;
 import com.soft.sys.service.SysFileService;
-import com.soft.sys.utils.FileNameUtil;
+import com.soft.common.utils.FileNameUtil;
 import com.soft.sys.utils.MinioUtil;
 import com.soft.sys.websocket.api.WebSocketConcreteHandler;
 import com.soft.sys.websocket.receive.FileTransferOverRequest;
