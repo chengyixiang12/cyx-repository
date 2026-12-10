@@ -17,6 +17,7 @@ import com.soft.sys.model.vo.*;
 import com.soft.sys.service.SysMenuService;
 import com.soft.sys.utils.SecurityUtil;
 import com.soft.sys.utils.TreeCascadeUtil;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -33,18 +34,11 @@ import java.util.Map;
 * @createDate 2024-11-16 11:23:42
 */
 @Service
+@RequiredArgsConstructor
 public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
     implements SysMenuService{
 
     private final SysMenuMapper sysMenuMapper;
-
-    private final SecurityUtil securityUtil;
-
-    public SysMenuServiceImpl(SysMenuMapper sysMenuMapper,
-                              SecurityUtil securityUtil) {
-        this.sysMenuMapper = sysMenuMapper;
-        this.securityUtil = securityUtil;
-    }
 
     @Override
     public List<GetSelectMenuVO> getSelectMenu(String type) {
@@ -118,7 +112,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
 
     @Override
     public List<MenusVO> getMenuRoute() {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         if (userId == null) {
             return new ArrayList<>();
         }
@@ -152,7 +146,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
 
     @Override
     public List<MenusVO> getLeftMenus() {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         if (userId == null) {
             return new ArrayList<>();
         }

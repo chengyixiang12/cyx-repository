@@ -51,8 +51,6 @@ public class SysLogAspect {
 
     private final SysLogPublisher sysLogProduce;
 
-    private final SecurityUtil securityUtil;
-
     @Around("@annotation(sysLog)")
     public Object around(ProceedingJoinPoint joinPoint, SysLog sysLog) throws Throwable {
         if (!radishProperty.getLog().getEnable()) {
@@ -102,9 +100,9 @@ public class SysLogAspect {
             logDto.setExceptionInfo(throwable.getMessage());
         }
 
-        if (securityUtil != null && securityUtil.getUserInfo() != null) {
-            logDto.setCreateBy(securityUtil.getUserInfo().getId());
-            logDto.setUpdateBy(securityUtil.getUserInfo().getId());
+        if (SecurityUtil.getUserInfo() != null) {
+            logDto.setCreateBy(SecurityUtil.getUserInfo().getId());
+            logDto.setUpdateBy(SecurityUtil.getUserInfo().getId());
         }
     }
 

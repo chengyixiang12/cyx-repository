@@ -26,11 +26,10 @@ public class DashboardServiceImpl implements DashboardService {
 
     private final SysLogMapper sysLogMapper;
     private final SysDialogueMapper sysDialogueMapper;
-    private final SecurityUtil securityUtil;
 
     @Override
     public List<RecentLoginVO> getRecentLogins() {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         LambdaQueryWrapper<SysLog> wrapper = new LambdaQueryWrapper<SysLog>()
                 .eq(SysLog::getCreateBy, userId)
                 .eq(SysLog::getType, LogTypeEnum.LOGIN.getCode())
@@ -49,7 +48,7 @@ public class DashboardServiceImpl implements DashboardService {
     public List<RecentDialogueVO> getRecentDialogues() {
         // 首页是静态路由，所有登录用户都能访问，这里必须强制按本人过滤，
         // 不能像「历史对话」列表那样对管理员放开全量数据。
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         LambdaQueryWrapper<SysDialogue> wrapper = new LambdaQueryWrapper<SysDialogue>()
                 .eq(SysDialogue::getCreateBy, userId)
                 .orderByDesc(SysDialogue::getCreateTime)

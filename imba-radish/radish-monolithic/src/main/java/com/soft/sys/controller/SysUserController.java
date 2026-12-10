@@ -51,8 +51,6 @@ public class SysUserController {
 
     private final RSAUtil rsaUtil;
 
-    private final SecurityUtil securityUtil;
-
     private final PasswordEncoder passwordEncoder;
 
     private final SecretKeyService secretKeyService;
@@ -85,11 +83,11 @@ public class SysUserController {
     public R<Object> editPassword(@RequestBody @Valid EditPasswordDTO request) {
         String privateKey = secretKeyService.getPrivateKey(BaseConstant.KeyType.LOGIN_PASSWORD_ENCRYPT);
         String originalDecrypt = rsaUtil.decrypt(request.getOriginalPass(), privateKey);
-        String password = securityUtil.getUserInfo().getPassword();
+        String password = SecurityUtil.getUserInfo().getPassword();
         if (!passwordEncoder.matches(originalDecrypt, password)) {
             return R.fail("原密码不正确");
         }
-        Long id = securityUtil.getUserInfo().getId();
+        Long id = SecurityUtil.getUserInfo().getId();
         sysUsersService.editPassword(request.getTargetPass(), id);
         return R.ok("修改成功");
     }
@@ -132,7 +130,7 @@ public class SysUserController {
     @Operation(summary = "获取登录用户信息")
     public R<UserInfoVO> getUserInfo() {
         UserInfoVO userInfoVo = new UserInfoVO();
-        UserDTO userInfo = securityUtil.getUserInfo();
+        UserDTO userInfo = SecurityUtil.getUserInfo();
         SysUser sysUser = sysUsersService.getById(userInfo.getId());
         userInfoVo.setId(String.valueOf(sysUser.getId()));
         userInfoVo.setUsername(sysUser.getUsername());
@@ -142,7 +140,7 @@ public class SysUserController {
         userInfoVo.setNickname(sysUser.getNickname());
         userInfoVo.setDeptId(String.valueOf(sysUser.getDeptId()));
 
-        List<String> roleCodes = securityUtil.getRoleCodes();
+        List<String> roleCodes = SecurityUtil.getRoleCodes();
         if (roleCodes != null && !roleCodes.isEmpty()) {
             userInfoVo.setPermissions(sysPermissionService.getPermissionsByRoleCodes(roleCodes));
         }
@@ -242,7 +240,7 @@ public class SysUserController {
     @PutMapping(value = "/editSelf")
     @Operation(summary = "修改个人信息")
     public R<Object> editSelf(@RequestBody EditSelfDTO request) {
-        Long id = securityUtil.getUserInfo().getId();
+        Long id = SecurityUtil.getUserInfo().getId();
         SysUser sysUser = new SysUser();
         sysUser.setId(id);
         sysUser.setNickname(request.getNickname());

@@ -41,7 +41,7 @@ public class SaveProcessDTO {
     @Schema(description = "发起表单/设计器组件路径")
     private String formPath;
 
-    @Pattern(regexp = "^(Y|N)?$", message = "businessKeyRequired 只能是 Y 或 N")
+    @Pattern(regexp = "^([YN])?$", message = "businessKeyRequired 只能是 Y 或 N")
     @Schema(description = "发起时是否必填业务标识：Y/N")
     private String businessKeyRequired;
 

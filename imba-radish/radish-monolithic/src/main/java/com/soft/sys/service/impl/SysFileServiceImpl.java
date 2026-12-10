@@ -78,8 +78,6 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile>
 
     private final SysDictDataService sysDictDataService;
 
-    private final SecurityUtil securityUtil;
-
     private final RedisTemplate<String, Object> redisTemplate;
 
     private final FileDeleteAsync fileDeleteAsync;
@@ -99,7 +97,7 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile>
     @Override
     public UploadFileVO uploadFile(MultipartFile multipartFile, String fileMd5, Long folderId) {
         String originalName = FileNameUtil.sanitize(multipartFile.getOriginalFilename());
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         String lockKey = userId + ":" + fileMd5 + ":" + originalName;
         synchronized (uploadLock(lockKey)) {
             // 幂等：同一用户、同一内容、同一文件名重复上传直接返回已有记录
@@ -187,7 +185,7 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile>
     @Override
     public PageVO<FilesVO> getMyFiles(FilesDTO request) {
         IPage<FilesVO> page = new Page<>(request.getPageNum(), request.getPageSize());
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         page = sysFileMapper.getMyFiles(page, request, userId);
 
         Map<String, String> fileStorageLocation = sysDictDataService.getDictDataMap(DictConstant.FILE_STORAGE_LOCATION);
@@ -254,7 +252,7 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile>
     @Override
     public UploadFileVO mergeChunk(File fileTemp, String fileMd5, String originalName, Long folderId) {
         long fileSize = fileTemp.length();
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         String lockKey = userId + ":" + fileMd5 + ":" + originalName;
         synchronized (uploadLock(lockKey)) {
             Long existingId = sysFileMapper.getFileIdByHashAndOwner(fileMd5, originalName, userId);
@@ -303,7 +301,7 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile>
      */
     @Override
     public String getFileByMd5(String fileMd5, String originalName, Long folderId) {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         String lockKey = userId + ":" + fileMd5 + ":" + originalName;
         synchronized (uploadLock(lockKey)) {
             Long existingId = sysFileMapper.getFileIdByHashAndOwner(fileMd5, originalName, userId);

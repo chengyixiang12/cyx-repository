@@ -70,12 +70,10 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     private final SysUsersService sysUsersService;
 
-    private final SecurityUtil securityUtil;
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long start(StartWorkflowDTO request) {
-        UserDTO currentUser = securityUtil.getUserInfo();
+        UserDTO currentUser = SecurityUtil.getUserInfo();
 
         WfInstance instance = new WfInstance();
         instance.setProcessKey(request.getProcessKey());
@@ -116,7 +114,7 @@ public class WorkflowServiceImpl implements WorkflowService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void approve(HandleWorkflowDTO request) {
-        UserDTO currentUser = securityUtil.getUserInfo();
+        UserDTO currentUser = SecurityUtil.getUserInfo();
         WfTask task = getValidTodoTask(request.getTaskId(), currentUser.getId());
         WfInstance instance = getRunningInstance(task.getInstanceId());
 
@@ -161,7 +159,7 @@ public class WorkflowServiceImpl implements WorkflowService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void reject(HandleWorkflowDTO request) {
-        UserDTO currentUser = securityUtil.getUserInfo();
+        UserDTO currentUser = SecurityUtil.getUserInfo();
         WfTask task = getValidTodoTask(request.getTaskId(), currentUser.getId());
         WfInstance instance = getRunningInstance(task.getInstanceId());
 
@@ -212,7 +210,7 @@ public class WorkflowServiceImpl implements WorkflowService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void transfer(TransferWorkflowDTO request) {
-        UserDTO currentUser = securityUtil.getUserInfo();
+        UserDTO currentUser = SecurityUtil.getUserInfo();
         WfTask task = getValidTodoTask(request.getTaskId(), currentUser.getId());
         WfInstance instance = getRunningInstance(task.getInstanceId());
 
@@ -251,7 +249,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     @Override
     public PageVO<WfTasksVO> getTodos(GetWorkflowTasksDTO request) {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         IPage<WfTasksVO> page = new Page<>(request.getPageNum(), request.getPageSize());
         page = wfTaskMapper.getTodos(page, request, userId);
         PageVO<WfTasksVO> pageVo = new PageVO<>();
@@ -262,7 +260,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     @Override
     public PageVO<WfTasksVO> getDones(GetWorkflowTasksDTO request) {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         IPage<WfTasksVO> page = new Page<>(request.getPageNum(), request.getPageSize());
         page = wfTaskMapper.getDones(page, request, userId);
         PageVO<WfTasksVO> pageVo = new PageVO<>();
@@ -273,7 +271,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     @Override
     public PageVO<WfInstancesVO> getMyInstances(GetMyInstancesDTO request) {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         IPage<WfInstancesVO> page = new Page<>(request.getPageNum(), request.getPageSize());
         page = wfInstanceMapper.getMyInstances(page, request, userId);
         PageVO<WfInstancesVO> pageVo = new PageVO<>();
@@ -284,7 +282,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     @Override
     public WfTraceVO getTrace(Long instanceId) {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         WfInstance instance = wfInstanceMapper.selectById(instanceId);
         if (instance == null) {
             throw new GlobalException("流程不存在");
@@ -292,7 +290,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
         // 发起人、参与者或管理员可查看
         boolean allowed = (instance.getCreateBy() != null && instance.getCreateBy().equals(userId))
-                || securityUtil.isAdmin()
+                || SecurityUtil.isAdmin()
                 || wfTaskMapper.exists(Wrappers.lambdaQuery(WfTask.class)
                 .eq(WfTask::getInstanceId, instanceId)
                 .eq(WfTask::getAssigneeId, userId));
@@ -375,7 +373,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     @Override
     public List<WfRejectNodeVO> getRejectNodes(Long taskId) {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         WfTask current = getValidTodoTask(taskId, userId);
         List<WfTask> done = wfTaskMapper.selectList(Wrappers.lambdaQuery(WfTask.class)
                 .eq(WfTask::getInstanceId, current.getInstanceId())

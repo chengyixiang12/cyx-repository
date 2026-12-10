@@ -74,7 +74,6 @@ public class SysDeptController {
     @PostMapping
     @Operation(summary = "添加部门")
     public R<Object> saveDept(@RequestBody @Valid SaveDeptDTO request) {
-        // 部门编码是否重复由唯一索引兜底，冲突时全局异常处理器返回具体提示
         Boolean notEmpty = sysDeptService.isNotEmpty();
         // 如果数据库中存在值，则父id不能为空
         if (notEmpty && request.getParentId() == null) {

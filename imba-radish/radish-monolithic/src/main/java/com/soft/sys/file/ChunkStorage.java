@@ -58,8 +58,6 @@ public class ChunkStorage {
     private static final int LOCK_STRIPES = 64;
     private final Object[] locks = createLocks();
 
-    private final SecurityUtil securityUtil;
-
     @Value("${tmp.path}")
     private String tmpPath;
 
@@ -80,7 +78,7 @@ public class ChunkStorage {
         if (fileMd5 == null || !HASH_PATTERN.matcher(fileMd5).matches()) {
             throw new GlobalException("文件MD5不合法");
         }
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         return root().resolve(String.valueOf(userId)).resolve(fileMd5.toLowerCase());
     }
 
