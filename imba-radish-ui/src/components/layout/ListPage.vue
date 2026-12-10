@@ -183,6 +183,11 @@ const hasFooter = computed(() => !!slots.footer)
   margin-bottom: 0;
 }
 
+/* 无搜索区时(头部直接相邻表格), 补上与搜索区一致的间距, 避免上下两部分贴合 */
+.list-page__header + .list-page__body {
+  margin-top: 10px;
+}
+
 /* ---------- 表格区 ---------- */
 .list-page__body {
   flex: 1;

@@ -133,7 +133,7 @@ const sendMessage = async () => {
   if (!dialogueId.value) {
     try {
       await saveDialogue();
-    } catch (error) {
+    } catch {
       ElMessage.error('创建对话失败，请重试')
       return
     }
@@ -156,7 +156,7 @@ const sendMessage = async () => {
 
   try {
     wsInstance.send({ order: 'AI', question: content, dialogueId: dialogueId.value })
-  } catch (error) {
+  } catch {
     isLoading.value = false
     userMsg.status = 'error'
     aiMsg.content = '发送失败，请检查网络后重试'
@@ -247,7 +247,7 @@ const loadHistory = async (id: string) => {
     hasMore.value = messages.value.length < (Number(res.total) || 0)
     await nextTick()
     chatBox.value?.scrollTo({ top: chatBox.value.scrollHeight })
-  } catch (e) {
+  } catch {
     ElMessage.error('加载聊天记录失败')
   } finally {
     initialLoading.value = false
@@ -275,7 +275,7 @@ const loadOlder = async () => {
     if (box) {
       box.scrollTop = box.scrollHeight - prevHeight + prevTop
     }
-  } catch (e) {
+  } catch {
     historyPageNum.value -= 1
     ElMessage.error('加载更早的消息失败')
   } finally {

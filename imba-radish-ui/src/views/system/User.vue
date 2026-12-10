@@ -233,7 +233,7 @@ const handleAddSubmit = async (formData: SaveUserDTO) => {
     await addUser(formData)
     addDialogVisible.value = false
     await loadUsers()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -251,7 +251,7 @@ const handleEditSubmit = async (formData: SaveUserDTO) => {
     })
     editDialogVisible.value = false
     await loadUsers()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }

@@ -147,7 +147,7 @@ const handleAssignPermissionSubmit = async (request: SetPermissionsDTO) => {
   try {
     await updateRolePermissionsApi(request)
     assignPermissionVisible.value = false
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -158,7 +158,7 @@ const handleAssignMenuSubmit = async (data: { roleId: string, menuIds: string[] 
     await updateRoleMenusApi(data)
     assignMenuVisible.value = false
     await loadRoles()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -180,7 +180,7 @@ const handleAddSubmit = async (formData: SaveRoleDTO) => {
     await addRoleApi(formData)
     addDialogVisible.value = false
     await loadRoles()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -191,7 +191,7 @@ const handleEditSubmit = async (formData: SaveRoleDTO) => {
     await updateRoleApi(formData)
     editDialogVisible.value = false
     await loadRoles()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }

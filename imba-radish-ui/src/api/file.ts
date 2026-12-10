@@ -1,6 +1,6 @@
 import type { AxiosProgressEvent } from 'axios'
 import { post, get, del, put, getBlob } from '@/utils/http';
-import { ChunkProgressVO, FilesDTO, FilesVO, FolderContentVO, FolderTreeNodeVO, FolderVO, GetFileByMd5VO, GetFileUrlVO, UploadFileVO } from '@/types/file';
+import { ChunkProgressVO, FilesDTO, FilesVO, FolderContentVO, FolderTreeNodeVO, GetFileByMd5VO, GetFileUrlVO, UploadFileVO } from '@/types/file';
 import { PaginatedData } from '@/types/api';
 
 /** 单个分片 / 小文件 / 合并的超时都要比全局 60s 长，慢网络下 5MB 分片很容易超时 */

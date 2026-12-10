@@ -40,6 +40,9 @@ public class WfTasksVO {
     @Schema(description = "任务节点名称")
     private String taskName;
 
+    @Schema(description = "任务状态；1：待办；2：已办；3：已取消")
+    private Integer status;
+
     @Schema(description = "任务到达时间")
     private LocalDateTime arriveTime;
 

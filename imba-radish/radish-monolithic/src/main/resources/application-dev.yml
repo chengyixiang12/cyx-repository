@@ -175,6 +175,8 @@ radish:
   workflow:
     # 工作流通知邮件主题
     topic: 萝卜系统工作流通知
+    # 工作流是否发送邮箱
+    email-enable: false
   token:
     # token过期时间（秒）
     expire-time: 60000

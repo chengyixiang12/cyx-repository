@@ -30,6 +30,14 @@
                         <HomeFilled />
                     </el-icon>
                 </el-tooltip>
+                <el-tooltip :content="themeTooltip" placement="bottom" effect="light">
+                    <el-button class="theme-toggle" link @click="toggleTheme">
+                        <el-icon>
+                            <Sunny v-if="isDark" />
+                            <Moon v-else />
+                        </el-icon>
+                    </el-button>
+                </el-tooltip>
                 <el-dropdown popper-class="user-dropdown-menu">
                     <span class="user-info">
                         <el-avatar :size="36" :src="avatarUrl" />
@@ -58,7 +66,7 @@
             <!-- 左侧菜单栏 -->
             <el-aside :width="isCollapsed ? '64px' : '200px'" class="main-left">
                 <el-menu router :default-active="$route.path" :unique-opened="true" background-color="transparent"
-                    text-color="#4E5969" active-text-color="#4F6EF2" :collapse="isCollapsed"
+                    text-color="var(--radish-text-regular)" active-text-color="var(--radish-primary)" :collapse="isCollapsed"
                     :collapse-transition="false">
                     <template v-for="menu in menuList" :key="menu.path">
                         <el-sub-menu v-if="menu.children?.length" :index="menu.path">
@@ -126,9 +134,12 @@ import {
     Fold,
     HomeFilled,
     Bell,
-    Upload
+    Upload,
+    Sunny,
+    Moon
 } from '@element-plus/icons-vue'
 import { clearCache } from '../utils/clearCache'
+import { resetDynamicRoutes } from '@/router/routers'
 import { UserInfoVO } from '@/types/login'
 import { logouted } from '@/api/login'
 import { ElTooltip, ElMessageBox, ElNotification } from 'element-plus'
@@ -143,6 +154,7 @@ import { showMessage } from '@/utils/message'
 import { WebsocketMessage } from '@/utils/websocketManager'
 import { useAvatar } from '@/composables/useAvatar';
 import { useUploadTasks } from '@/composables/useUploadTasks'
+import { useTheme } from '@/composables/useTheme'
 import UploadTaskPanel from '@/components/UploadTaskPanel.vue'
 
 const router = useRouter()
@@ -152,6 +164,9 @@ const { activeTaskCount, togglePanel, resetUploadTasks } = useUploadTasks()
 const uploadTooltip = computed(() =>
     activeTaskCount.value > 0 ? `上传任务（${activeTaskCount.value} 个进行中）` : '上传任务'
 )
+const { theme, toggleTheme } = useTheme()
+const isDark = computed(() => theme.value === 'dark')
+const themeTooltip = computed(() => isDark.value ? '切换到浅色模式' : '切换到深色模式')
 const route = useRoute()
 const isCollapsed = ref(false)
 // 未读消息数
@@ -265,8 +280,10 @@ const logout = () => {
     const ws = getWebSocketInstance();
     ws.close();
     logouted().then(() => {
+        // 移除按当前账号菜单注册的动态路由，否则换账号登录后会残留旧路由
+        resetDynamicRoutes();
         clearCache();
-        router.push('/login');
+        router.replace('/login');
         ws.close()
     });
 }
@@ -547,6 +564,21 @@ onMounted(() => {
 }
 
 .home-icon:hover {
+    color: var(--radish-primary);
+}
+
+/* 明暗主题开关: 与顶栏图标保持同样的点击区域与颜色反馈 */
+.theme-toggle {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin-right: 8px;
+    font-size: var(--radish-font-xl);
+    color: var(--radish-text-regular);
+    vertical-align: middle;
+}
+
+.theme-toggle:hover {
     color: var(--radish-primary);
 }
 

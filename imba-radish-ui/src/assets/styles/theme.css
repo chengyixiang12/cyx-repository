@@ -71,6 +71,11 @@
   /* ---------- 动效 ---------- */
   --radish-transition: 0.2s ease;
 
+  /* ---------- 主色交互阴影 ---------- */
+  --radish-primary-shadow: 0 2px 6px rgba(79, 110, 242, 0.3);
+  --radish-primary-shadow-hover: 0 3px 10px rgba(79, 110, 242, 0.4);
+  --radish-primary-ring: rgba(79, 110, 242, 0.12);
+
   /* ---------- 滚动条 ---------- */
   --radish-scrollbar: #C9CDD4;
   --radish-scrollbar-hover: #A9AEB8;
@@ -156,6 +161,105 @@
 }
 
 /* ============================================================
+   暗色主题：只覆盖颜色令牌，布局/字号/间距继续复用 :root
+   切换方式由 useTheme 给 html 添加 .dark
+   ============================================================ */
+html.dark {
+  color-scheme: dark;
+
+  --radish-primary: #6C8CFF;
+  --radish-primary-light-3: #8AA4FF;
+  --radish-primary-light-5: #5878E8;
+  --radish-primary-light-7: #3F5AC4;
+  --radish-primary-light-8: #2E427D;
+  --radish-primary-light-9: #1F2B4D;
+  --radish-primary-dark-2: #91A7FF;
+
+  --radish-success: #4FC46A;
+  --radish-warning: #F5A623;
+  --radish-danger: #FF6B6B;
+  --radish-info: #9AA6B8;
+  --radish-purple: #A78BFA;
+
+  --radish-text-primary: #E5EAF2;
+  --radish-text-regular: #C7D0DE;
+  --radish-text-secondary: #98A4B7;
+  --radish-text-placeholder: #6B7688;
+  --radish-success-light: #1B3324;
+  --radish-danger-light: #3B2027;
+  --radish-warning-light: #3A2B18;
+  --radish-info-light: #232C3A;
+  --radish-purple-light: #2A2347;
+  --radish-border: #303B4D;
+  --radish-border-light: #263041;
+  --radish-fill: #1C2533;
+  --radish-bg-page: #0F1623;
+  --radish-bg-card: #182231;
+  --radish-bg-bar: #131C2B;
+
+  --radish-scrollbar: #3C485B;
+  --radish-scrollbar-hover: #536178;
+  --radish-scrollbar-active: #6B7890;
+
+  --radish-status-up-bg: #1F3527;
+  --radish-status-up-text: #86D99A;
+  --radish-status-down-text: #FF8A8A;
+  --radish-status-unknown-bg: #2A3240;
+  --radish-status-unknown-text: #B9C2D0;
+
+  --radish-code-bg: #1E2430;
+  --radish-code-text: #C7D0DE;
+
+  --radish-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --radish-shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.55);
+  --radish-shadow-soft: 0 2px 4px rgba(0, 0, 0, 0.45);
+  --radish-shadow-hover: 0 4px 10px rgba(0, 0, 0, 0.6);
+  --radish-primary-shadow: 0 2px 6px rgba(108, 140, 255, 0.28);
+  --radish-primary-shadow-hover: 0 3px 10px rgba(108, 140, 255, 0.38);
+  --radish-primary-ring: rgba(108, 140, 255, 0.2);
+
+  --el-color-primary: var(--radish-primary);
+  --el-color-primary-light-3: var(--radish-primary-light-3);
+  --el-color-primary-light-5: var(--radish-primary-light-5);
+  --el-color-primary-light-7: var(--radish-primary-light-7);
+  --el-color-primary-light-8: var(--radish-primary-light-8);
+  --el-color-primary-light-9: var(--radish-primary-light-9);
+  --el-color-primary-dark-2: var(--radish-primary-dark-2);
+  --el-color-success: var(--radish-success);
+  --el-color-warning: var(--radish-warning);
+  --el-color-danger: var(--radish-danger);
+  --el-color-error: var(--radish-danger);
+  --el-color-info: var(--radish-info);
+
+  --el-bg-color-page: var(--radish-bg-page);
+  --el-bg-color: var(--radish-bg-card);
+  --el-bg-color-overlay: var(--radish-bg-card);
+  --el-text-color-primary: var(--radish-text-primary);
+  --el-text-color-regular: var(--radish-text-regular);
+  --el-text-color-secondary: var(--radish-text-secondary);
+  --el-text-color-placeholder: var(--radish-text-placeholder);
+  --el-text-color-disabled: var(--radish-text-placeholder);
+  --el-border-color: var(--radish-border);
+  --el-border-color-light: var(--radish-border-light);
+  --el-border-color-lighter: var(--radish-border-light);
+  --el-border-color-extra-light: var(--radish-border-light);
+  --el-fill-color: var(--radish-fill);
+  --el-fill-color-light: var(--radish-fill);
+  --el-fill-color-lighter: var(--radish-bg-bar);
+  --el-fill-color-blank: var(--radish-bg-card);
+  --el-card-bg-color: var(--radish-bg-card);
+  --el-dialog-bg-color: var(--radish-bg-card);
+  --el-table-header-bg-color: var(--radish-bg-bar);
+  --el-table-header-text-color: var(--radish-text-regular);
+  --el-box-shadow-light: var(--radish-shadow-card);
+  --el-box-shadow: var(--radish-shadow-pop);
+}
+
+html.dark body {
+  background: var(--radish-bg-page);
+}
+
+/* ============================================================
    组件细节打磨 (全站通用)
    ============================================================ */
 
@@ -165,7 +269,7 @@
   transition: box-shadow 0.25s ease;
 }
 .el-card:hover {
-  box-shadow: 0 2px 4px rgba(31, 45, 61, 0.06), 0 8px 20px rgba(31, 45, 61, 0.1);
+  box-shadow: var(--radish-shadow-hover);
 }
 
 /* 按钮: 提升字重, 主按钮带柔和投影 */
@@ -173,10 +277,10 @@
   font-weight: 500;
 }
 .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
-  box-shadow: 0 2px 6px rgba(79, 110, 242, 0.3);
+  box-shadow: var(--radish-primary-shadow);
 }
 .el-button--primary:not(.is-plain):not(.is-text):not(.is-link):hover {
-  box-shadow: 0 3px 10px rgba(79, 110, 242, 0.4);
+  box-shadow: var(--radish-primary-shadow-hover);
 }
 
 /* 返回按钮: 下划线扫过 (列表/详情页左上角统一入口)
@@ -223,7 +327,7 @@
 /* 输入框: 聚焦主色柔光 */
 .el-input__wrapper.is-focus,
 .el-textarea__inner:focus {
-  box-shadow: 0 0 0 1px var(--radish-primary) inset, 0 0 0 3px rgba(79, 110, 242, 0.12) !important;
+  box-shadow: 0 0 0 1px var(--radish-primary) inset, 0 0 0 3px var(--radish-primary-ring) !important;
 }
 
 /* 表格: 表头浅灰底 + 去掉最后一行下边框 */
@@ -339,7 +443,7 @@
 .scrollable-form .el-input__wrapper.is-focus,
 .scrollable-form .el-select__wrapper.is-focused,
 .scrollable-form .el-textarea__inner:focus {
-  box-shadow: 0 0 0 1px var(--radish-primary) inset, 0 0 0 3px rgba(79, 110, 242, 0.12) !important;
+  box-shadow: 0 0 0 1px var(--radish-primary) inset, 0 0 0 3px var(--radish-primary-ring) !important;
 }
 
 /* 弹窗底部: 顶部分割线 + 右对齐按钮 */

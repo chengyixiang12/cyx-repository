@@ -1,6 +1,6 @@
 import axios, { AxiosResponse, Method } from 'axios';
 import { ApiResponse, ApiError, RequestConfig } from '@/types/method';
-import router from '@/router/routers';
+import router, { resetDynamicRoutes } from '@/router/routers';
 import { clearCache } from '@/utils/clearCache';
 import { showMessage } from './message';
 
@@ -86,8 +86,15 @@ function handleErrorCode(data: ApiResponse, silent = false) {
   const authErrorCodes = [10003, 10005, 10006];
   if (authErrorCodes.includes(data.code)) {
     // 认证失效属于全局状态，即使静默请求也必须处理
+    // 1. 清掉按旧账号菜单注册的动态路由，避免重新登录后点菜单进入 404
+    resetDynamicRoutes();
     clearCache();
-    router.push('/login');
+    // 2. 只在非认证页时才跳转，避免和路由守卫互相弹跳（登录页 ↔ 首页空转）
+    const currentPath = router.currentRoute.value.path;
+    const authPages = ['/login', '/register', '/forgotPassword'];
+    if (!authPages.includes(currentPath)) {
+      void router.replace('/login');
+    }
   }
   if (!silent) {
     showCustomMessage(data.msg, data.code)

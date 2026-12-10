@@ -174,7 +174,7 @@ const handleAddSubmit = async (formData: SaveDeptDTO) => {
     })
     addDialogVisible.value = false
     await loadDepts()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -192,7 +192,7 @@ const handleEditSubmit = async (formData: SaveDeptDTO) => {
     })
     editDialogVisible.value = false
     await loadDepts()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -243,7 +243,7 @@ const handleDelete = async (id: string) => {
     await deleteDeptApi(id)
     ElMessage.success('删除成功')
     await loadDepts()
-  } catch (error) {
+  } catch {
     // 失败提示（如“部门下还有用户”）已由请求拦截器统一弹出，这里只保证树不刷新
   }
 }

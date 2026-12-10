@@ -160,7 +160,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import type { ElTree } from 'element-plus'
 import {
@@ -510,7 +510,13 @@ const promptText = (title: string, placeholder: string, inputValue = ''): Promis
 }
 
 const confirmDanger = async (message: string, tip: string): Promise<void> => {
-  await ElMessageBox.confirm(message, '提示', {
+  const content = h('div', [
+    h('div', message),
+    h('div', {
+      style: 'margin-top: 4px; color: var(--radish-text-secondary); font-size: var(--radish-font-xs);'
+    }, tip)
+  ])
+  await ElMessageBox.confirm(content, '提示', {
     confirmButtonText: '确认',
     cancelButtonText: '取消',
     type: 'warning'

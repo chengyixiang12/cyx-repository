@@ -300,7 +300,7 @@ const getUserInfo = async () => {
   try {
     const res = await getUserApi(userInfo.id)
     profileForm.value = res
-  } catch (error) {
+  } catch {
     ElMessage.error('获取用户信息失败')
     return
   }

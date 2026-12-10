@@ -159,7 +159,7 @@ const handleAddSubmit = async (formData: SavePermissionDTO) => {
     await savePermissionApi(formData)
     addDialogVisible.value = false
     loadPermissions()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -170,7 +170,7 @@ const handleEditSubmit = async (formData: SavePermissionDTO) => {
     await editPermissionApi(formData);
     editDialogVisible.value = false
     loadPermissions();
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }

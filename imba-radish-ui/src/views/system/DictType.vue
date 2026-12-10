@@ -139,7 +139,7 @@ const handleAddSubmit = async (formData: SaveDictTypeDTO) => {
     await saveDictTypeApi(formData)
     addDialogVisible.value = false
     await handleSearch()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -152,7 +152,7 @@ const handleEditSubmit = async (formData: SaveDictTypeDTO) => {
     })
     editDialogVisible.value = false
     await handleSearch()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }

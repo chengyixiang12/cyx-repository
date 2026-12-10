@@ -110,7 +110,7 @@ const handleSubmit = async () => {
   if (submitLoading.value) return
   try {
     await formRef.value.validate()
-  } catch (e) {
+  } catch {
     return
   }
   submitLoading.value = true

@@ -332,6 +332,7 @@ public class WorkflowServiceImpl implements WorkflowService {
             taskVo.setBusinessKey(instance.getBusinessKey());
             taskVo.setCurrentNode(instance.getCurrentNode());
             taskVo.setTaskName(task.getTaskName());
+            taskVo.setStatus(task.getStatus());
             taskVo.setArriveTime(task.getArriveTime());
             taskVo.setHandleTime(task.getHandleTime());
             taskVo.setAction(task.getAction());

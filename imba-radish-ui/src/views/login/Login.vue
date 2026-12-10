@@ -89,7 +89,7 @@ import { getGraphicCaptcha, login, sendCaptchaApi } from '@/api/login';
 import { getPublicKeyApi } from '@/api/auth';
 import { RSAUtil } from '@/utils/rsa';
 import { showMessage } from '@/utils/message';
-import router from '@/router/routers';
+import router, { resetDynamicRoutes } from '@/router/routers';
 import { LoginDTO } from '@/types/login';
 import { getUserInfoApi } from '@/api/user';
 import FingerprintJS from '@fingerprintjs/fingerprintjs';
@@ -205,6 +205,8 @@ const handleLogin = async () => {
     sessionStorage.setItem('Authorization', data.token);
     const userInfo = await getUserInfoApi();
     sessionStorage.setItem('userInfo', JSON.stringify(userInfo));
+    // 清掉上一个账号可能残留的动态路由，保证路由表与新账号的菜单一致
+    resetDynamicRoutes();
     await router.push('/dashboard');
     showMessage('登录成功', 'success');
   } catch (error) {

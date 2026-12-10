@@ -185,7 +185,7 @@ const handleAddSubmit = async (formData: SaveMenuDTO) => {
     await addMenuStatusApi(formData)
     addDialogVisible.value = false
     await loadMenus()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -196,7 +196,7 @@ const handleEditSubmit = async (formData: SaveMenuDTO) => {
     await updateMenuStatusApi(formData)
     editDialogVisible.value = false
     await loadMenus()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }

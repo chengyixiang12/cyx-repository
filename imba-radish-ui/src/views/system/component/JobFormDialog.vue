@@ -206,7 +206,7 @@ const formatJson = () => {
       const parsed = JSON.parse(formData.value.jobParam)
       formData.value.jobParam = JSON.stringify(parsed, null, 2)
     }
-  } catch (error) {
+  } catch {
     // 提示用户JSON格式错误
     ElMessage.error('JSON格式错误，请检查输入')
   }

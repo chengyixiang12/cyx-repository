@@ -82,6 +82,9 @@ public class WorkflowEventListener {
      * 发送工作流通知邮件
      */
     private void sendEmail(WorkflowEventDTO event) {
+        if (!radishProperty.getWorkflow().getEmailEnable()) {
+            return;
+        }
         SysUser receiver = sysUsersService.getById(event.getReceiverId());
         if (receiver == null || StringUtils.isBlank(receiver.getEmail())) {
             log.debug("接收人 {} 不存在或未配置邮箱，跳过邮件通知", event.getReceiverId());

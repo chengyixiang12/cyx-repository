@@ -35,6 +35,11 @@ public class RadishProperty {
          * 工作流通知邮件主题
          */
         private String topic;
+
+        /**
+         * 工作流是否发送邮箱
+         */
+        private Boolean emailEnable = false;
     }
 
     @Data

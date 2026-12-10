@@ -147,7 +147,7 @@ const handleAddSubmit = async (formData: SaveJobDTO) => {
     await createJobApi(formData);
     addDialogVisible.value = false
     await loadJobs();
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -158,7 +158,7 @@ const handleEditSubmit = async (formData: SaveJobDTO) => {
     await editJobApi(formData)
     editDialogVisible.value = false
     await loadJobs()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }

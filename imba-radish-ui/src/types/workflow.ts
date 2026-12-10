@@ -27,6 +27,8 @@ export interface WfTasksVO {
     businessKey: string;
     currentNode: string;
     taskName: string;
+    /** 任务状态；1：待办；2：已办；3：已取消 */
+    status: number | null;
     arriveTime: string;
     handleTime: string;
     action: number | null;

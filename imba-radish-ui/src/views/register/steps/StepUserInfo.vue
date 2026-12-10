@@ -45,7 +45,9 @@ const handleNext = async () => {
     if (valid) {
       emit('next')
     }
-  } catch (error) {}
+  } catch {
+    // 校验失败时不执行下一步
+  }
 }
 
 const router = useRouter()

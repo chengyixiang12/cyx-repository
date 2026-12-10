@@ -106,7 +106,7 @@ const handleRenameSubmit = async (formData: RenameDTO) => {
         await renameApi(formData);
         renameVisible.value = false
         await loadMore();
-    } catch (e) {
+    } catch {
         // 失败时不关闭弹窗
     }
 }
