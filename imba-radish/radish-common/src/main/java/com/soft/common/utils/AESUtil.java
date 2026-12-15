@@ -12,11 +12,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 
-@Component
 public class AESUtil {
 
     // AES 加密
-    public String encrypt(String data, String secret) throws Exception {
+    public static String encrypt(String data, String secret) throws Exception {
         // 创建 AES 密钥
         SecretKeySpec secretKey = new SecretKeySpec(Base64.getDecoder().decode(secret), "AES");
 
@@ -32,7 +31,7 @@ public class AESUtil {
     }
 
     // AES 解密
-    public String decrypt(String encryptedData, String secret) throws Exception {
+    public static String decrypt(String encryptedData, String secret) throws Exception {
         // 创建 AES 密钥
         SecretKeySpec secretKey = new SecretKeySpec(Base64.getDecoder().decode(secret), "AES");
 
@@ -47,7 +46,7 @@ public class AESUtil {
         return new String(decrypted);
     }
 
-    public String generate() throws NoSuchAlgorithmException {
+    public static String generate() throws NoSuchAlgorithmException {
         // 生成16字节（128位）AES密钥
         KeyGenerator keyGen = KeyGenerator.getInstance("AES");
         keyGen.init(128); // 可以选择128、192、256位

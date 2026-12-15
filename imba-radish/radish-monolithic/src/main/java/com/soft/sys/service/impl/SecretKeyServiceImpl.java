@@ -43,10 +43,6 @@ public class SecretKeyServiceImpl extends ServiceImpl<SysSecretKeyMapper, SysSec
 
     private final RedisTemplate<String, Object> redisTemplate;
 
-    private final RSAUtil rsaUtil;
-
-    private final AESUtil aesUtil;
-
     private final SysDictDataService sysDictDataService;
 
     @Cacheable(cacheNames = "radish:rsa:public", key = "#type")
@@ -73,13 +69,13 @@ public class SecretKeyServiceImpl extends ServiceImpl<SysSecretKeyMapper, SysSec
         String publicKey = null;
         switch (request.getSecretType()) {
             case BaseConstant.SecretType.SECRET_TYPE_RSA: {
-                Map<String, String> generate = rsaUtil.generate();
+                Map<String, String> generate = RSAUtil.generate();
                 privateKey = generate.get("privateKey");
                 publicKey = generate.get("publicKey");
             }
             break;
             case BaseConstant.SecretType.SECRET_TYPE_AES: {
-                privateKey = aesUtil.generate();
+                privateKey = AESUtil.generate();
                 // AES 无需公钥，publicKey 保持 null
             }
             break;

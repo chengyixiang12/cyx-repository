@@ -49,8 +49,6 @@ public class SysUserController {
 
     private final SysUsersService sysUsersService;
 
-    private final RSAUtil rsaUtil;
-
     private final PasswordEncoder passwordEncoder;
 
     private final SecretKeyService secretKeyService;
@@ -82,7 +80,7 @@ public class SysUserController {
     @Operation(summary = "修改密码")
     public R<Object> editPassword(@RequestBody @Valid EditPasswordDTO request) {
         String privateKey = secretKeyService.getPrivateKey(BaseConstant.KeyType.LOGIN_PASSWORD_ENCRYPT);
-        String originalDecrypt = rsaUtil.decrypt(request.getOriginalPass(), privateKey);
+        String originalDecrypt = RSAUtil.decrypt(request.getOriginalPass(), privateKey);
         String password = SecurityUtil.getUserInfo().getPassword();
         if (!passwordEncoder.matches(originalDecrypt, password)) {
             return R.fail("原密码不正确");

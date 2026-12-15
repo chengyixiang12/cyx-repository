@@ -62,8 +62,6 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
 
     private final PasswordEncoder passwordEncoder;
 
-    private final RSAUtil rsaUtil;
-
     private final SecretKeyService secretKeyService;
 
     private final SysDeptService sysDeptService;
@@ -114,7 +112,7 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
             sendWebsocket(id);
 
             String privateKey = secretKeyService.getPrivateKey(KeyTypeEnum.USER_PASSWORD_KEY.getType());
-            String encode = passwordEncoder.encode(rsaUtil.decrypt(targetPass, privateKey));
+            String encode = passwordEncoder.encode(RSAUtil.decrypt(targetPass, privateKey));
 
             SysUser sysUser = new SysUser();
             sysUser.setId(id);
@@ -153,7 +151,7 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
     @Transactional(rollbackFor = Exception.class)
     public void saveUser(SaveUserDTO request) {
         String privateKey = secretKeyService.getPrivateKey(KeyTypeEnum.USER_PASSWORD_KEY.getType());
-        request.setPassword(passwordEncoder.encode(rsaUtil.decrypt(request.getPassword(), privateKey)));
+        request.setPassword(passwordEncoder.encode(RSAUtil.decrypt(request.getPassword(), privateKey)));
         SysUser sysUser = new SysUser();
         BeanUtils.copyProperties(request, sysUser);
         sysUser.setDefault();
