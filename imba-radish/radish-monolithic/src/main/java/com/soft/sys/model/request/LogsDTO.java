@@ -8,9 +8,9 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/21 11:28
+ * @auther cyx
+ *  
+ * @date 2024/11/21 11:28
  **/
 
 @EqualsAndHashCode(callSuper = true)

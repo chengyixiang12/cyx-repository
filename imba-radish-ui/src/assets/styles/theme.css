@@ -481,3 +481,98 @@ html.dark body {
 .radish-form__footer .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
   min-width: 88px;
 }
+
+/* ============================================================
+   提示弹框全局统一 (ElMessage / ElMessageBox / ElNotification)
+   这三类由服务式 API 创建并挂载到 body, 不进任何 scoped 样式,
+   只能在全局覆盖。颜色/间距/圆角/阴影全部取主题令牌, 暗色主题自动适配。
+   ============================================================ */
+:root {
+  /* ElMessage: 内边距与关闭按钮取令牌 */
+  --el-message-padding: var(--radish-space-3) var(--radish-space-4);
+  --el-message-close-icon-color: var(--radish-text-placeholder);
+  --el-message-close-hover-color: var(--radish-text-regular);
+
+  /* ElMessageBox: 大圆角 + 柔和投影 + 舒展内边距 */
+  --el-messagebox-border-radius: var(--radish-radius-xl);
+  --el-messagebox-box-shadow: var(--radish-shadow-pop);
+  --el-messagebox-padding-primary: var(--radish-space-4);
+  --el-messagebox-title-color: var(--radish-text-primary);
+  --el-messagebox-content-color: var(--radish-text-regular);
+
+  /* ElNotification: 圆角/投影/字号/间距全部走令牌 */
+  --el-notification-radius: var(--radish-radius-lg);
+  --el-notification-shadow: var(--radish-shadow-pop);
+  --el-notification-border-color: var(--radish-border-light);
+  --el-notification-padding: var(--radish-space-4) var(--radish-space-5);
+  --el-notification-title-font-size: var(--radish-font-md);
+  --el-notification-content-font-size: var(--radish-font-base);
+  --el-notification-title-color: var(--radish-text-primary);
+  --el-notification-content-color: var(--radish-text-regular);
+  --el-notification-close-color: var(--radish-text-placeholder);
+  --el-notification-close-hover-color: var(--radish-text-regular);
+}
+
+/* ---- ElMessage 轻提示: 统一卡片底 + 彩色圆图标 chip ---- */
+/* 属性选择器压过 Element 按类型(--success/--info/...)注入的浅色底变量,
+   让所有类型共用同一张卡片, 类型差异只由图标 chip 承担 */
+.el-message,
+.el-message[class*='el-message--'] {
+  --el-message-bg-color: var(--radish-bg-card);
+  --el-message-border-color: transparent;
+  min-width: 240px;
+  border-radius: var(--radish-radius-lg);
+  box-shadow: var(--radish-shadow-pop);
+  gap: var(--radish-space-3);
+}
+/* 文案统一深色中等字重, 不随类型变色 (特异性同 Element, 后加载胜出) */
+.el-message .el-message__content {
+  color: var(--radish-text-primary);
+  font-size: var(--radish-font-base);
+  font-weight: var(--radish-weight-medium);
+  line-height: var(--radish-leading-base);
+}
+.el-message .el-message__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  font-size: var(--radish-font-lg);
+  border-radius: var(--radish-radius-round);
+}
+.el-message.el-message--success .el-message__icon {
+  color: var(--radish-success);
+  background-color: var(--radish-success-light);
+}
+.el-message.el-message--warning .el-message__icon {
+  color: var(--radish-warning);
+  background-color: var(--radish-warning-light);
+}
+.el-message.el-message--error .el-message__icon {
+  color: var(--radish-danger);
+  background-color: var(--radish-danger-light);
+}
+.el-message.el-message--info .el-message__icon {
+  color: var(--radish-info);
+  background-color: var(--radish-info-light);
+}
+
+/* ---- ElMessageBox 确认/输入弹框: 标题分割线 + 主按钮同规格 ---- */
+.el-message-box {
+  border: 1px solid var(--radish-border-light);
+}
+.el-message-box__header {
+  padding-bottom: var(--radish-space-4);
+  border-bottom: 1px solid var(--radish-border-light);
+}
+.el-message-box__content {
+  padding-top: var(--radish-space-4);
+}
+.el-message-box__title {
+  font-weight: var(--radish-weight-semibold);
+}
+.el-message-box__btns .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  min-width: 88px;
+}

@@ -247,7 +247,6 @@ public class SelfWorkflowEngine implements WorkflowEngine {
         Guard guard = new Guard();
         String from = fromNodeId;
         String cursor = nodeId;
-        boolean joined = false;
         while (cursor != null) {
             guard.step();
             FlowNode node = dsl.node(cursor);
@@ -264,12 +263,11 @@ public class SelfWorkflowEngine implements WorkflowEngine {
                 }
             }
 
-            if (!joined && isJoin(dsl, node)) {
+            if (isJoin(dsl, node)) {
                 if (!arrive(runtime, dsl, cursor, from)) {
                     return Resolution.waiting();
                 }
                 // 本轮已处理汇聚，落到下方按普通节点继续（复合网关可继续分叉）
-                joined = true;
             }
             markVisited(runtime, cursor);
 
@@ -294,7 +292,6 @@ public class SelfWorkflowEngine implements WorkflowEngine {
                     }
                     from = cursor;
                     cursor = next;
-                    joined = false;
                     continue;
                 }
                 case FlowNode.TYPE_PARALLEL -> {
@@ -328,7 +325,6 @@ public class SelfWorkflowEngine implements WorkflowEngine {
                     }
                     from = cursor;
                     cursor = next;
-                    joined = false;
                     continue;
                 }
                 default -> throw new GlobalException("不支持的节点类型：" + node.getType());
@@ -582,7 +578,7 @@ public class SelfWorkflowEngine implements WorkflowEngine {
                         .eq(WfFlowDefinition::getFlowCode, flowCode)
                         .eq(WfFlowDefinition::getPublishStatus, 1)
                         .orderByDesc(WfFlowDefinition::getVersion));
-        WfFlowDefinition definition = list.isEmpty() ? null : list.get(0);
+        WfFlowDefinition definition = list.isEmpty() ? null : list.getFirst();
         if (definition == null) {
             throw new GlobalException("流程定义未发布：" + flowCode);
         }

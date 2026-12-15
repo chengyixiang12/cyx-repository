@@ -15,9 +15,9 @@ import java.util.List;
  * <p>门面层（WorkflowService）只依赖本接口完成流程推进，业务层与页面不感知具体引擎。
  * 当前唯一实现为项目自研引擎 {@code SelfWorkflowEngine}。</p>
  *
- * @Author: cyx
- * @Description: 工作流引擎接口
- * @DateTime: 2026/11/19 11:30
+ * @auther cyx
+ *  工作流引擎接口
+ * @date 2026/11/19 11:30
  **/
 public interface WorkflowEngine {
 

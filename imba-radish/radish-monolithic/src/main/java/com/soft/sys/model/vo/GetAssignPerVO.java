@@ -5,9 +5,9 @@ import lombok.Data;
 import org.apache.ibatis.type.Alias;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/4/21 22:31
+ * @auther cyx
+ *  
+ * @date 2025/4/21 22:31
  **/
 
 @Data

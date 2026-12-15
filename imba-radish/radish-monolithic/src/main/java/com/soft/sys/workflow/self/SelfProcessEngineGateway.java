@@ -225,7 +225,7 @@ public class SelfProcessEngineGateway implements ProcessEngineGateway {
                 Wrappers.lambdaQuery(WfFlowDefinition.class)
                         .eq(WfFlowDefinition::getFlowCode, flowCode)
                         .eq(WfFlowDefinition::getPublishStatus, STATUS_PUBLISHED));
-        return list.isEmpty() ? null : list.get(0);
+        return list.isEmpty() ? null : list.getFirst();
     }
 
     private WfFlowDefinition latest(String flowCode) {
@@ -234,7 +234,7 @@ public class SelfProcessEngineGateway implements ProcessEngineGateway {
                         .eq(WfFlowDefinition::getFlowCode, flowCode)
                         .orderByDesc(WfFlowDefinition::getVersion)
                         .orderByDesc(WfFlowDefinition::getId));
-        return list.isEmpty() ? null : list.get(0);
+        return list.isEmpty() ? null : list.getFirst();
     }
 
     private Integer nextVersion(String flowCode) {

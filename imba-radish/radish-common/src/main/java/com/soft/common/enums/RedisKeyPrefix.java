@@ -5,9 +5,9 @@ package com.soft.common.enums;
  * <p>统一管理所有业务前缀：中文含义用于缓存监控展示，敏感标记用于值脱敏。
  * 新增缓存前缀时在此追加枚举项，监控模块自动识别，无需另行登记。</p>
  *
- * @Author: cyx
- * @Description: redis key 前缀枚举（原 RedisConstant 常量类升级）
- * @DateTime: 2024/10/25 17:32
+ * @auther cyx
+ *  redis key 前缀枚举（原 RedisConstant 常量类升级）
+ * @date 2024/10/25 17:32
  **/
 public enum RedisKeyPrefix {
 

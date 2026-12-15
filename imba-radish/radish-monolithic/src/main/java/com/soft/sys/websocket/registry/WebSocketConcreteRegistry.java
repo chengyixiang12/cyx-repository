@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 用于将配置的具体逻辑处理器注册到缓存中
- * @DateTime: 2024/11/22 11:42
+ * @auther cyx
+ *  用于将配置的具体逻辑处理器注册到缓存中
+ * @date 2024/11/22 11:42
  **/
 
 @Component

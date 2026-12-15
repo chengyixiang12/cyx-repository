@@ -8,9 +8,9 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 
 /**
- * @Author: cyx
- * @Description:
- * @DateTime: 2025/7/14 13:47
+ * @auther cyx
+ * 
+ * @date 2025/7/14 13:47
  **/
 @Schema(description = "创建定时任务请求参数")
 @Data

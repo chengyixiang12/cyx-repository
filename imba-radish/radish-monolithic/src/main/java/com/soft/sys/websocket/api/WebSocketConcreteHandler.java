@@ -7,9 +7,9 @@ import org.springframework.web.socket.WebSocketSession;
 import java.io.IOException;
 
 /**
- * @Author: cyx
- * @Description: websocket具体业务接口
- * @DateTime: 2024/11/22 0:14
+ * @auther cyx
+ *  websocket具体业务接口
+ * @date 2024/11/22 0:14
  **/
 public interface WebSocketConcreteHandler<T> {
 

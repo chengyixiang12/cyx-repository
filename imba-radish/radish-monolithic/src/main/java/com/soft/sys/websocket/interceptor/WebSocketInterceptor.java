@@ -19,9 +19,9 @@ import java.util.Map;
 
 
 /**
- * @Author: cyx
- * @Description: websocket拦截器
- * @DateTime: 2024/11/21
+ * @auther cyx
+ *  websocket拦截器
+ * @date 2024/11/21
  **/
 @Slf4j
 public record WebSocketInterceptor(UserDetailsService userDetailsService,

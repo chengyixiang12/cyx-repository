@@ -28,9 +28,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/20 11:22
+ * @auther cyx
+ *  
+ * @date 2024/11/20 11:22
  **/
 @RestController
 @RequestMapping(value = "/dictData")

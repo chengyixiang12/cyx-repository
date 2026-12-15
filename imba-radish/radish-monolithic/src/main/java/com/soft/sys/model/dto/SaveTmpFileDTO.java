@@ -4,9 +4,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/2/10 9:34
+ * @auther cyx
+ *  
+ * @date 2025/2/10 9:34
  **/
 
 @Data

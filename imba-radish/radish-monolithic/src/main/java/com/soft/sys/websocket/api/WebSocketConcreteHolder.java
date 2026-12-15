@@ -4,9 +4,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * @Author: cyx
- * @Description: websocket具体逻辑统一管理
- * @DateTime: 2024/11/22 10:04
+ * @auther cyx
+ *  websocket具体逻辑统一管理
+ * @date 2024/11/22 10:04
  **/
 
 public class WebSocketConcreteHolder {

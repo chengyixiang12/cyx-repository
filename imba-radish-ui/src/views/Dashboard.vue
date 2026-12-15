@@ -47,9 +47,12 @@
           <template #header>
             <div class="card-header">
               <span>我的待办<span v-if="todoTotal > 0" class="todo-count">（{{ todoTotal }}）</span></span>
-              <el-button v-if="todoPath" type="primary" size="small" plain @click="goTo(todoPath)">
-                查看全部
-              </el-button>
+              <div class="card-header-actions">
+                <el-button size="small" :icon="Refresh" :loading="todoLoading" @click="loadTodos">刷新</el-button>
+                <el-button v-if="todoPath" type="primary" size="small" plain @click="goTo(todoPath)">
+                  查看全部
+                </el-button>
+              </div>
             </div>
           </template>
           <!-- 日历选中日期后的筛选条：随时可回到「最近 5 条」视角 -->
@@ -177,7 +180,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import dayjs from 'dayjs'
-import { ChatDotSquare, Clock, Lock, Tickets } from '@element-plus/icons-vue'
+import { ChatDotSquare, Clock, Lock, Refresh, Tickets } from '@element-plus/icons-vue'
 import type { UserInfoVO } from '@/types/login'
 import type { MenuItem } from '@/types/menu'
 import type { RecentDialogueVO, RecentLoginVO } from '@/types/dashboard'
@@ -749,6 +752,13 @@ onMounted(() => {
   align-items: center;
   font-weight: var(--radish-weight-medium);
   padding: var(--radish-space-2) 0;
+}
+
+/* 卡片标题右侧操作区：多个按钮横向排列，间距走主题令牌 */
+.card-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--radish-space-2);
 }
 
 .card-hint {

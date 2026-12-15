@@ -6,9 +6,9 @@ import lombok.Data;
 import org.apache.ibatis.type.Alias;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/4 21:57
+ * @auther cyx
+ *  
+ * @date 2024/11/4 21:57
  **/
 
 @Schema(description = "添加字典类型")

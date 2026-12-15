@@ -174,9 +174,14 @@ const changeStatus = async (row: DictDatasVO) => {
 
 // 列表条件查询
 const handleSearch = async () => {
-  const res = await getDictDatasApi(searchForm.value);
-  dictDataList.value = res.records;
-  total.value = res.total;
+  try {
+    loading.value = true;
+    const res = await getDictDatasApi(searchForm.value);
+    dictDataList.value = res.records;
+    total.value = res.total;
+  } finally {
+    loading.value = false;
+  }
 }
 
 // 重置

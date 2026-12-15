@@ -6,7 +6,7 @@ import lombok.EqualsAndHashCode;
 
 /**
  * @author cyx
- * @description:
+ * 
  * @date 2026-04-28
  */
 @EqualsAndHashCode(callSuper = true)

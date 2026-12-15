@@ -5,9 +5,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
- * @Author: cyx
- * @Description: 强制下线请求参数
- * @DateTime: 2026/11/05
+ * @auther cyx
+ *  强制下线请求参数
+ * @date 2026/11/05
  **/
 @Data
 @Schema(description = "强制下线请求参数")

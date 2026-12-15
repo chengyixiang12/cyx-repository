@@ -19,9 +19,9 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.TimeUnit;
 
 /**
- * @Author: cyx
- * @Description: 全局锁
- * @DateTime: 2025/4/12 16:32
+ * @auther cyx
+ *  全局锁
+ * @date 2025/4/12 16:32
  **/
 
 @Aspect

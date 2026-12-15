@@ -48,9 +48,9 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description:
- * @DateTime: 2024/10/26 15:22
+ * @auther cyx
+ * 
+ * @date 2024/10/26 15:22
  **/
 @RestController
 @RequestMapping(value = "/file")

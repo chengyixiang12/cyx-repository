@@ -9,7 +9,7 @@ import java.util.Properties;
 
 /**
  * @author cyx
- * @description: 图形验证码配置类
+ *  图形验证码配置类
  * @date 2026-06-05
  */
 @Configuration

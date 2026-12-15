@@ -7,9 +7,9 @@ import org.apache.ibatis.type.Alias;
 import java.time.LocalDateTime;
 
 /**
- * @Author: cyx
- * @Description: 待办/已办任务行
- * @DateTime: 2026/11/19 11:30
+ * @auther cyx
+ *  待办/已办任务行
+ * @date 2026/11/19 11:30
  **/
 @Data
 @Schema(description = "待办/已办任务行")

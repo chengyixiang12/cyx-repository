@@ -23,9 +23,9 @@ import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
 /**
- * @Author: cyx
- * @Description: 限流拦截器，滑动窗口实现
- * @DateTime: 2024/11/28 17:21
+ * @auther cyx
+ *  限流拦截器，滑动窗口实现
+ * @date 2024/11/28 17:21
  **/
 
 @Slf4j
@@ -45,7 +45,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
 
         try {
-            Thread.sleep(1000);
+            Thread.sleep(400);
         } catch (InterruptedException e) {
             throw new GlobalException(e);
         }

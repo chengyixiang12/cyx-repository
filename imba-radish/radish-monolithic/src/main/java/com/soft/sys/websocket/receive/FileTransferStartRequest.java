@@ -4,9 +4,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * @Author: cyx
- * @Description: 文件传输开始接收参数
- * @DateTime: 2024/12/30 15:37
+ * @auther cyx
+ *  文件传输开始接收参数
+ * @date 2024/12/30 15:37
  **/
 
 @EqualsAndHashCode(callSuper = true)

@@ -16,9 +16,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * @Author: cyx
- * @Description:
- * @DateTime: 2026/04/24
+ * @auther cyx
+ * 
+ * @date 2026/04/24
  **/
 @RestController
 @RequestMapping(value = "/scheduleRecord")

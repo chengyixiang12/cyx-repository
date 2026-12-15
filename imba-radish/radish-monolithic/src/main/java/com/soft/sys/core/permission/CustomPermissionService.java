@@ -12,9 +12,9 @@ import org.springframework.util.StringUtils;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 权限校验
- * @DateTime: 2024/11/20 19:23
+ * @auther cyx
+ *  权限校验
+ * @date 2024/11/20 19:23
  **/
 @Component(value = "cps")
 @Slf4j

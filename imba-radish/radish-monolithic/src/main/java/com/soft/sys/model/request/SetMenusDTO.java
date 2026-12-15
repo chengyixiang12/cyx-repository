@@ -7,9 +7,9 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/20 10:34
+ * @auther cyx
+ *  
+ * @date 2024/11/20 10:34
  **/
 @Data
 @Schema(description = "赋予菜单请求参数")

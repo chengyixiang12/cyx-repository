@@ -21,9 +21,9 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
- * @Author: cyx
- * @Description: minio工具类
- * @DateTime: 2024/10/26 15:23
+ * @auther cyx
+ *  minio工具类
+ * @date 2024/10/26 15:23
  **/
 
 @Component

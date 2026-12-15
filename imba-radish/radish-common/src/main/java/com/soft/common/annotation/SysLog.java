@@ -6,9 +6,9 @@ import com.soft.common.enums.LogTypeEnum;
 import java.lang.annotation.*;
 
 /**
- * @Author: cyx
- * @Description: 日志注解
- * @DateTime: 2024/11/21 9:21
+ * @auther cyx
+ *  日志注解
+ * @date 2024/11/21 9:21
  **/
 
 @Target(ElementType.METHOD)

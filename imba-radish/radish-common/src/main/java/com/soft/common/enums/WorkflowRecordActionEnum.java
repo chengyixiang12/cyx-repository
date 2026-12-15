@@ -3,9 +3,9 @@ package com.soft.common.enums;
 import lombok.Getter;
 
 /**
- * @Author: cyx
- * @Description: 工作流审批留痕动作枚举
- * @DateTime: 2026/11/19 11:30
+ * @auther cyx
+ *  工作流审批留痕动作枚举
+ * @date 2026/11/19 11:30
  **/
 @Getter
 public enum WorkflowRecordActionEnum {

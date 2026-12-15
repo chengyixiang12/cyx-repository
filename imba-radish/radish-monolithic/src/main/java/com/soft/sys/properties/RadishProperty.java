@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * @author cyx
- * @description: 系统配置
+ *  系统配置
  * @date 2026-04-29
  */
 @Component

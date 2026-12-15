@@ -6,9 +6,9 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 分片上传进度响应参数
- * @DateTime: 2026/6/8
+ * @auther cyx
+ *  分片上传进度响应参数
+ * @date 2026/6/8
  **/
 
 @Data

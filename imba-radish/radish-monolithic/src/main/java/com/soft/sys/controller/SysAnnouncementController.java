@@ -5,9 +5,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/5/3 0:25
+ * @auther cyx
+ *  
+ * @date 2025/5/3 0:25
  **/
 
 @RequestMapping(value = "/announcement")

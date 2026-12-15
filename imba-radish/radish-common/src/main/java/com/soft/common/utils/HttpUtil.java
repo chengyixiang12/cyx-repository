@@ -11,9 +11,9 @@ import java.net.URI;
 import java.util.Map;
 
 /**
- * @Author: cyx
- * @Description: http请求工具类
- * @DateTime: 2024/11/28 11:35
+ * @auther cyx
+ *  http请求工具类
+ * @date 2024/11/28 11:35
  **/
 
 @Component

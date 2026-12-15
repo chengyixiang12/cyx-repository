@@ -22,9 +22,9 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * @Author: cyx
- * @Description: 文件传输开始处理器
- * @DateTime: 2024/12/30 15:49
+ * @auther cyx
+ *  文件传输开始处理器
+ * @date 2024/12/30 15:49
  **/
 
 @Component

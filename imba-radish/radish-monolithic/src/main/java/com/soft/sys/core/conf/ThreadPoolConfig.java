@@ -9,9 +9,9 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
- * @Author: cyx
- * @Description: 线程池配置
- * @DateTime: 2024/11/7 20:07
+ * @auther cyx
+ *  线程池配置
+ * @date 2024/11/7 20:07
  **/
 
 @Configuration

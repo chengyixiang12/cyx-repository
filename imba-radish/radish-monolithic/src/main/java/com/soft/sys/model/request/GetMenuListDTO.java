@@ -6,9 +6,9 @@ import lombok.EqualsAndHashCode;
 import org.apache.ibatis.type.Alias;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/4/4 23:09
+ * @auther cyx
+ *  
+ * @date 2025/4/4 23:09
  **/
 
 @EqualsAndHashCode(callSuper = true)

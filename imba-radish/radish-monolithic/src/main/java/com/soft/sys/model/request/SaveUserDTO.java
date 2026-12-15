@@ -9,9 +9,9 @@ import org.apache.ibatis.type.Alias;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/18 17:24
+ * @auther cyx
+ *  
+ * @date 2024/11/18 17:24
  **/
 @Data
 @Schema(description = "添加用户请求参数")

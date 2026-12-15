@@ -18,9 +18,9 @@ import org.springframework.web.socket.WebSocketSession;
 import java.io.IOException;
 
 /**
- * @Author: cyx
- * @Description: 心跳接收处理类
- * @DateTime: 2024/11/22 17:17
+ * @auther cyx
+ *  心跳接收处理类
+ * @date 2024/11/22 17:17
  **/
 @Component
 @Slf4j

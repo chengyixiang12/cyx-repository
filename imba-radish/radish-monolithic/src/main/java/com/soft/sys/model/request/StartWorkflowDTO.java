@@ -7,9 +7,9 @@ import lombok.Data;
 import org.apache.ibatis.type.Alias;
 
 /**
- * @Author: cyx
- * @Description: 发起流程请求参数
- * @DateTime: 2026/11/19 11:30
+ * @auther cyx
+ *  发起流程请求参数
+ * @date 2026/11/19 11:30
  **/
 @Data
 @Schema(description = "发起流程请求参数")

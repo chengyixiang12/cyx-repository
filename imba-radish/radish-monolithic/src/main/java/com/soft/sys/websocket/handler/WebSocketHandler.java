@@ -19,9 +19,9 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 
 /**
- * @Author: cyx
- * @Description: 负责处理消息
- * @DateTime: 2024/11/21 19:46
+ * @auther cyx
+ *  负责处理消息
+ * @date 2024/11/21 19:46
  **/
 @Slf4j
 public class WebSocketHandler extends AbstractWebSocketHandler {

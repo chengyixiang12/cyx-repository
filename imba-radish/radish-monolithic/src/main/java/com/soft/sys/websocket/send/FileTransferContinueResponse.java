@@ -4,9 +4,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * @Author: cyx
- * @Description: 文件传输断点续传发送消息参数
- * @DateTime: 2025/1/2 11:45
+ * @auther cyx
+ *  文件传输断点续传发送消息参数
+ * @date 2025/1/2 11:45
  **/
 
 @EqualsAndHashCode(callSuper = true)

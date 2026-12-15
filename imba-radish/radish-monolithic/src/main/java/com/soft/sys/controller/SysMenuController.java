@@ -24,9 +24,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/10 13:34
+ * @auther cyx
+ *  
+ * @date 2024/11/10 13:34
  **/
 
 @RestController

@@ -86,6 +86,42 @@ router.addRoute({
 let dynamicRoutesAdded = false
 const addedRouteNames = new Set<string>()   // 记录动态添加的路由名称
 let menuLoadingPromise: Promise<void> | null = null
+let loadedToken: string | null = null       // 当前路由表是按哪个 token 加载的
+
+/**
+ * 确保动态路由已按当前（或指定）token 加载就绪。
+ *
+ * 抽成显式函数供两处共用：
+ * - 守卫：导航时按需加载；
+ * - 登录流程：跳转前主动 await，避免「路由仍在异步加载、导航已放行」的竞态
+ *   ——该竞态表现为地址栏已是 /dashboard，但视图仍停在登录页（控制台无任何报错）。
+ *
+ * token 发生变化（换账号 / 重新登录）时必须重建路由表：旧路由是按上一个账号菜单注册的。
+ */
+export async function ensureRoutesReady(expectedToken?: string | null): Promise<void> {
+  if (dynamicRoutesAdded && expectedToken && loadedToken && loadedToken !== expectedToken) {
+    resetDynamicRoutes()
+  }
+  if (dynamicRoutesAdded) return
+  if (!menuLoadingPromise) {
+    const tokenForLoad = expectedToken ?? sessionStorage.getItem('Authorization')
+    menuLoadingPromise = (async () => {
+      try {
+        const menus = await getMenuRouteApi()
+        if (!menus || menus.length === 0) {
+          // 空菜单不能当作加载成功：否则路由表永远是空的，点任何菜单都会落到 404
+          throw new Error('当前账号未获取到任何菜单')
+        }
+        await addDynamicRoutes(menus)
+        dynamicRoutesAdded = true
+        loadedToken = tokenForLoad
+      } finally {
+        menuLoadingPromise = null
+      }
+    })()
+  }
+  await menuLoadingPromise
+}
 
 // -------------------- 6. 根据菜单生成路由配置 --------------------
 function generateRoutes(menus: MenuItem[], parentPath = ''): RouteRecordRaw[] {
@@ -206,6 +242,7 @@ export function resetDynamicRoutes() {
   addedRouteNames.clear()
   dynamicRoutesAdded = false
   menuLoadingPromise = null
+  loadedToken = null
 }
 
 // -------------------- 8. 全局导航守卫 --------------------
@@ -235,28 +272,10 @@ router.beforeEach(async (to, _from, next) => {
 
   // 已登录且未加载动态路由 → 开始加载
   if (token && !dynamicRoutesAdded) {
-    // 防止并发重复请求
-    if (!menuLoadingPromise) {
-      menuLoadingPromise = (async () => {
-        try {
-          const menus = await getMenuRouteApi()
-          if (!menus || menus.length === 0) {
-            // 空菜单不能当作加载成功：否则路由表永远是空的，点任何菜单都会落到 404，
-            // 而且后续登录也不会再触发加载。这里抛错走统一失败处理。
-            throw new Error('当前账号未获取到任何菜单')
-          }
-          await addDynamicRoutes(menus)
-          dynamicRoutesAdded = true
-        } finally {
-          menuLoadingPromise = null
-        }
-      })()
-    }
-
     let loadError: unknown = null
     try {
-      // 等待加载完毕
-      await menuLoadingPromise
+      // 复用统一入口：与登录流程共享同一份加载 Promise，避免并发/换账号时状态错乱
+      await ensureRoutesReady(token)
     } catch (err) {
       loadError = err
     }
@@ -276,10 +295,16 @@ router.beforeEach(async (to, _from, next) => {
       return
     }
 
-    // 重新尝试当前路径（此时路由表已完整）
-    // 注意: 不能直接展开 to —— 未匹配时 to 已被预解析为 404 兜底路由(name='404'),
-    // 带 name 重新导航会被 vue-router 按 name 命中 404。必须用 path 重新解析。
-    next({ path: to.path, query: to.query, hash: to.hash, replace: true })
+    // 菜单加载完成，放行导航：
+    // - 若 to 被预解析成 404 兜底（动态菜单路由），必须用 path 重新导航，
+    //   不能展开 to（带 name 会被 vue-router 按 name 命中 404）。用 return location
+    //   让 vue-router 接管重定向链，避免手动 next 与并发导航叠加导致竞态。
+    // - 若 to 本身能正常匹配（如 '/dashboard' 静态路由），直接 next() 放行即可。
+    //   对静态路由再做一次重定向到相同 path，正是"URL 已变但组件未切换"的来源。
+    if (to.name === '404') {
+      return { path: to.path, query: to.query, hash: to.hash, replace: true }
+    }
+    next()
     return
   }
 

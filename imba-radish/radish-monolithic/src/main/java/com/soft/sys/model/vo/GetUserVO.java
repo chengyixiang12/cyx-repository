@@ -6,9 +6,9 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/12/1 18:49
+ * @auther cyx
+ *  
+ * @date 2024/12/1 18:49
  **/
 @Data
 @Schema(description = "获取用户响应参数")

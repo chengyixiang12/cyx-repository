@@ -11,13 +11,13 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * @Author: cyx
- * @Description: websocket连接会话管理
+ * @auther cyx
+ *  websocket连接会话管理
  *
  * <p>会话 key 为 {@code userId:deviceType}，同一用户的不同设备类型（web/app/mini-program）
  * 可以同时保持连接。</p>
  *
- * @DateTime: 2024/11/21 23:26
+ * @date 2024/11/21 23:26
  **/
 
 @Slf4j

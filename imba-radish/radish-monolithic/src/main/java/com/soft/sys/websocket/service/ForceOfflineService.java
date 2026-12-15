@@ -17,8 +17,8 @@ import java.io.IOException;
 import java.util.Map;
 
 /**
- * @Author: cyx
- * @Description: 强制下线服务（仅服务端内部调用）
+ * @auther cyx
+ *  强制下线服务（仅服务端内部调用）
  *
  * <p>安全约定：强制下线属于管理类敏感操作，触发入口必须经过服务端鉴权
  * （如 HTTP 管理接口的权限校验、登录互踢、改密码踢下线等内部逻辑）。
@@ -27,7 +27,7 @@ import java.util.Map;
  *
  * <p>deviceType 为空表示该用户所有设备下线；指定时只下线对应设备类型。</p>
  *
- * @DateTime: 2026/11/05
+ * @date 2026/11/05
  **/
 @Service
 @Slf4j

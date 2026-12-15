@@ -13,9 +13,9 @@ import org.springframework.data.redis.serializer.*;
 import java.time.Duration;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/10/25 17:27
+ * @auther cyx
+ *  
+ * @date 2024/10/25 17:27
  **/
 @Configuration
 public class RedisConfig {

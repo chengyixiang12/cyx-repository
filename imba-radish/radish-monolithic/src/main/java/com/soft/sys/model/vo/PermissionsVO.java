@@ -4,9 +4,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/20 14:43
+ * @auther cyx
+ *  
+ * @date 2024/11/20 14:43
  **/
 @Data
 @Schema(description = "获取权限列表响应参数")

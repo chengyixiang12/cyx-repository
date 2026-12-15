@@ -20,9 +20,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/5/30 14:38
+ * @auther cyx
+ *  
+ * @date 2025/5/30 14:38
  **/
 
 @RestController

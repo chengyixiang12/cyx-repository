@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
  * 认证/授权相关的异常处理见 {@code com.soft.sys.core.handle.SecurityExceptionHandler}。
  *
  * @author cyx
- * @description:
+ * 
  * @date 2024-01-01
  */
 @Slf4j

@@ -6,9 +6,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * @Author: cyx
- * @Description: 获取对话明细请求参数
- * @DateTime: 2026/11/05
+ * @auther cyx
+ *  获取对话明细请求参数
+ * @date 2026/11/05
  **/
 @EqualsAndHashCode(callSuper = true)
 @Data

@@ -3,9 +3,9 @@ package com.soft.common.enums;
 import lombok.Getter;
 
 /**
- * @Author: cyx
- * @Description:
- * @DateTime: 2024/11/26 16:48
+ * @auther cyx
+ * 
+ * @date 2024/11/26 16:48
  **/
 
 @Getter
