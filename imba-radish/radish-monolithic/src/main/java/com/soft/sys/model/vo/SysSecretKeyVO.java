@@ -6,9 +6,9 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * @Author: cyx
- * @Description: 密钥列表响应参数
- * @DateTime: 2025/7/15
+ * @auther cyx
+ *  密钥列表响应参数
+ * @date 2025/7/15
  **/
 
 @Data

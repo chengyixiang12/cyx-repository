@@ -57,8 +57,7 @@ let listenersBound = false
 export const isTerminal = (status: TaskStatus) => status === 'done' || status === 'failed' || status === 'cancelled'
 export const canRetry = (status: TaskStatus) => status === 'failed' || status === 'cancelled'
 
-/** Badge 展示任务列表总数；tooltip 用进行中数量补充语义 */
-const taskCount = computed(() => tasks.value.length)
+/** 进行中任务数: 顶栏红点与 tooltip 共用 (全部结束后红点自动消失) */
 const activeTaskCount = computed(() => tasks.value.filter(task => !isTerminal(task.status)).length)
 const summaryText = computed(() => {
   const running = activeTaskCount.value
@@ -80,12 +79,35 @@ const togglePanel = () => {
   else openPanel()
 }
 
-/** 隐藏 input 由常驻布局的 UploadTaskPanel 注册，任何页面都能唤起文件选择器 */
-const setPicker = (element: HTMLInputElement | null) => {
-  picker = element
+/** 全局共享的文件选择器（懒创建，挂到 body） */
+const createPicker = (): HTMLInputElement => {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.multiple = true
+  // 用移出视口的定位而非 display:none，兼容个别浏览器对隐藏 input 唤起选择框的限制
+  input.style.position = 'fixed'
+  input.style.left = '-9999px'
+  input.style.top = '0'
+  input.style.opacity = '0'
+  input.setAttribute('aria-hidden', 'true')
+  input.addEventListener('change', handleInputChange)
+  document.body.appendChild(input)
+  return input
 }
 
-const openPicker = () => picker?.click()
+const ensurePicker = (): HTMLInputElement => {
+  if (!picker || !picker.isConnected) {
+    picker = createPicker()
+  }
+  return picker
+}
+
+const openPicker = () => {
+  const input = ensurePicker()
+  // 清空 value，保证连续选择同一个文件时也能触发 change
+  input.value = ''
+  input.click()
+}
 
 /**
  * 目标文件夹：入队瞬间快照到每个任务，切换目录不影响已在队列中的任务
@@ -223,7 +245,7 @@ const runTask = async (task: UploadTask): Promise<void> => {
 
     // 2. 秒传检查（命中时后端会为当前用户/文件名建立记录，返回 id）
     task.status = 'checking'
-    const hitId = await getFileByMd5Api(md5, task.name, controller.signal, task.folderId)
+    const { id: hitId } = await getFileByMd5Api(md5, task.name, controller.signal, task.folderId)
     if (hitId) {
       markDone(task)
       return
@@ -417,11 +439,9 @@ export function useUploadTasks() {
     panelVisible,
     collapsed,
     dragOver,
-    taskCount,
     activeTaskCount,
     summaryText,
     successVersion,
-    setPicker,
     openPicker,
     handleInputChange,
     handleDrop,

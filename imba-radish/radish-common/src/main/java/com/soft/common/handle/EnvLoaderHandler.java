@@ -13,9 +13,9 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/5/15 10:55
+ * @auther cyx
+ *  
+ * @date 2025/5/15 10:55
  **/
 @Slf4j
 public class EnvLoaderHandler implements ApplicationContextInitializer<ConfigurableApplicationContext> {

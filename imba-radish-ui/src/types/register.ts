@@ -1,4 +1,4 @@
-export interface RegisterRequest {
+export interface RegisterDTO {
     username: string
     nickname: string | null
     email: string

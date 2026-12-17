@@ -8,9 +8,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 流程跟踪详情
- * @DateTime: 2026/11/19 11:30
+ * @auther cyx
+ *  流程跟踪详情
+ * @date 2026/11/19 11:30
  **/
 @Data
 @Schema(description = "流程跟踪详情")

@@ -5,9 +5,9 @@ import lombok.Data;
 import org.apache.ibatis.type.Alias;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/5 14:01
+ * @auther cyx
+ *  
+ * @date 2024/11/5 14:01
  **/
 @Schema(description = "部门")
 @Data
@@ -31,4 +31,7 @@ public class DeptVO {
 
     @Schema(description = "父级名称")
     private String parentName;
+
+    @Schema(description = "部门负责人用户id（字符串，与前端下拉选项一致）")
+    private String leaderId;
 }

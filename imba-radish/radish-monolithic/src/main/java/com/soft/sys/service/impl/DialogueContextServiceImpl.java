@@ -136,14 +136,14 @@ public class DialogueContextServiceImpl implements DialogueContextService {
         }
 
         // 保留窗口内最早的一条，它之前的内容才是可以压缩的旧消息
-        Long cutoffId = latest.get(0).getId();
+        Long cutoffId = latest.getFirst().getId();
         if (cutoffId == null) {
             return;
         }
         Long afterId = dialogue.getSummaryUpToId() == null ? 0L : dialogue.getSummaryUpToId();
 
         int batchSize = Math.max(1, summaryBatchSize);
-        int trigger = Math.min(Math.max(1, summaryTriggerCount), batchSize);
+        int trigger = Math.clamp(summaryTriggerCount, 1, batchSize);
         List<GetRecentContentDTO> pending = sysDialogueDetailsService
                 .getPendingSummaryMessages(dialogueId, afterId, cutoffId, batchSize);
         if (pending == null || pending.size() < trigger) {
@@ -155,7 +155,7 @@ public class DialogueContextServiceImpl implements DialogueContextService {
             return;
         }
 
-        Long lastSummaryId = pending.get(pending.size() - 1).getId();
+        Long lastSummaryId = pending.getLast().getId();
         SysDialogue update = new SysDialogue();
         update.setId(dialogueId);
         update.setContextSummary(newSummary);

@@ -2,7 +2,7 @@
   <el-dialog :title="isAdd ? '新增任务' : '编辑任务'" v-model="visible" width="50vw" :close-on-click-modal="false"
     :before-close="handleClose">
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" :rules="rules" label-width="6vw" label-position="right"
+      <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
         class="scrollable-form">
         <!-- 任务名称 -->
         <el-form-item label="任务名称" prop="jobName">
@@ -115,7 +115,7 @@ import { ElMessage } from 'element-plus'
 import CronGenerate from './CronGenerate.vue'
 import { Calendar } from '@element-plus/icons-vue'
 import { getJobApi } from '@/api/quartz'
-import { GetJobVo } from '@/types/quartz'
+import { GetJobVO } from '@/types/quartz'
 
 // 表单引用
 const formRef = ref<FormInstance>()
@@ -124,7 +124,7 @@ const submitLoading = ref(false)
 const showCronDrawer = ref(false)
 
 // 表单数据
-const formData = ref<GetJobVo>({
+const formData = ref<GetJobVO>({
   id: '',
   jobName: '',
   jobGroup: 'default',
@@ -171,14 +171,16 @@ const rules = {
 interface FatherParam {
   isAdd?: boolean
   jobId?: number | null
+  /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+  onSubmit?: (data: any) => Promise<void> | void
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
   isAdd: false,
   jobId: null,
+  onSubmit: undefined,
 })
 
-const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>('visible', { default: false })
 
 // 关闭弹窗
@@ -189,11 +191,11 @@ const handleClose = () => {
 // 提交表单
 const submitForm = async () => {
   if (submitLoading.value) return
-  const valid = await formRef.value?.validate()
-  if (!valid) return
   submitLoading.value = true
   try {
-    emit('submit', formData.value)
+    const valid = await formRef.value?.validate().catch(() => false)
+    if (!valid) return
+    await props.onSubmit?.(formData.value)
   } finally {
     submitLoading.value = false
   }
@@ -206,7 +208,7 @@ const formatJson = () => {
       const parsed = JSON.parse(formData.value.jobParam)
       formData.value.jobParam = JSON.stringify(parsed, null, 2)
     }
-  } catch (error) {
+  } catch {
     // 提示用户JSON格式错误
     ElMessage.error('JSON格式错误，请检查输入')
   }

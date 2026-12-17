@@ -8,9 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/10/26 10:10
+ * @auther cyx
+ *  
+ * @date 2024/10/26 10:10
  **/
 
 @Data
@@ -29,6 +29,12 @@ public class DeptTreeVO {
 
     @Schema(description = "父级id", hidden = true)
     private String parentId;
+
+    @Schema(description = "部门负责人用户id")
+    private String leaderId;
+
+    @Schema(description = "部门负责人显示名")
+    private String leaderName;
 
     @Schema(description = "子节点")
     private List<DeptTreeVO> children = new ArrayList<>();

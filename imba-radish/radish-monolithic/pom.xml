@@ -15,7 +15,7 @@
     <!--
         版本一律由父 POM 的 dependencyManagement 管理，此处不写 version。
         lombok / spring-boot-starter-logging / spring-boot-starter-test 由父 POM 统一提供。
-        flowable 与 easyexcel 的 exclusions 已在父 POM 定义，此处不要重复声明。
+        easyexcel 的 exclusions 已在父 POM 定义，此处不要重复声明。
     -->
     <dependencies>
         <!-- ==================== 内部模块 ==================== -->
@@ -71,7 +71,7 @@
         </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
         </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>
@@ -107,10 +107,9 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-batch</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.flowable</groupId>
-            <artifactId>flowable-spring-boot-starter-process</artifactId>
-        </dependency>
+
+        <!-- 工作流引擎为项目自研实现（com.soft.sys.workflow.self），不再引入外部流程引擎依赖；
+             流程定义/运行时状态落在 V13 创建的 wf_flow_definition / wf_engine_runtime -->
 
         <!-- ==================== AI ==================== -->
         <dependency>

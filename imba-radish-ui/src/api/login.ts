@@ -1,4 +1,4 @@
-import { LoginRequest, LoginVo } from '../types/login';
+import { LoginDTO, LoginVO } from '../types/login';
 import { post, get, getBlob } from '@/utils/http';
 import { generateShortUuid } from '@/utils/uuid';
 
@@ -15,8 +15,8 @@ export async function getGraphicCaptcha(uuid?: string): Promise<{ blob: Blob; uu
  * @param data 登录参数
  * @param passEncode 加密密码
  */
-export async function login(data: LoginRequest): Promise<LoginVo> {
-  const res = await post<LoginVo>('/auth/login', data, { flag: false, silent: true });
+export async function login(data: LoginDTO): Promise<LoginVO> {
+  const res = await post<LoginVO>('/auth/login', data, { flag: false, silent: true });
   return res.data;
 }
 

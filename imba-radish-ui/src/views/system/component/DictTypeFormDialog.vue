@@ -2,7 +2,7 @@
     <el-dialog :title="isAdd ? '新增字典类型' : '编辑字典类型'" v-model="visible" width="50vw" :close-on-click-modal="false"
         :before-close="handleClose">
         <div class="dialog-body-wrapper">
-            <el-form ref="formRef" :model="formData" :rules="rules" label-width="6vw" label-position="right"
+            <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
                 class="scrollable-form">
                 <el-form-item label="字典名称" prop="dictName">
                     <el-input v-model="formData.dictName" placeholder="请输入字典名称" />
@@ -36,25 +36,27 @@
 import { ref, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getDictTypeApi } from '@/api/dictType'
-import type { SaveDictTypeRequest } from '@/types/dictType'
+import type { SaveDictTypeDTO } from '@/types/dictType'
 
 interface FatherParam {
     isAdd?: boolean
     dictTypeId?: string
+    /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+    onSubmit?: (data: any) => Promise<void> | void
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
     isAdd: false,
-    dictTypeId: ''
+    dictTypeId: '',
+    onSubmit: undefined
 })
 
-const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>('visible', { default: false })
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
 
-const formData = ref<SaveDictTypeRequest>({
+const formData = ref<SaveDictTypeDTO>({
     dictName: '',
     dictType: '',
     status: 1,
@@ -74,11 +76,11 @@ const handleClose = () => {
 
 const submitForm = async () => {
   if (submitLoading.value) return
-  const valid = await formRef.value?.validate()
-  if (!valid) return
   submitLoading.value = true
   try {
-    emit('submit', formData.value)
+    const valid = await formRef.value?.validate().catch(() => false)
+    if (!valid) return
+    await props.onSubmit?.(formData.value)
   } finally {
     submitLoading.value = false
   }

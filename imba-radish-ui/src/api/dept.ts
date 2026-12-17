@@ -1,12 +1,12 @@
 import { post, get, put, del, postBlob } from '@/utils/http';
-import { DeptTreeVo, DeptVo, EditDeptRequest, ExportDeptVo, GetDeptsRequest, GetDeptsVo, SaveDeptRequest } from '@/types/dept';
+import { DeptTreeVO, DeptVO, SaveDeptDTO, ExportDeptFile, GetDeptsDTO, GetDeptsVO } from '@/types/dept';
 import { PaginatedData } from '@/types/api';
 
 /**
  * 
  * @returns 获取部门树
  */
-export async function getDeptTreeApi(id: string | null): Promise<DeptTreeVo[]> {
+export async function getDeptTreeApi(id: string | null): Promise<DeptTreeVO[]> {
   const res = await get('/dept/getDeptTree', { flag: true, params: { id }});
   return res.data;
 }
@@ -16,7 +16,7 @@ export async function getDeptTreeApi(id: string | null): Promise<DeptTreeVo[]> {
  * @param data 
  * @returns 
  */
-export async function getDeptsApi(data: GetDeptsRequest): Promise<PaginatedData<GetDeptsVo>> {
+export async function getDeptsApi(data: GetDeptsDTO): Promise<PaginatedData<GetDeptsVO>> {
   const res = await post('/dept/getDepts', data, { flag: true });
   return res.data;
 }
@@ -33,7 +33,7 @@ export async function deleteDeptApi(id: string) {
  * 添加部门
  * @param data 
  */
-export async function saveDeptApi(data: SaveDeptRequest) {
+export async function saveDeptApi(data: SaveDeptDTO) {
   await post('/dept', data, { flag: true })
 }
 
@@ -41,7 +41,7 @@ export async function saveDeptApi(data: SaveDeptRequest) {
  * 编辑部门
  * @param data 
  */
-export async function updateDeptApi(data: EditDeptRequest) {
+export async function updateDeptApi(data: SaveDeptDTO) {
   await put('/dept', data, { flag: true })
 }
 
@@ -49,7 +49,7 @@ export async function updateDeptApi(data: EditDeptRequest) {
  * 获取部门（单）
  * @param id 
  */
-export async function getDeptApi(id: string): Promise<DeptVo> {
+export async function getDeptApi(id: string): Promise<DeptVO> {
   const res = await get('/dept', { params: { id }, flag: true })
   return res.data;
 }
@@ -58,7 +58,7 @@ export async function getDeptApi(id: string): Promise<DeptVo> {
  * 导出部门
  * @param ids 
  */
-export async function exportDept(ids: string[], fileName: string): Promise<ExportDeptVo> {
+export async function exportDept(ids: string[], fileName: string): Promise<ExportDeptFile> {
   const { blob, filename } = await postBlob<Blob>('/dept/exportDept', { ids, fileName }, { flag: true })
   return { blob, filename };
 }

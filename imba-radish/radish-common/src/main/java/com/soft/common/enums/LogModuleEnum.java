@@ -3,9 +3,9 @@ package com.soft.common.enums;
 import lombok.Getter;
 
 /**
- * @Author: cyx
- * @Description: 日志模块枚举
- * @DateTime: 2024/11/24 20:28
+ * @auther cyx
+ *  日志模块枚举
+ * @date 2024/11/24 20:28
  **/
 @Getter
 public enum LogModuleEnum {

@@ -1,6 +1,5 @@
 package com.soft.sys.service.impl;
 
-import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -9,10 +8,10 @@ import com.soft.sys.entity.SysUser;
 import com.soft.sys.entity.WfInstance;
 import com.soft.sys.entity.WfRecord;
 import com.soft.sys.entity.WfTask;
-import com.soft.sys.enums.WorkflowInstanceStatusEnum;
-import com.soft.sys.enums.WorkflowRecordActionEnum;
-import com.soft.sys.enums.WorkflowTaskActionEnum;
-import com.soft.sys.enums.WorkflowTaskStatusEnum;
+import com.soft.common.enums.WorkflowInstanceStatusEnum;
+import com.soft.common.enums.WorkflowRecordActionEnum;
+import com.soft.common.enums.WorkflowTaskActionEnum;
+import com.soft.common.enums.WorkflowTaskStatusEnum;
 import com.soft.sys.event.WorkflowEventPublisher;
 import com.soft.sys.mapper.WfInstanceMapper;
 import com.soft.sys.mapper.WfRecordMapper;
@@ -27,6 +26,7 @@ import com.soft.sys.model.request.TransferWorkflowDTO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.sys.model.vo.WfInstancesVO;
 import com.soft.sys.model.vo.WfRecordsVO;
+import com.soft.sys.model.vo.WfRejectNodeVO;
 import com.soft.sys.model.vo.WfTasksVO;
 import com.soft.sys.model.vo.WfTraceVO;
 import com.soft.sys.model.vo.WfUserOptionVO;
@@ -42,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -69,14 +70,10 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     private final SysUsersService sysUsersService;
 
-    private final SecurityUtil securityUtil;
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long start(StartWorkflowDTO request) {
-        UserDTO currentUser = securityUtil.getUserInfo();
-        List<Long> assigneeIds = request.getAssigneeIds();
-        validateAssignees(assigneeIds);
+        UserDTO currentUser = SecurityUtil.getUserInfo();
 
         WfInstance instance = new WfInstance();
         instance.setProcessKey(request.getProcessKey());
@@ -85,21 +82,20 @@ public class WorkflowServiceImpl implements WorkflowService {
         instance.setTitle(StringUtils.defaultIfBlank(request.getTitle(), request.getProcessName()));
         instance.setStatus(WorkflowInstanceStatusEnum.RUNNING.getCode());
         instance.setEngine(workflowEngine.getName());
-        // 引擎私有数据：no-op 引擎存串行审批人id序列
-        instance.setEngineData(JSON.toJSONString(assigneeIds));
         wfInstanceMapper.insert(instance);
 
-        List<WorkflowEngine.NextTask> firstTasks = workflowEngine.resolveFirstTasks(instance, assigneeIds);
+        WorkflowEngine.Resolution firstResolution = workflowEngine.resolveFirstTasks(instance);
+        List<WorkflowEngine.NextTask> firstTasks = firstResolution.getTasks();
         String currentNode = null;
         for (WorkflowEngine.NextTask nextTask : firstTasks) {
             WfTask task = insertTask(instance, nextTask);
             currentNode = task.getTaskName();
         }
 
-        if (firstTasks.isEmpty()) {
+        if (firstResolution.isFinished()) {
             // 引擎判定无需审批，直接完成
             finishInstance(instance, WorkflowInstanceStatusEnum.FINISHED);
-        } else {
+        } else if (!firstTasks.isEmpty()) {
             instance.setCurrentNode(currentNode);
             wfInstanceMapper.updateById(instance);
         }
@@ -118,7 +114,7 @@ public class WorkflowServiceImpl implements WorkflowService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void approve(HandleWorkflowDTO request) {
-        UserDTO currentUser = securityUtil.getUserInfo();
+        UserDTO currentUser = SecurityUtil.getUserInfo();
         WfTask task = getValidTodoTask(request.getTaskId(), currentUser.getId());
         WfInstance instance = getRunningInstance(task.getInstanceId());
 
@@ -130,12 +126,18 @@ public class WorkflowServiceImpl implements WorkflowService {
 
         saveRecord(instance.getId(), task.getTaskName(), currentUser.getId(), WorkflowRecordActionEnum.APPROVE, request.getComment());
 
-        List<WorkflowEngine.NextTask> nextTasks = workflowEngine.resolveNextTasks(instance, task, WorkflowTaskActionEnum.APPROVE);
+        WorkflowEngine.Resolution resolution = workflowEngine.resolveNextTasks(
+                instance, task, WorkflowTaskActionEnum.APPROVE, null);
+        List<WorkflowEngine.NextTask> nextTasks = resolution.getTasks();
         String subject = StringUtils.defaultIfBlank(instance.getTitle(), instance.getProcessName());
-        if (nextTasks.isEmpty()) {
+        if (resolution.isFinished()) {
             finishInstance(instance, WorkflowInstanceStatusEnum.FINISHED);
             publishNotify(instance.getCreateBy(), currentUser.getId(), "您发起的流程已完成",
                     "「" + subject + "」已全部审批通过", instance.getId(), null);
+            return;
+        }
+        if (nextTasks.isEmpty()) {
+            // 并行分支尚未全部到达汇聚点：实例保持运行，等其它分支办理完再继续
             return;
         }
 
@@ -157,7 +159,7 @@ public class WorkflowServiceImpl implements WorkflowService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void reject(HandleWorkflowDTO request) {
-        UserDTO currentUser = securityUtil.getUserInfo();
+        UserDTO currentUser = SecurityUtil.getUserInfo();
         WfTask task = getValidTodoTask(request.getTaskId(), currentUser.getId());
         WfInstance instance = getRunningInstance(task.getInstanceId());
 
@@ -168,17 +170,47 @@ public class WorkflowServiceImpl implements WorkflowService {
         wfTaskMapper.updateById(task);
 
         saveRecord(instance.getId(), task.getTaskName(), currentUser.getId(), WorkflowRecordActionEnum.REJECT, request.getComment());
-        finishInstance(instance, WorkflowInstanceStatusEnum.TERMINATED);
 
+        WorkflowEngine.Resolution resolution = workflowEngine.resolveNextTasks(
+                instance, task, WorkflowTaskActionEnum.REJECT, request.getTargetNodeKey());
         String subject = StringUtils.defaultIfBlank(instance.getTitle(), instance.getProcessName());
-        publishNotify(instance.getCreateBy(), currentUser.getId(), "您发起的流程已被驳回",
-                "「" + subject + "」被 " + currentUser.getNickname() + " 驳回", instance.getId(), null);
+        if (resolution.isFinished()) {
+            // 已是首个审批节点或引擎判定无路可退：终止流程，回到发起人
+            cancelOtherTodos(instance.getId(), task.getId());
+            finishInstance(instance, WorkflowInstanceStatusEnum.TERMINATED);
+            publishNotify(instance.getCreateBy(), currentUser.getId(), "您发起的流程已被驳回",
+                    "「" + subject + "」被 " + currentUser.getNickname() + " 驳回", instance.getId(), null);
+            return;
+        }
+
+        // 并行分支的兄弟待办随驳回一起作废，避免驳回后仍有人收到已失效的任务
+        cancelOtherTodos(instance.getId(), task.getId());
+
+        StringBuilder currentNode = new StringBuilder();
+        for (WorkflowEngine.NextTask nextTask : resolution.getTasks()) {
+            WfTask backTask = insertTask(instance, nextTask);
+            if (!currentNode.isEmpty()) {
+                currentNode.append(",");
+            }
+            currentNode.append(backTask.getTaskName());
+            publishNotify(backTask.getAssigneeId(), currentUser.getId(), "有一条任务被退回",
+                    currentUser.getNickname() + " 驳回了「" + subject + "」的 " + task.getTaskName()
+                            + "，请重新处理 " + backTask.getTaskName(), instance.getId(), backTask.getId());
+        }
+        instance.setCurrentNode(currentNode.isEmpty() ? task.getTaskName() : currentNode.toString());
+        wfInstanceMapper.updateById(instance);
+
+        if (instance.getCreateBy() != null && !instance.getCreateBy().equals(currentUser.getId())) {
+            publishNotify(instance.getCreateBy(), currentUser.getId(), "您发起的流程被驳回重走",
+                    "「" + subject + "」的 " + task.getTaskName() + " 被驳回，流程已退回 "
+                            + instance.getCurrentNode(), instance.getId(), null);
+        }
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void transfer(TransferWorkflowDTO request) {
-        UserDTO currentUser = securityUtil.getUserInfo();
+        UserDTO currentUser = SecurityUtil.getUserInfo();
         WfTask task = getValidTodoTask(request.getTaskId(), currentUser.getId());
         WfInstance instance = getRunningInstance(task.getInstanceId());
 
@@ -217,7 +249,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     @Override
     public PageVO<WfTasksVO> getTodos(GetWorkflowTasksDTO request) {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         IPage<WfTasksVO> page = new Page<>(request.getPageNum(), request.getPageSize());
         page = wfTaskMapper.getTodos(page, request, userId);
         PageVO<WfTasksVO> pageVo = new PageVO<>();
@@ -228,7 +260,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     @Override
     public PageVO<WfTasksVO> getDones(GetWorkflowTasksDTO request) {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         IPage<WfTasksVO> page = new Page<>(request.getPageNum(), request.getPageSize());
         page = wfTaskMapper.getDones(page, request, userId);
         PageVO<WfTasksVO> pageVo = new PageVO<>();
@@ -239,7 +271,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     @Override
     public PageVO<WfInstancesVO> getMyInstances(GetMyInstancesDTO request) {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         IPage<WfInstancesVO> page = new Page<>(request.getPageNum(), request.getPageSize());
         page = wfInstanceMapper.getMyInstances(page, request, userId);
         PageVO<WfInstancesVO> pageVo = new PageVO<>();
@@ -250,7 +282,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     @Override
     public WfTraceVO getTrace(Long instanceId) {
-        Long userId = securityUtil.getUserInfo().getId();
+        Long userId = SecurityUtil.getUserInfo().getId();
         WfInstance instance = wfInstanceMapper.selectById(instanceId);
         if (instance == null) {
             throw new GlobalException("流程不存在");
@@ -258,7 +290,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
         // 发起人、参与者或管理员可查看
         boolean allowed = (instance.getCreateBy() != null && instance.getCreateBy().equals(userId))
-                || securityUtil.isAdmin()
+                || SecurityUtil.isAdmin()
                 || wfTaskMapper.exists(Wrappers.lambdaQuery(WfTask.class)
                 .eq(WfTask::getInstanceId, instanceId)
                 .eq(WfTask::getAssigneeId, userId));
@@ -300,6 +332,7 @@ public class WorkflowServiceImpl implements WorkflowService {
             taskVo.setBusinessKey(instance.getBusinessKey());
             taskVo.setCurrentNode(instance.getCurrentNode());
             taskVo.setTaskName(task.getTaskName());
+            taskVo.setStatus(task.getStatus());
             taskVo.setArriveTime(task.getArriveTime());
             taskVo.setHandleTime(task.getHandleTime());
             taskVo.setAction(task.getAction());
@@ -339,15 +372,31 @@ public class WorkflowServiceImpl implements WorkflowService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * 校验审批人序列存在
-     */
-    private void validateAssignees(List<Long> assigneeIds) {
-        for (Long assigneeId : assigneeIds) {
-            if (sysUsersService.getById(assigneeId) == null) {
-                throw new GlobalException("审批人不存在：" + assigneeId);
+    @Override
+    public List<WfRejectNodeVO> getRejectNodes(Long taskId) {
+        Long userId = SecurityUtil.getUserInfo().getId();
+        WfTask current = getValidTodoTask(taskId, userId);
+        List<WfTask> done = wfTaskMapper.selectList(Wrappers.lambdaQuery(WfTask.class)
+                .eq(WfTask::getInstanceId, current.getInstanceId())
+                .eq(WfTask::getStatus, WorkflowTaskStatusEnum.DONE.getCode())
+                .orderByAsc(WfTask::getNodeOrder)
+                .orderByAsc(WfTask::getId));
+        // 同一节点被多次经过（驳回重走）只保留最早一次，保持与流程走向一致的顺序
+        Map<String, String> nodes = new LinkedHashMap<>();
+        for (WfTask task : done) {
+            if (task.getTaskKey() == null || task.getTaskKey().equals(current.getTaskKey())) {
+                continue;
             }
+            nodes.putIfAbsent(task.getTaskKey(), task.getTaskName());
         }
+        return nodes.entrySet().stream()
+                .map(entry -> {
+                    WfRejectNodeVO nodeVo = new WfRejectNodeVO();
+                    nodeVo.setNodeKey(entry.getKey());
+                    nodeVo.setNodeName(entry.getValue());
+                    return nodeVo;
+                })
+                .collect(Collectors.toList());
     }
 
     /**
@@ -383,6 +432,9 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     /**
      * 按引擎产出插入待办任务
+     *
+     * <p>引擎在驳回场景可能拿不到目标节点的办理人（节点未配置 assignee），
+     * 此时按该节点历史上最近一次的办理人补齐，再兜底到发起人。</p>
      */
     private WfTask insertTask(WfInstance instance, WorkflowEngine.NextTask nextTask) {
         WfTask task = new WfTask();
@@ -390,11 +442,49 @@ public class WorkflowServiceImpl implements WorkflowService {
         task.setNodeOrder(nextTask.getNodeOrder());
         task.setTaskKey(nextTask.getTaskKey());
         task.setTaskName(nextTask.getTaskName());
-        task.setAssigneeId(nextTask.getAssigneeId());
+        task.setAssigneeId(nextTask.getAssigneeId() == null
+                ? resolveHistoryAssignee(instance, nextTask.getTaskKey())
+                : nextTask.getAssigneeId());
         task.setStatus(WorkflowTaskStatusEnum.TODO.getCode());
         task.setArriveTime(LocalDateTime.now());
         wfTaskMapper.insert(task);
         return task;
+    }
+
+    /**
+     * 该节点历史上最近一次已办任务的办理人；没有历史则回退到发起人
+     */
+    private Long resolveHistoryAssignee(WfInstance instance, String taskKey) {
+        if (taskKey != null) {
+            List<WfTask> history = wfTaskMapper.selectList(Wrappers.lambdaQuery(WfTask.class)
+                    .eq(WfTask::getInstanceId, instance.getId())
+                    .eq(WfTask::getTaskKey, taskKey)
+                    .eq(WfTask::getStatus, WorkflowTaskStatusEnum.DONE.getCode())
+                    .isNotNull(WfTask::getAssigneeId)
+                    .orderByDesc(WfTask::getHandleTime)
+                    .orderByDesc(WfTask::getId)
+                    .last("LIMIT 1"));
+            if (!history.isEmpty()) {
+                return history.get(0).getAssigneeId();
+            }
+        }
+        return instance.getCreateBy();
+    }
+
+    /**
+     * 作废同实例下其它待办（并行分支的兄弟任务随驳回一起失效）
+     */
+    private void cancelOtherTodos(Long instanceId, Long keepTaskId) {
+        List<WfTask> todos = wfTaskMapper.selectList(Wrappers.lambdaQuery(WfTask.class)
+                .eq(WfTask::getInstanceId, instanceId)
+                .eq(WfTask::getStatus, WorkflowTaskStatusEnum.TODO.getCode())
+                .ne(WfTask::getId, keepTaskId));
+        for (WfTask todo : todos) {
+            todo.setStatus(WorkflowTaskStatusEnum.CANCELLED.getCode());
+            todo.setHandleTime(LocalDateTime.now());
+            todo.setComment("流程驳回，任务自动作废");
+            wfTaskMapper.updateById(todo);
+        }
     }
 
     /**

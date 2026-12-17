@@ -2,7 +2,7 @@
 <el-dialog title="重命名" v-model="visible" width="50vw" :close-on-click-modal="false"
     :before-close="handleClose">
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" label-width="6vw" label-position="right"
+      <el-form ref="formRef" :model="formData" label-position="top"
         class="scrollable-form">
         <el-form-item label="标题" prop="title">
           <el-input v-model="formData.title" placeholder="请输入标题" />
@@ -20,22 +20,24 @@
 import { ref, onMounted } from 'vue'
 import type { FormInstance } from 'element-plus'
 import { getTitleApi } from '@/api/dialogueHistory'
-import { GetTitleVo } from '@/types/dialogueHistory';
+import { GetTitleVO } from '@/types/dialogueHistory';
 
-const emit = defineEmits(['submit']);
 const formRef = ref<FormInstance>();
 const submitLoading = ref(false);
-const formData = ref<GetTitleVo>({
+const formData = ref<GetTitleVO>({
     id: null,
     title: null
 });
 
 interface FatherParam {
   dialogId?: string | null;
+  /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+  onSubmit?: (data: any) => Promise<void> | void;
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
   dialogId: null,
+  onSubmit: undefined
 })
 
 const visible = defineModel<boolean>('visible', { default: false })
@@ -54,11 +56,11 @@ const handleClose = () => {
 // 提交表单
 const submitForm = async () => {
   if (submitLoading.value) return
-  const valid = await formRef.value?.validate()
-  if (!valid) return
   submitLoading.value = true
   try {
-    emit('submit', formData.value)
+    const valid = await formRef.value?.validate().catch(() => false)
+    if (!valid) return
+    await props.onSubmit?.(formData.value)
   } finally {
     submitLoading.value = false
   }
@@ -86,11 +88,4 @@ onMounted(() => {
   border-radius: var(--radish-radius-sm);
 }
 
-.scrollable-form {
-  padding: 25px;
-}
-
-.el-form-item {
-  margin-bottom: 20px;
-}
-</style>
+/* 表单间距与 padding 已收敛到 theme.css 的全局 .scrollable-form, 此处不再重复 */</style>

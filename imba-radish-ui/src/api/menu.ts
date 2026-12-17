@@ -1,5 +1,5 @@
 import { PaginatedData } from '@/types/api';
-import type { EditMenuRequest, GetAssignedMenuVo, GetMenuListRequest, GetMenuListVo, GetMenuTreeVo, GetMenuVo, GetSelectMenuVo, MenuItem, PageMenuTreeRequest, PageMenuTreeVO, SaveMenuRequest } from '@/types/menu'
+import type { SaveMenuDTO, GetAssignedMenuVO, GetMenuListDTO, GetMenuListVO, GetMenuTreeVO, GetMenuVO, GetSelectMenuVO, MenuItem, PageMenuTreeDTO, PageMenuTreeVO } from '@/types/menu'
 import { get, post, del, put } from '@/utils/http'
 
 /**
@@ -7,8 +7,8 @@ import { get, post, del, put } from '@/utils/http'
  * @param params 
  * @returns 
  */
-export async function getMenuList(params: GetMenuListRequest): Promise<PaginatedData<GetMenuListVo>> {
-    const res = await post<PaginatedData<GetMenuListVo>>('/menu/getMenuList', params, { flag: true });
+export async function getMenuList(params: GetMenuListDTO): Promise<PaginatedData<GetMenuListVO>> {
+    const res = await post<PaginatedData<GetMenuListVO>>('/menu/getMenuList', params, { flag: true });
     return res.data;
 }
 
@@ -17,8 +17,8 @@ export async function getMenuList(params: GetMenuListRequest): Promise<Paginated
  * @param id 
  * @returns 
  */
-export async function getMenuApi(id: string): Promise<GetMenuVo> {
-    const res = await get<GetMenuVo>('menu/getMenu', { params: { id }, flag: true });
+export async function getMenuApi(id: string): Promise<GetMenuVO> {
+    const res = await get<GetMenuVO>('menu/getMenu', { params: { id }, flag: true });
     return res.data;
 }
 
@@ -26,8 +26,8 @@ export async function getMenuApi(id: string): Promise<GetMenuVo> {
  * 获取菜单树结构
  * @returns 
  */
-export async function getSelectMenu(type?: string): Promise<GetSelectMenuVo[]> {
-    const res = await get<GetSelectMenuVo[]>('/menu/getSelectMenu', { flag: true, params: { type } })
+export async function getSelectMenu(type?: string): Promise<GetSelectMenuVO[]> {
+    const res = await get<GetSelectMenuVO[]>('/menu/getSelectMenu', { flag: true, params: { type } })
     return res.data;
 }
 
@@ -43,7 +43,7 @@ export async function deleteMenuApi(id: string) {
  * 编辑菜单
  * @param data 
  */
-export async function updateMenuStatusApi(data: EditMenuRequest) {
+export async function updateMenuStatusApi(data: SaveMenuDTO) {
     await put('/menu', data, { flag: true })
 }
 
@@ -51,7 +51,7 @@ export async function updateMenuStatusApi(data: EditMenuRequest) {
  * 新增菜单
  * @param data 
  */
-export async function addMenuStatusApi(data: SaveMenuRequest) {
+export async function addMenuStatusApi(data: SaveMenuDTO) {
     await post('/menu', data, { flag: true })
 }
 
@@ -74,8 +74,8 @@ export async function disableMenuApi(id: string) {
 /**
  * 获取所有的菜单
  */
-export async function getAllMenuTreeApi(): Promise<GetMenuTreeVo[]> {
-    const res = await get<GetMenuTreeVo[]>('/menu/getMenuTree', { flag: true })
+export async function getAllMenuTreeApi(): Promise<GetMenuTreeVO[]> {
+    const res = await get<GetMenuTreeVO[]>('/menu/getMenuTree', { flag: true })
     return res.data;
 }
 
@@ -83,8 +83,8 @@ export async function getAllMenuTreeApi(): Promise<GetMenuTreeVo[]> {
  * 获取已赋予的菜单
  * @param roleId 
  */
-export async function getAssignedMenuApi(roleId: string): Promise<GetAssignedMenuVo[]> {
-    const res = await get<GetAssignedMenuVo[]>('/menu/getAssignedMenu', { flag: true, params: { roleId } });
+export async function getAssignedMenuApi(roleId: string): Promise<GetAssignedMenuVO[]> {
+    const res = await get<GetAssignedMenuVO[]>('/menu/getAssignedMenu', { flag: true, params: { roleId } });
     return res.data;
 }
 
@@ -118,7 +118,7 @@ export async function getMenuRouteApi(): Promise<MenuItem[]> {
  * @param data 
  * @returns 
  */
-export async function pageMenuTreeApi(data: PageMenuTreeRequest): Promise<PaginatedData<PageMenuTreeVO>> {
+export async function pageMenuTreeApi(data: PageMenuTreeDTO): Promise<PaginatedData<PageMenuTreeVO>> {
     const res = await post<PaginatedData<PageMenuTreeVO>>('/menu/pageMenuTree', data, { flag: true })
     return res.data;
 }

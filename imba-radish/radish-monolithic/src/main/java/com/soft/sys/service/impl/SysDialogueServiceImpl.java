@@ -16,6 +16,7 @@ import com.soft.sys.model.vo.GetTitleVO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.sys.service.SysDialogueService;
 import com.soft.sys.utils.SecurityUtil;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 * @createDate 2025-05-30 11:01:21
 */
 @Service
+@RequiredArgsConstructor
 public class SysDialogueServiceImpl extends ServiceImpl<SysDialogueMapper, SysDialogue>
     implements SysDialogueService {
 
@@ -33,21 +35,11 @@ public class SysDialogueServiceImpl extends ServiceImpl<SysDialogueMapper, SysDi
 
     private final SysDialogueDetailsMapper sysDialogueDetailsMapper;
 
-    private final SecurityUtil securityUtil;
-
-    public SysDialogueServiceImpl(SysDialogueMapper sysDialogueMapper,
-                                  SysDialogueDetailsMapper sysDialogueDetailsMapper,
-                                  SecurityUtil securityUtil) {
-        this.sysDialogueMapper = sysDialogueMapper;
-        this.sysDialogueDetailsMapper = sysDialogueDetailsMapper;
-        this.securityUtil = securityUtil;
-    }
-
     @Override
     public PageVO<GetDialoguesVO> getDialogues(GetDialoguesDTO request) {
         IPage<GetDialoguesVO> page = new Page<>(request.getPageNum(), request.getPageSize());
-        Long userId = securityUtil.getUserInfo().getId();
-        if (securityUtil.isAdmin()) {
+        Long userId = SecurityUtil.getUserInfo().getId();
+        if (SecurityUtil.isAdmin()) {
             userId = null;
         }
         page = sysDialogueMapper.getDialogues(page, request.getKeyword(), userId);

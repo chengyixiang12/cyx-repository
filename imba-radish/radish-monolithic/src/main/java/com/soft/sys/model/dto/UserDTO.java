@@ -11,9 +11,9 @@ import java.io.Serializable;
 import java.util.Collection;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/21 22:15
+ * @auther cyx
+ *  
+ * @date 2024/11/21 22:15
  **/
 @Getter
 public class UserDTO extends User implements Serializable {

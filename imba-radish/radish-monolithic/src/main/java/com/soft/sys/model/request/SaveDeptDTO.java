@@ -6,9 +6,9 @@ import lombok.Data;
 import org.apache.ibatis.type.Alias;
 
 /**
- * @Author: cyx
- * @Description:
- * @DateTime: 2024/10/26 10:22
+ * @auther cyx
+ * 
+ * @date 2024/10/26 10:22
  **/
 
 @Data
@@ -29,4 +29,7 @@ public class SaveDeptDTO {
 
     @Schema(description = "父级id")
     private Long parentId;
+
+    @Schema(description = "部门负责人用户id")
+    private Long leaderId;
 }

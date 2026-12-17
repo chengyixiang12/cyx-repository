@@ -19,10 +19,9 @@
                 </div>
                 <el-tooltip :content="uploadTooltip" placement="bottom" effect="light">
                     <div class="upload-entry" @click="togglePanel">
-                        <el-badge v-if="taskCount > 0" :value="taskCount" :max="99" type="primary"
-                            class="upload-entry__badge" />
                         <el-icon class="upload-icon">
                             <Upload />
+                            <span v-if="activeTaskCount > 0" class="upload-dot"></span>
                         </el-icon>
                     </div>
                 </el-tooltip>
@@ -31,7 +30,15 @@
                         <HomeFilled />
                     </el-icon>
                 </el-tooltip>
-                <el-dropdown>
+                <el-tooltip :content="themeTooltip" placement="bottom" effect="light">
+                    <el-button class="theme-toggle" link @click="toggleTheme">
+                        <el-icon>
+                            <Sunny v-if="isDark" />
+                            <Moon v-else />
+                        </el-icon>
+                    </el-button>
+                </el-tooltip>
+                <el-dropdown popper-class="user-dropdown-menu">
                     <span class="user-info">
                         <el-avatar :size="36" :src="avatarUrl" />
                         <span class="user-name">{{ userInfo.nickname }}</span>
@@ -59,7 +66,7 @@
             <!-- 左侧菜单栏 -->
             <el-aside :width="isCollapsed ? '64px' : '200px'" class="main-left">
                 <el-menu router :default-active="$route.path" :unique-opened="true" background-color="transparent"
-                    text-color="#4E5969" active-text-color="#4F6EF2" :collapse="isCollapsed"
+                    text-color="var(--radish-text-regular)" active-text-color="var(--radish-primary)" :collapse="isCollapsed"
                     :collapse-transition="false">
                     <template v-for="menu in menuList" :key="menu.path">
                         <el-sub-menu v-if="menu.children?.length" :index="menu.path">
@@ -127,10 +134,13 @@ import {
     Fold,
     HomeFilled,
     Bell,
-    Upload
+    Upload,
+    Sunny,
+    Moon
 } from '@element-plus/icons-vue'
 import { clearCache } from '../utils/clearCache'
-import { UserInfoVo } from '@/types/login'
+import { resetDynamicRoutes } from '@/router/routers'
+import { UserInfoVO } from '@/types/login'
 import { logouted } from '@/api/login'
 import { ElTooltip, ElMessageBox, ElNotification } from 'element-plus'
 import type { MenuItem } from '@/types/menu'
@@ -144,15 +154,19 @@ import { showMessage } from '@/utils/message'
 import { WebsocketMessage } from '@/utils/websocketManager'
 import { useAvatar } from '@/composables/useAvatar';
 import { useUploadTasks } from '@/composables/useUploadTasks'
+import { useTheme } from '@/composables/useTheme'
 import UploadTaskPanel from '@/components/UploadTaskPanel.vue'
 
 const router = useRouter()
 const { avatarUrl, refreshAvatar } = useAvatar()
-// 顶栏图标 / 徽章 / 全局任务面板共用同一份上传队列
-const { taskCount, activeTaskCount, togglePanel, resetUploadTasks } = useUploadTasks()
+// 顶栏图标 / 红点 / 全局任务面板共用同一份上传队列
+const { activeTaskCount, togglePanel, resetUploadTasks } = useUploadTasks()
 const uploadTooltip = computed(() =>
     activeTaskCount.value > 0 ? `上传任务（${activeTaskCount.value} 个进行中）` : '上传任务'
 )
+const { theme, toggleTheme } = useTheme()
+const isDark = computed(() => theme.value === 'dark')
+const themeTooltip = computed(() => isDark.value ? '切换到浅色模式' : '切换到深色模式')
 const route = useRoute()
 const isCollapsed = ref(false)
 // 未读消息数
@@ -172,7 +186,7 @@ const cachedTabs = ref<CachedTabsType[]>([
 ])
 
 // 用户信息
-const userInfo: UserInfoVo = JSON.parse(sessionStorage.getItem('userInfo') || '');
+const userInfo: UserInfoVO = JSON.parse(sessionStorage.getItem('userInfo') || '');
 
 const toggleCollapse = () => {
     isCollapsed.value = !isCollapsed.value
@@ -266,8 +280,10 @@ const logout = () => {
     const ws = getWebSocketInstance();
     ws.close();
     logouted().then(() => {
+        // 移除按当前账号菜单注册的动态路由，否则换账号登录后会残留旧路由
+        resetDynamicRoutes();
         clearCache();
-        router.push('/login');
+        router.replace('/login');
         ws.close()
     });
 }
@@ -281,8 +297,7 @@ const handleLogout = async () => {
             {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
-                type: 'warning',
-                buttonSize: 'small'
+                type: 'warning'
             }
         )
         logout()
@@ -468,7 +483,7 @@ onMounted(() => {
     font-size: var(--radish-font-lg);
     font-weight: 700;
     color: var(--radish-text-primary);
-    letter-spacing: 0.5px;
+    letter-spacing: 0.03em;
 }
 
 .user-info {
@@ -478,11 +493,13 @@ onMounted(() => {
     cursor: pointer;
     padding: 6px 12px;
     border-radius: var(--radish-radius-round);
-    transition: background 0.25s;
+    transition: background-color var(--radish-transition);
 }
 
-.user-info:hover {
-    background: var(--radish-fill);
+@media (hover: hover) {
+    .user-info:hover {
+        background: var(--radish-fill);
+    }
 }
 
 .user-name {
@@ -504,13 +521,15 @@ onMounted(() => {
     border-radius: var(--radish-radius-sm);
     margin: 2px 0;
     height: 40px;
-    line-height: 40px;
-    transition: background 0.2s, color 0.2s;
+    line-height: var(--radish-leading-base);
+    transition: background-color var(--radish-transition), color var(--radish-transition);
 }
 
-:deep(.el-menu-item:hover),
-:deep(.el-sub-menu__title:hover) {
-    background: var(--radish-border-light);
+@media (hover: hover) {
+    :deep(.el-menu-item:hover),
+    :deep(.el-sub-menu__title:hover) {
+        background: var(--radish-border-light);
+    }
 }
 
 :deep(.el-menu-item.is-active) {
@@ -519,41 +538,58 @@ onMounted(() => {
 }
 
 /* ---------- 顶栏图标 ---------- */
-/* 上传入口: Badge 数字在图标左侧, 点击整块切换任务面板 */
+/* 上传入口: 进行中时在图标左上方显示小红点, 点击整块切换任务面板 */
 .upload-entry {
     display: inline-flex;
     align-items: center;
-    gap: var(--radish-space-2);
     margin-right: 16px;
     cursor: pointer;
     vertical-align: middle;
 }
 
-.upload-entry__badge {
-    flex-shrink: 0;
-}
-
 .upload-icon {
+    position: relative;
     font-size: var(--radish-font-xl);
     color: var(--radish-text-regular);
-    transition: color 0.25s;
+    transition: color var(--radish-transition);
 }
 
-.upload-entry:hover .upload-icon {
-    color: var(--radish-primary);
+@media (hover: hover) {
+    .upload-entry:hover .upload-icon {
+        color: var(--radish-primary);
+    }
 }
 
 .home-icon {
     margin-right: 16px;
     font-size: var(--radish-font-xl);
     cursor: pointer;
-    transition: color 0.25s;
+    transition: color var(--radish-transition);
     color: var(--radish-text-regular);
     vertical-align: middle;
 }
 
-.home-icon:hover {
-    color: var(--radish-primary);
+@media (hover: hover) {
+    .home-icon:hover {
+        color: var(--radish-primary);
+    }
+}
+
+/* 明暗主题开关: 与顶栏图标保持同样的点击区域与颜色反馈 */
+.theme-toggle {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin-right: 8px;
+    font-size: var(--radish-font-xl);
+    color: var(--radish-text-regular);
+    vertical-align: middle;
+}
+
+@media (hover: hover) {
+    .theme-toggle:hover {
+        color: var(--radish-primary);
+    }
 }
 
 /* 消息图标容器 */
@@ -569,19 +605,21 @@ onMounted(() => {
     font-size: var(--radish-font-xl);
     color: var(--radish-text-regular);
     cursor: pointer;
-    transition: color 0.25s;
+    transition: color var(--radish-transition);
     position: relative;
 }
 
-.message-icon:hover {
-    color: var(--radish-primary);
+@media (hover: hover) {
+    .message-icon:hover {
+        color: var(--radish-primary);
+    }
 }
 
-/* 小红点样式 */
-.message-dot {
+/* 顶栏图标小红点: 共用视觉规格, 消息在右上 / 上传在左上 */
+.message-dot,
+.upload-dot {
     position: absolute;
     top: -3px;
-    right: -3px;
     width: 8px;
     height: 8px;
     background-color: var(--radish-danger);
@@ -589,6 +627,14 @@ onMounted(() => {
     border: 2px solid var(--radish-bg-card);
     box-sizing: border-box;
     animation: pulse 1.5s infinite;
+}
+
+.message-dot {
+    right: -3px;
+}
+
+.upload-dot {
+    left: -3px;
 }
 
 @keyframes pulse {
@@ -609,11 +655,13 @@ onMounted(() => {
     margin-right: 15px;
     font-size: var(--radish-font-xl);
     cursor: pointer;
-    transition: color 0.25s;
+    transition: color var(--radish-transition);
     color: var(--radish-text-regular);
 }
 
-.collapse-icon:hover {
-    color: var(--radish-primary);
+@media (hover: hover) {
+    .collapse-icon:hover {
+        color: var(--radish-primary);
+    }
 }
 </style>

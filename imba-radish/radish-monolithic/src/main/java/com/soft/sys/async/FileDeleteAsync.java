@@ -7,12 +7,12 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 /**
- * @Author: cyx
- * @Description: 文件对象异步清理
+ * @auther cyx
+ *  文件对象异步清理
  * <p>
  * 数据库记录被物理删除后，若同一个 objectKey 已无任何记录引用，则异步删除 MinIO 中的对象。
  * MinIO 的 removeObject 本身是幂等的（对象不存在也会返回成功），因此重试是安全的。
- * @DateTime: 2026/11/05
+ * @date 2026/11/05
  **/
 
 @Component

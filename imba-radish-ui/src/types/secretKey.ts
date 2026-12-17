@@ -1,10 +1,10 @@
-export interface GetSecretKeyListRequest {
+export interface GetSecretKeyListDTO {
   pageNum: number;
   pageSize: number;
   type?: number | null;
 }
 
-export interface GenerateKeyRequest {
+export interface GenerateKeyDTO {
   type: number;
   secretType: string;
   description?: string;
@@ -20,7 +20,7 @@ export const SECRET_TYPE_OPTIONS = [
   { value: '2', label: 'AES（对称）' }
 ]
 
-export interface SysSecretKeyVo {
+export interface SysSecretKeyVO {
   id: string;
   type: number;
   secretType: string;

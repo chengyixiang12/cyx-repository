@@ -6,9 +6,9 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/20 16:46
+ * @auther cyx
+ *  
+ * @date 2024/11/20 16:46
  **/
 @Data
 @Schema(description = "获取文件列表响应参数")

@@ -1,11 +1,11 @@
-export interface GetDictTypesRequest {
+export interface GetDictTypesDTO {
     pageNum: number;
     pageSize: number;
     keyword: string;
     status: number | null;
 }
 
-export interface DictTypesVo {
+export interface DictTypesVO {
     id: string;
     dictName: string;
     dictType: string;
@@ -13,7 +13,7 @@ export interface DictTypesVo {
     sortOrder: number;
 }
 
-export interface DictTypeVo {
+export interface DictTypeVO {
     id: string;
     dictName: string;
     dictType: string;
@@ -22,16 +22,9 @@ export interface DictTypeVo {
     sortOrder: number | null;
 }
 
-export interface SaveDictTypeRequest {
-    dictName: string;
-    dictType: string;
-    sortOrder: number | null;
-    status: number;
-    remark: string;
-}
-
-export interface EditDictTypeRequest {
-    id: string | null;
+export interface SaveDictTypeDTO {
+    /** 编辑时必传，新增时不传 */
+    id?: string | null;
     sortOrder: number | null;
     dictName: string;
     dictType: string;

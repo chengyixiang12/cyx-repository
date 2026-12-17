@@ -159,11 +159,11 @@
   </ListPage>
 
   <user-form-dialog v-model:visible="addDialogVisible" :is-add="true" v-if="addDialogVisible" :dept-tree="deptTree"
-    @submit="handleAddSubmit" />
+    :on-submit="handleAddSubmit" />
 
   <!-- 编辑用户弹窗 -->
   <user-form-dialog v-model:visible="editDialogVisible" :is-add="false" v-if="editDialogVisible" :user-id="userId"
-    :dept-tree="deptTree" @submit="handleEditSubmit" />
+    :dept-tree="deptTree" :on-submit="handleEditSubmit" />
 </template>
 
 <script lang="ts" setup>
@@ -182,8 +182,8 @@ import {
   resetPasswordApi,
   forceOfflineApi
 } from '@/api/user'
-import type { UsersVO, SaveUserRequest, GetUsersDTO } from '@/types/user'
-import type { DeptTreeVo } from '@/types/dept'
+import type { UsersVO, SaveUserDTO, GetUsersDTO } from '@/types/user'
+import type { DeptTreeVO } from '@/types/dept'
 import UserFormDialog from './component/UserFormDialog.vue'
 import { ElTooltip, ElMessageBox } from 'element-plus'
 import { showMessage } from '@/utils/message'
@@ -192,7 +192,7 @@ import { getPublicKeyApi } from '@/api/auth'
 
 const loading = ref(false)
 const userList = ref<UsersVO[]>([])
-const deptTree = ref<DeptTreeVo[]>([])
+const deptTree = ref<DeptTreeVO[]>([])
 const selectedDept = ref<string | null>(null)
 const deptTreeRef = ref()
 const isTreeCollapsed = ref(false)
@@ -226,20 +226,20 @@ const shouldShowTooltip = (label: string) => {
 }
 
 // 提交新增用户
-const handleAddSubmit = async (formData: SaveUserRequest) => {
+const handleAddSubmit = async (formData: SaveUserDTO) => {
   try {
     const publicKey = await getPublicKeyApi()
     formData.password = RSAUtil.encrypt(formData.password, publicKey);
     await addUser(formData)
     addDialogVisible.value = false
     await loadUsers()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
 
 // 提交编辑用户
-const handleEditSubmit = async (formData: SaveUserRequest) => {
+const handleEditSubmit = async (formData: SaveUserDTO) => {
   try {
     await updateUserApi({
       id: userId.value,
@@ -251,7 +251,7 @@ const handleEditSubmit = async (formData: SaveUserRequest) => {
     })
     editDialogVisible.value = false
     await loadUsers()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -303,7 +303,7 @@ const loadUsers = async () => {
 }
 
 // 部门树点击事件: 再次点击已选中的部门时取消筛选, 查看全部用户
-const handleDeptClick = (data: DeptTreeVo) => {
+const handleDeptClick = (data: DeptTreeVO) => {
   if (selectedDept.value === data.id) {
     selectedDept.value = null
     deptTreeRef.value?.setCurrentKey(null)
@@ -416,7 +416,7 @@ onMounted(() => {
   border-radius: var(--radish-radius);
   box-shadow: var(--radish-shadow-card);
   overflow: hidden;
-  transition: width 0.25s ease;
+  transition: width 0.25s var(--radish-ease-out);
 }
 
 .tree-panel.is-collapsed {
@@ -455,12 +455,14 @@ onMounted(() => {
   border-radius: var(--radish-radius-sm);
   color: var(--radish-text-secondary);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color var(--radish-transition), color var(--radish-transition);
 }
 
-.tree-toggle-btn:hover {
-  background: var(--radish-fill);
-  color: var(--radish-primary);
+@media (hover: hover) {
+  .tree-toggle-btn:hover {
+    background: var(--radish-fill);
+    color: var(--radish-primary);
+  }
 }
 
 .tree-content {
@@ -468,6 +470,7 @@ onMounted(() => {
   min-height: 0;
   overflow-x: auto;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 8px;
 }
 
@@ -482,7 +485,7 @@ onMounted(() => {
   border-radius: var(--radish-radius-sm);
   margin-bottom: 2px;
   padding-right: 8px;
-  transition: background-color 0.15s;
+  transition: background-color var(--radish-transition);
 }
 
 /* 选中节点: 主色浅底 */
@@ -508,11 +511,13 @@ onMounted(() => {
   flex-shrink: 0;
   font-size: var(--radish-font-base);
   color: var(--radish-text-secondary);
-  transition: color 0.15s;
+  transition: color var(--radish-transition);
 }
 
-.tree-node:hover .tree-node-icon {
-  color: var(--radish-primary);
+@media (hover: hover) {
+  .tree-node:hover .tree-node-icon {
+    color: var(--radish-primary);
+  }
 }
 
 .tree-node-label {
@@ -537,10 +542,9 @@ onMounted(() => {
 
 .tree-collapsed-label {
   writing-mode: vertical-lr;
-  letter-spacing: 5px;
+  letter-spacing: 0.4em;
   font-size: var(--radish-font-xs);
   color: var(--radish-text-secondary);
-  user-select: none;
 }
 
 /* ---------- 右侧用户容器 ---------- */
@@ -552,8 +556,8 @@ onMounted(() => {
   padding: 2px 10px;
   border-radius: var(--radish-radius-round);
   font-size: var(--radish-font-xs);
-  user-select: none;
-  transition: all 0.2s;
+  transition: background-color var(--radish-transition), color var(--radish-transition),
+    box-shadow var(--radish-transition);
 }
 
 .device-tag .dot {
@@ -572,10 +576,12 @@ onMounted(() => {
   background: var(--radish-success);
 }
 
-.device-tag.is-online:hover {
-  background: var(--radish-success);
-  color: var(--radish-bg-card);
-  box-shadow: 0 2px 6px rgba(0, 180, 42, 0.35);
+@media (hover: hover) {
+  .device-tag.is-online:hover {
+    background: var(--radish-success);
+    color: var(--radish-bg-card);
+    box-shadow: 0 2px 6px rgba(0, 180, 42, 0.35);
+  }
 }
 
 .device-tag.is-offline {

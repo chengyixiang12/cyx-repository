@@ -16,12 +16,11 @@ import java.util.Base64;
 import java.util.Map;
 
 /**
- * @Author: cyx
- * @Description: RSA非对称加密工具类
- * @DateTime: 2024/11/26 14:21
+ * @auther cyx
+ *  RSA非对称加密工具类
+ * @date 2024/11/26 14:21
  **/
 
-@Component
 public class RSAUtil {
 
     private static final String RSA_ALGORITHM = "RSA";
@@ -31,7 +30,7 @@ public class RSAUtil {
      * 生成公钥私钥
      * @return map containing "publicKey" and "privateKey"
      */
-    public Map<String, String> generate() {
+    public static Map<String, String> generate() {
         try {
             KeyPairGenerator keyGen = KeyPairGenerator.getInstance(RSA_ALGORITHM);
             keyGen.initialize(2048);
@@ -53,7 +52,7 @@ public class RSAUtil {
      * @param privateKey  Base64编码的私钥
      * @return 解密后的明文字符串
      */
-    public String decrypt(String ciphertext, String privateKey) {
+    public static String decrypt(String ciphertext, String privateKey) {
         try {
             PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(Base64.getDecoder().decode(privateKey));
             KeyFactory keyFactory = KeyFactory.getInstance(RSA_ALGORITHM);
@@ -79,7 +78,7 @@ public class RSAUtil {
      * @param publicKey  Base64编码的公钥
      * @return Base64编码的密文
      */
-    public String encrypt(String plaintext, String publicKey) {
+    public static String encrypt(String plaintext, String publicKey) {
         try {
             byte[] keyBytes = Base64.getDecoder().decode(publicKey);
             X509EncodedKeySpec spec = new X509EncodedKeySpec(keyBytes);

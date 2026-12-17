@@ -3,9 +3,9 @@ package com.soft.sys.enums;
 import java.util.Arrays;
 
 /**
- * @Author: cyx
- * @Description: websocket指令集
- * @DateTime: 2024/11/22 10:49
+ * @auther cyx
+ *  websocket指令集
+ * @date 2024/11/22 10:49
  **/
 public enum WebSocketOrderEnum {
 

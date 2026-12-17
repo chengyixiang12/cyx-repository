@@ -20,9 +20,9 @@ import org.springframework.web.socket.WebSocketSession;
 import java.io.IOException;
 
 /**
- * @Author: cyx
- * @Description: 文件传输续传处理器
- * @DateTime: 2025/1/2 11:11
+ * @auther cyx
+ *  文件传输续传处理器
+ * @date 2025/1/2 11:11
  **/
 @Slf4j
 @Component

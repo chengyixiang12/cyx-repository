@@ -9,9 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/7/14 14:22
+ * @auther cyx
+ *  
+ * @date 2025/7/14 14:22
  **/
 @Component
 @Slf4j

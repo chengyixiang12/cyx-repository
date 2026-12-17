@@ -34,9 +34,9 @@ import java.util.Set;
 
 
 /**
- * @Author: cyx
- * @Description: 日志拦截器
- * @DateTime: 2024/11/21 10:48
+ * @auther cyx
+ *  日志拦截器
+ * @date 2024/11/21 10:48
  **/
 
 
@@ -50,8 +50,6 @@ public class SysLogAspect {
     private final RadishProperty radishProperty;
 
     private final SysLogPublisher sysLogProduce;
-
-    private final SecurityUtil securityUtil;
 
     @Around("@annotation(sysLog)")
     public Object around(ProceedingJoinPoint joinPoint, SysLog sysLog) throws Throwable {
@@ -102,9 +100,9 @@ public class SysLogAspect {
             logDto.setExceptionInfo(throwable.getMessage());
         }
 
-        if (securityUtil != null && securityUtil.getUserInfo() != null) {
-            logDto.setCreateBy(securityUtil.getUserInfo().getId());
-            logDto.setUpdateBy(securityUtil.getUserInfo().getId());
+        if (SecurityUtil.getUserInfo() != null) {
+            logDto.setCreateBy(SecurityUtil.getUserInfo().getId());
+            logDto.setUpdateBy(SecurityUtil.getUserInfo().getId());
         }
     }
 

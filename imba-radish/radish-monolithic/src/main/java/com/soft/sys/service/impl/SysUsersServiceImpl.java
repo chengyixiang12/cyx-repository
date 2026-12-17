@@ -12,7 +12,7 @@ import com.soft.common.constants.RegexConstant;
 import com.soft.common.enums.DeviceTypeEnum;
 import com.soft.sys.entity.SysUser;
 import com.soft.sys.entity.SysUserRole;
-import com.soft.sys.enums.KeyTypeEnum;
+import com.soft.common.enums.KeyTypeEnum;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.mapper.SysUsersMapper;
 import com.soft.sys.model.dto.GetUsersQueryDTO;
@@ -22,6 +22,7 @@ import com.soft.sys.model.request.ResetUsernameDTO;
 import com.soft.sys.model.request.SaveUserDTO;
 import com.soft.sys.model.vo.GetUserVO;
 import com.soft.sys.model.vo.PageVO;
+import com.soft.sys.model.vo.UserOptionVO;
 import com.soft.sys.model.vo.UsersVO;
 import com.soft.sys.event.EmailPublisher;
 import com.soft.sys.service.*;
@@ -60,8 +61,6 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
     private final SysUsersMapper sysUsersMapper;
 
     private final PasswordEncoder passwordEncoder;
-
-    private final RSAUtil rsaUtil;
 
     private final SecretKeyService secretKeyService;
 
@@ -113,7 +112,7 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
             sendWebsocket(id);
 
             String privateKey = secretKeyService.getPrivateKey(KeyTypeEnum.USER_PASSWORD_KEY.getType());
-            String encode = passwordEncoder.encode(rsaUtil.decrypt(targetPass, privateKey));
+            String encode = passwordEncoder.encode(RSAUtil.decrypt(targetPass, privateKey));
 
             SysUser sysUser = new SysUser();
             sysUser.setId(id);
@@ -152,7 +151,7 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
     @Transactional(rollbackFor = Exception.class)
     public void saveUser(SaveUserDTO request) {
         String privateKey = secretKeyService.getPrivateKey(KeyTypeEnum.USER_PASSWORD_KEY.getType());
-        request.setPassword(passwordEncoder.encode(rsaUtil.decrypt(request.getPassword(), privateKey)));
+        request.setPassword(passwordEncoder.encode(RSAUtil.decrypt(request.getPassword(), privateKey)));
         SysUser sysUser = new SysUser();
         BeanUtils.copyProperties(request, sysUser);
         sysUser.setDefault();
@@ -295,6 +294,24 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
     @Override
     public Long getPrimaryKeyByUsername(String username) {
         return sysUsersMapper.getPrimaryKeyByUsername(username);
+    }
+
+    @Override
+    public List<UserOptionVO> getUserOptions() {
+        return lambdaQuery()
+                .eq(SysUser::getEnabled, true)
+                .select(SysUser::getId, SysUser::getUsername, SysUser::getNickname)
+                .orderByAsc(SysUser::getNickname)
+                .list()
+                .stream()
+                .map(user -> {
+                    UserOptionVO option = new UserOptionVO();
+                    option.setId(String.valueOf(user.getId()));
+                    option.setUsername(user.getUsername());
+                    option.setNickname(StringUtils.defaultIfBlank(user.getNickname(), user.getUsername()));
+                    return option;
+                })
+                .collect(Collectors.toList());
     }
 
     /**

@@ -104,11 +104,13 @@ const handleDropdownCommand = (command: string) => {
     padding: 4px 8px;
     font-size: var(--radish-font-base);
     color: var(--radish-text-regular);
-    transition: color 0.2s;
+    transition: color var(--radish-transition);
 }
 
-.tabs-more-btn:hover {
-    color: var(--radish-primary);
+@media (hover: hover) {
+    .tabs-more-btn:hover {
+        color: var(--radish-primary);
+    }
 }
 
 /* ElTabs 本身背景透明去阴影 */
@@ -129,10 +131,11 @@ const handleDropdownCommand = (command: string) => {
     padding: 4px 8px;
     font-size: var(--radish-font-xs);
     height: 32px;
-    line-height: 32px;
+    line-height: var(--radish-leading-tight);
     color: var(--radish-text-regular);
     background-color: var(--radish-fill);
-    transition: all 0.2s ease;
+    transition: background-color var(--radish-transition), color var(--radish-transition),
+        border-color var(--radish-transition);
     margin-right: 2px;
     min-width: 60px;
     max-width: 120px;
@@ -150,9 +153,11 @@ const handleDropdownCommand = (command: string) => {
 }
 
 /* 悬浮 tab */
-:deep(.el-tabs__item:hover) {
-    background-color: var(--radish-primary-light-9);
-    color: var(--radish-primary);
+@media (hover: hover) {
+    :deep(.el-tabs__item:hover) {
+        background-color: var(--radish-primary-light-9);
+        color: var(--radish-primary);
+    }
 }
 
 /* 关闭按钮样式 */
@@ -160,10 +165,12 @@ const handleDropdownCommand = (command: string) => {
     font-size: var(--radish-font-xs);
     color: var(--radish-text-placeholder);
     margin-left: 4px;
-    transition: color 0.2s;
+    transition: color var(--radish-transition);
 }
 
-:deep(.el-icon-close:hover) {
-    color: var(--radish-danger);
+@media (hover: hover) {
+    :deep(.el-icon-close:hover) {
+        color: var(--radish-danger);
+    }
 }
 </style>

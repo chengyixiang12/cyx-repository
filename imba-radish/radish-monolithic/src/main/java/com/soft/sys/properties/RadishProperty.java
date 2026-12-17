@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * @author cyx
- * @description: 系统配置
+ *  系统配置
  * @date 2026-04-29
  */
 @Component
@@ -35,6 +35,11 @@ public class RadishProperty {
          * 工作流通知邮件主题
          */
         private String topic;
+
+        /**
+         * 工作流是否发送邮箱
+         */
+        private Boolean emailEnable = false;
     }
 
     @Data

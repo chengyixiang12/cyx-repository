@@ -7,9 +7,9 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.TimeUnit;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/5/29 18:09
+ * @auther cyx
+ *  
+ * @date 2025/5/29 18:09
  **/
 @Component
 @Data

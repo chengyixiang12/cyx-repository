@@ -27,9 +27,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/4 15:57
+ * @auther cyx
+ *  
+ * @date 2024/11/4 15:57
  **/
 @RestController
 @RequestMapping(value = "/dictType")

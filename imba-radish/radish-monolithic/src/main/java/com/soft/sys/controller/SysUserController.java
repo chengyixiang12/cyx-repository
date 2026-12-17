@@ -12,6 +12,7 @@ import com.soft.sys.model.request.*;
 import com.soft.sys.model.vo.GetUserVO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.sys.model.vo.UserInfoVO;
+import com.soft.sys.model.vo.UserOptionVO;
 import com.soft.sys.model.vo.UsersVO;
 import com.soft.common.resultapi.R;
 import com.soft.sys.service.SecretKeyService;
@@ -48,10 +49,6 @@ public class SysUserController {
 
     private final SysUsersService sysUsersService;
 
-    private final RSAUtil rsaUtil;
-
-    private final SecurityUtil securityUtil;
-
     private final PasswordEncoder passwordEncoder;
 
     private final SecretKeyService secretKeyService;
@@ -68,17 +65,27 @@ public class SysUserController {
         return R.ok(allUsers);
     }
 
+    /**
+     * 下拉选项只暴露启用用户的 id / 用户名 / 昵称，与 /role/getRoleSelect 一样不额外挂权限码，
+     * 保证拥有部门新增/编辑权限的角色都能加载负责人候选，不会出现「按钮能点、下拉拉不到」。
+     */
+    @GetMapping(value = "/getUserOptions")
+    @Operation(summary = "获取用户下拉选项")
+    public R<List<UserOptionVO>> getUserOptions() {
+        return R.ok(sysUsersService.getUserOptions());
+    }
+
     @SysLog(value = "修改密码", module = LogModuleEnum.USER)
     @PutMapping(value = "/editPassword")
     @Operation(summary = "修改密码")
     public R<Object> editPassword(@RequestBody @Valid EditPasswordDTO request) {
         String privateKey = secretKeyService.getPrivateKey(BaseConstant.KeyType.LOGIN_PASSWORD_ENCRYPT);
-        String originalDecrypt = rsaUtil.decrypt(request.getOriginalPass(), privateKey);
-        String password = securityUtil.getUserInfo().getPassword();
+        String originalDecrypt = RSAUtil.decrypt(request.getOriginalPass(), privateKey);
+        String password = SecurityUtil.getUserInfo().getPassword();
         if (!passwordEncoder.matches(originalDecrypt, password)) {
             return R.fail("原密码不正确");
         }
-        Long id = securityUtil.getUserInfo().getId();
+        Long id = SecurityUtil.getUserInfo().getId();
         sysUsersService.editPassword(request.getTargetPass(), id);
         return R.ok("修改成功");
     }
@@ -121,7 +128,7 @@ public class SysUserController {
     @Operation(summary = "获取登录用户信息")
     public R<UserInfoVO> getUserInfo() {
         UserInfoVO userInfoVo = new UserInfoVO();
-        UserDTO userInfo = securityUtil.getUserInfo();
+        UserDTO userInfo = SecurityUtil.getUserInfo();
         SysUser sysUser = sysUsersService.getById(userInfo.getId());
         userInfoVo.setId(String.valueOf(sysUser.getId()));
         userInfoVo.setUsername(sysUser.getUsername());
@@ -131,7 +138,7 @@ public class SysUserController {
         userInfoVo.setNickname(sysUser.getNickname());
         userInfoVo.setDeptId(String.valueOf(sysUser.getDeptId()));
 
-        List<String> roleCodes = securityUtil.getRoleCodes();
+        List<String> roleCodes = SecurityUtil.getRoleCodes();
         if (roleCodes != null && !roleCodes.isEmpty()) {
             userInfoVo.setPermissions(sysPermissionService.getPermissionsByRoleCodes(roleCodes));
         }
@@ -231,7 +238,7 @@ public class SysUserController {
     @PutMapping(value = "/editSelf")
     @Operation(summary = "修改个人信息")
     public R<Object> editSelf(@RequestBody EditSelfDTO request) {
-        Long id = securityUtil.getUserInfo().getId();
+        Long id = SecurityUtil.getUserInfo().getId();
         SysUser sysUser = new SysUser();
         sysUser.setId(id);
         sysUser.setNickname(request.getNickname());

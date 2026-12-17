@@ -3,7 +3,7 @@ import { PageRequest } from "./api";
 /**
  * 保存用户的请求参数
  */
-export interface SaveUserRequest {
+export interface SaveUserDTO {
     username: string;
     password: string;
     nickname: string;
@@ -13,7 +13,7 @@ export interface SaveUserRequest {
     roleIds: string[];
 }
 
-export interface EditUserRequest {
+export interface EditUserDTO {
     id: string | null;
     nickname: string | null;
     deptId?: string | null;
@@ -22,7 +22,7 @@ export interface EditUserRequest {
     roleIds?: string[] | null;
 }
 
-export interface GetUserVo {
+export interface GetUserVO {
     id: string;
     username: string | null;
     nickname: string | null;
@@ -45,7 +45,7 @@ export interface UsersVO {
     miniProgramIsOnline: number;
 }
 
-export interface EditSelfRequest {
+export interface EditSelfDTO {
     nickname: string | null;
     email: string | null;
     phone: string | null;
@@ -57,4 +57,11 @@ export interface GetUsersDTO extends PageRequest {
     nameLikeQry?: string | null;
     enabled?: number | null;
     accountNonLocked?: number | null;
+}
+
+/** 用户下拉选项（部门负责人、审批人等场景复用；id 为字符串） */
+export interface UserOptionVO {
+    id: string;
+    username: string;
+    nickname: string;
 }

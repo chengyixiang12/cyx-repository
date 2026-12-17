@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/2/13 11:19
+ * @auther cyx
+ *  
+ * @date 2025/2/13 11:19
  **/
 
 @Data

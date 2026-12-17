@@ -2,7 +2,7 @@
 <el-dialog :title="isAdd ? '新增字典数据' : '编辑字典数据'" v-model="visible" width="50vw" :close-on-click-modal="false"
         :before-close="handleClose">
         <div class="dialog-body-wrapper">
-            <el-form ref="formRef" :model="formData" :rules="rules" label-width="6vw" label-position="right"
+            <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
                 class="scrollable-form">
 
                 <el-form-item label="标签" prop="label">
@@ -46,24 +46,26 @@
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
-import { SaveDictDataRequest } from '@/types/dictData'
+import { SaveDictDataDTO } from '@/types/dictData'
 import { getDictDataApi } from '@/api/dictData'
 
 interface FatherParam {
     isAdd?: boolean
     dictDataId?: string | null
+    /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+    onSubmit?: (data: any) => Promise<void> | void
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
     isAdd: false,
-    dictDataId: ''
+    dictDataId: '',
+    onSubmit: undefined
 })
 
-const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>('visible', { default: false })
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
-const formData = ref<SaveDictDataRequest>({
+const formData = ref<SaveDictDataDTO>({
     sortOrder: null,
     label: '',
     value: '',
@@ -87,11 +89,11 @@ const handleClose = () => {
 
 const submitForm = async () => {
   if (submitLoading.value) return
-  const valid = await formRef.value?.validate()
-  if (!valid) return
   submitLoading.value = true
   try {
-    emit('submit', formData.value)
+    const valid = await formRef.value?.validate().catch(() => false)
+    if (!valid) return
+    await props.onSubmit?.(formData.value)
   } finally {
     submitLoading.value = false
   }

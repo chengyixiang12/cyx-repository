@@ -26,21 +26,22 @@
 <script lang="ts" setup>
 import { ref, watch, nextTick } from 'vue'
 import { getAllMenuTreeApi, getAssignedMenuApi } from '@/api/menu'
-import type { GetMenuTreeVo } from '@/types/menu'
-import { SetMenusRequest } from '@/types/role';
+import type { GetMenuTreeVO } from '@/types/menu'
 
 interface FatherParam {
   roleId?: string;
+  /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+  onSubmit?: (data: { roleId: string; menuIds: string[] }) => Promise<void> | void;
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
-  roleId: ''
+  roleId: '',
+  onSubmit: undefined
 })
 
-const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>({ default: false })
 
-const menuTree = ref<GetMenuTreeVo[]>([])
+const menuTree = ref<GetMenuTreeVO[]>([])
 const selectedMenuIds = ref<string[]>([])
 const menuTreeRef = ref()
 const submitLoading = ref(false)
@@ -61,7 +62,7 @@ const loadMenus = async (roleId: string) => {
 }
 
 // 递归收集树中所有节点 id
-const collectAllIds = (nodes: GetMenuTreeVo[]): string[] =>
+const collectAllIds = (nodes: GetMenuTreeVO[]): string[] =>
   nodes.flatMap(node => [node.id, ...collectAllIds(node.children || [])])
 
 // 同步已选计数（仅统计完全勾选的节点）
@@ -94,20 +95,20 @@ watch(
   { immediate: true }
 )
 
-const handleSubmit = () => {
+const handleSubmit = async () => {
   if (submitLoading.value) return
   const checkedKeys = menuTreeRef.value.getCheckedKeys() as string[]
   const halfCheckedKeys = menuTreeRef.value.getHalfCheckedKeys() as string[]
 
   const allSelected = [...new Set([...checkedKeys, ...halfCheckedKeys])]
 
-  const request: SetMenusRequest = {
+  const request = {
     roleId: props.roleId,
     menuIds: allSelected
   }
   submitLoading.value = true
   try {
-    emit('submit', request)
+    await props.onSubmit?.(request)
   } finally {
     submitLoading.value = false
   }

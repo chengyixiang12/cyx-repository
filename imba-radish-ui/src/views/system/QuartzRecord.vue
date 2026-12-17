@@ -1,7 +1,7 @@
 <template>
     <ListPage :loading="loading" :count="tableData.length" :columns="9" :model="searchForm">
         <template #prefix>
-            <el-button link @click="goBack">
+            <el-button link class="go-back" @click="goBack">
                 <el-icon>
                     <ArrowLeft />
                 </el-icon>返回
@@ -78,7 +78,7 @@
 <script setup lang="ts">
 import ListPage from '@/components/layout/ListPage.vue'
 import { getLogDetailApi, getParamsApi, getQuartzRecordListApi } from '@/api/quartzRecord'
-import { GetQuartzRecordListVo } from '@/types/quartzRecord'
+import { GetQuartzRecordListVO } from '@/types/quartzRecord'
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from '@element-plus/icons-vue'
@@ -99,7 +99,7 @@ const quartzId = route.query.id as string
 const loading = ref(false)
 
 // 表格数据
-const tableData = ref<GetQuartzRecordListVo[]>([])
+const tableData = ref<GetQuartzRecordListVO[]>([])
 
 // 分页信息
 const pagination = reactive({
@@ -165,8 +165,8 @@ const handlePageChange = (val: number) => {
 // 查看执行日志
 const viewLog = async (id: string) => {
     try {
-        const log = await getLogDetailApi(id)
-        currentLog.value = log || ''
+        const { logDetail } = await getLogDetailApi(id)
+        currentLog.value = logDetail || ''
         logDialogVisible.value = true
     } catch (error) {
         console.error('获取日志详情失败:', error)
@@ -177,12 +177,12 @@ const viewLog = async (id: string) => {
 // 查看任务执行参数
 const viewParams = async (id: string) => {
     try {
-        const params = await getParamsApi(id)
-        currentLog.value = params || ''
+        const { params } = await getParamsApi(id)
+        currentParams.value = params || ''
         paramsDialogVisible.value = true
     } catch (error) {
-        console.error('获取日志详情失败:', error)
-        logDialogVisible.value = false
+        console.error('获取参数详情失败:', error)
+        paramsDialogVisible.value = false
     }
 }
 
@@ -197,19 +197,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* 返回按钮: 统一左上角, link 风格 */
-.go-back {
-    font-size: var(--radish-font-base);
-    color: var(--radish-text-regular);
-}
-
-.go-back .el-icon {
-    margin-right: 2px;
-}
-
-.go-back:hover {
-    color: var(--radish-primary);
-}
+/* 返回按钮样式已收敛到 theme.css 的全局 .go-back, 此处不再重复定义 */
 
 .log-content,
 .params-content {

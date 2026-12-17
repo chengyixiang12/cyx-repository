@@ -7,9 +7,9 @@ import org.apache.ibatis.type.Alias;
 import java.time.LocalDateTime;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/4/27 15:30
+ * @auther cyx
+ *  
+ * @date 2025/4/27 15:30
  **/
 
 @Data

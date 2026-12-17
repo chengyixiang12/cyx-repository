@@ -9,7 +9,7 @@ import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.model.dto.UserDTO;
 import com.soft.sys.properties.MinioProperty;
 import com.soft.sys.service.SysFileService;
-import com.soft.sys.utils.FileNameUtil;
+import com.soft.common.utils.FileNameUtil;
 import com.soft.sys.utils.MinioUtil;
 import com.soft.sys.websocket.api.WebSocketConcreteHandler;
 import com.soft.sys.websocket.receive.FileTransferOverRequest;
@@ -40,9 +40,9 @@ import java.util.List;
  * 流式上传到 MinIO，不再落地到本地「大文件存储」目录。上传成功并确认对象存在后才落库，
  * 失败则保留临时分片供重试。</p>
  *
- * @Author: cyx
- * @Description: 文件传输结束处理器
- * @DateTime: 2024/12/30 20:00
+ * @auther cyx
+ *  文件传输结束处理器
+ * @date 2024/12/30 20:00
  **/
 @Component
 @Slf4j

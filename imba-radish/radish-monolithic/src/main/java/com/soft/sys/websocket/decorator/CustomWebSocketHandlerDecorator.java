@@ -13,9 +13,9 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.WebSocketHandlerDecorator;
 
 /**
- * @Author: cyx
- * @Description: websocket装饰器，用于处理连接和断开操作
- * @DateTime: 2024/11/21 23:12
+ * @auther cyx
+ *  websocket装饰器，用于处理连接和断开操作
+ * @date 2024/11/21 23:12
  **/
 @Slf4j
 public class CustomWebSocketHandlerDecorator extends WebSocketHandlerDecorator {

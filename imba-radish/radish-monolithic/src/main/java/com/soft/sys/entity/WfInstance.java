@@ -59,13 +59,13 @@ public class WfInstance extends BaseEntity {
     private java.time.LocalDateTime endTime;
 
     /**
-     * 执行引擎标识；noop：内置线性引擎
+     * 执行引擎标识（当前固定为 self：自研引擎）
      */
     @TableField(value = "engine")
     private String engine;
 
     /**
-     * 引擎私有数据；noop引擎存储串行审批人id序列
+     * 引擎私有数据；默认存发起时指定的串行审批人id序列
      */
     @TableField(value = "engine_data")
     private String engineData;

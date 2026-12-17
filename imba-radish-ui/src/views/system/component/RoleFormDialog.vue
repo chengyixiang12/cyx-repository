@@ -2,7 +2,7 @@
   <el-dialog :title="isAdd ? '新增角色' : '编辑角色'" v-model="visible" width="50vw" :close-on-click-modal="false"
     :before-close="handleClose" class="custom-dialog">
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" :rules="rules" label-width="6vw" label-position="right"
+      <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
         class="scrollable-form">
         <el-form-item label="角色名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入角色名称" />
@@ -50,24 +50,26 @@
 import { ref, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getRoleApi } from '@/api/role'
-import { SysRoleVo } from '@/types/role'
+import { SysRoleVO } from '@/types/role'
 
 interface FatherParam {
   isAdd?: boolean;
   roleId?: string;
+  /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+  onSubmit?: (data: any) => Promise<void> | void;
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
   isAdd: false,
   roleId: '',
+  onSubmit: undefined,
 })
 
-const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>('visible', { default: false })
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
-const formData = ref<SysRoleVo>({
+const formData = ref<SysRoleVO>({
   id: '',
   name: '',
   sortOrder: null,
@@ -92,11 +94,11 @@ const handleClose = () => {
 // 提交表单
 const submitForm = async () => {
   if (submitLoading.value) return
-  const valid = await formRef.value?.validate()
-  if (!valid) return
   submitLoading.value = true
   try {
-    emit('submit', formData.value)
+    const valid = await formRef.value?.validate().catch(() => false)
+    if (!valid) return
+    await props.onSubmit?.(formData.value)
   } finally {
     submitLoading.value = false
   }

@@ -5,7 +5,7 @@ import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.enums.DeviceTypeEnum;
 import com.soft.sys.entity.SysUser;
 import com.soft.sys.entity.SysUserRole;
-import com.soft.sys.enums.KeyTypeEnum;
+import com.soft.common.enums.KeyTypeEnum;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.model.request.ForgotPasswordDTO;
 import com.soft.sys.model.request.LoginDTO;
@@ -39,8 +39,6 @@ public class AuthServiceImpl implements AuthService {
 
     private final PasswordEncoder passwordEncoder;
 
-    private final RSAUtil rsaUtil;
-
     private final SysUsersService sysUsersService;
 
     private final AuthenticationManager authenticationManager;
@@ -62,7 +60,7 @@ public class AuthServiceImpl implements AuthService {
         try {
             // 解密密码
             String privateKey = secretKeyService.getPrivateKey(KeyTypeEnum.USER_PASSWORD_KEY.getType());
-            String decrypt = rsaUtil.decrypt(sysUser.getPassword(), privateKey);
+            String decrypt = RSAUtil.decrypt(sysUser.getPassword(), privateKey);
             // 使用BCrypt 算法加密密码
             String encode = passwordEncoder.encode(decrypt);
             sysUser.setPassword(encode);
@@ -93,7 +91,7 @@ public class AuthServiceImpl implements AuthService {
                 case BaseConstant.LOGIN_METHOD_PASSWORD -> {
                     String privateKey = secretKeyService.getPrivateKey(KeyTypeEnum.USER_PASSWORD_KEY.getType());
                     authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(
-                            request.getUsername(), rsaUtil.decrypt(request.getPassword(), privateKey)));
+                            request.getUsername(), RSAUtil.decrypt(request.getPassword(), privateKey)));
                     id = sysUsersService.getPrimaryKeyByUsername(request.getUsername());
                 }
                 case BaseConstant.LOGIN_METHOD_EMAIL -> {
@@ -196,6 +194,6 @@ public class AuthServiceImpl implements AuthService {
             }
             remaining = redisTemplate.opsForValue().decrement(errorKey);
         }
-        return new BadCredentialsException(e.getMessage() + "，您还有" + remaining + "次登录机会");
+        return new BadCredentialsException(e.getMessage() + "，您还有" + remaining + "次登录次数");
     }
 }

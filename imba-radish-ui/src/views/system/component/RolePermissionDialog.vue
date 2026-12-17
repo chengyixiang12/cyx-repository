@@ -22,20 +22,22 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 import { getAllPermissionsApi, getAssignPerApi } from '@/api/permission'
-import { GetAllPermissionVo, SetPermissionsRequest } from '@/types/permission';
+import { GetAllPermissionVO, SetPermissionsDTO } from '@/types/permission';
 
 interface FatherParam {
     roleId?: string;
+    /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+    onSubmit?: (data: SetPermissionsDTO) => Promise<void> | void;
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
-    roleId: ''
+    roleId: '',
+    onSubmit: undefined
 })
 
-const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>({ default: false })
 
-const permissionOptions = ref<GetAllPermissionVo[]>([])
+const permissionOptions = ref<GetAllPermissionVO[]>([])
 const selectedPermissions = ref<string[]>([])
 const submitLoading = ref(false)
 
@@ -52,10 +54,10 @@ const loadPermissions = async (id: string) => {
 
 const handleSubmit = async () => {
     if (submitLoading.value) return
-    const request: SetPermissionsRequest = { roleId: props.roleId, permissionIds: selectedPermissions.value }
+    const request: SetPermissionsDTO = { roleId: props.roleId, permissionIds: selectedPermissions.value }
     submitLoading.value = true
     try {
-      emit('submit', request)
+      await props.onSubmit?.(request)
     } finally {
       submitLoading.value = false
     }

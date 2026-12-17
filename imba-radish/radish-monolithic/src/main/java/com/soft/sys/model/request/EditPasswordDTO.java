@@ -6,9 +6,9 @@ import lombok.Data;
 import org.apache.ibatis.type.Alias;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/10/25 16:30
+ * @auther cyx
+ *  
+ * @date 2024/10/25 16:30
  **/
 @Data
 @Schema(description = "修改密码")

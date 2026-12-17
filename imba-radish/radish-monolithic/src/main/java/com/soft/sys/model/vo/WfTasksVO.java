@@ -7,9 +7,9 @@ import org.apache.ibatis.type.Alias;
 import java.time.LocalDateTime;
 
 /**
- * @Author: cyx
- * @Description: 待办/已办任务行
- * @DateTime: 2026/11/19 11:30
+ * @auther cyx
+ *  待办/已办任务行
+ * @date 2026/11/19 11:30
  **/
 @Data
 @Schema(description = "待办/已办任务行")
@@ -39,6 +39,9 @@ public class WfTasksVO {
 
     @Schema(description = "任务节点名称")
     private String taskName;
+
+    @Schema(description = "任务状态；1：待办；2：已办；3：已取消")
+    private Integer status;
 
     @Schema(description = "任务到达时间")
     private LocalDateTime arriveTime;

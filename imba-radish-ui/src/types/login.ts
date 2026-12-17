@@ -1,5 +1,5 @@
 // 登录请求参数
-export interface LoginRequest {
+export interface LoginDTO {
     username?: string;
     password?: string;
     loginMethod: string;
@@ -12,7 +12,7 @@ export interface LoginRequest {
   }
   
   // 登录成功响应
-  export interface LoginVo {
+  export interface LoginVO {
     token: string;
     // refreshToken?: string;
     // userInfo: {
@@ -23,7 +23,7 @@ export interface LoginRequest {
     // };
   }
 
-  export interface UserInfoVo {
+  export interface UserInfoVO {
     id: string;
     username: string | null;
     deptId?: number | null;
@@ -32,12 +32,4 @@ export interface LoginRequest {
     email?: string | null;
     avatar?: string | null;
     permissions?: Array<string>
-  }
-  
-  // 后端通用响应结构
-  export interface ApiResponse<T = any> {
-    timestamp: number;
-    code: number;
-    msg: string;
-    data: T;
   }

@@ -5,9 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
- * @Author: cyx
- * @Description: 忘记密码请求参数
- * @DateTime: 2026/11/5 16:50
+ * @auther cyx
+ *  忘记密码请求参数
+ * @date 2026/11/5 16:50
  **/
 @Schema(description = "忘记密码请求参数")
 @Data

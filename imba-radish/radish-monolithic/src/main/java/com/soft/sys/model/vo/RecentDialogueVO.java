@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
 @Schema(description = "当前用户最近对话")
 public class RecentDialogueVO {
 
-    @Schema(description = "对话ID")
-    private Long id;
+    @Schema(description = "对话ID（雪花 id 以字符串返回，避免前端精度丢失）")
+    private String id;
 
     @Schema(description = "对话标题")
     private String title;

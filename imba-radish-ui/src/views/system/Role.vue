@@ -78,19 +78,19 @@
 
   <!-- 新增角色弹窗 -->
   <role-form-dialog v-model:visible="addDialogVisible" :is-add="true" v-if="addDialogVisible"
-    @submit="handleAddSubmit" />
+    :on-submit="handleAddSubmit" />
 
   <!-- 编辑角色弹窗 -->
   <role-form-dialog v-model:visible="editDialogVisible" :is-add="false" v-if="editDialogVisible" :role-id="roleId"
-    @submit="handleEditSubmit" />
+    :on-submit="handleEditSubmit" />
 
   <!--赋予权限弹窗-->
   <role-permission-dialog v-model="assignPermissionVisible" :role-id="roleId" v-if="assignPermissionVisible"
-    @submit="handleAssignPermissionSubmit" />
+    :on-submit="handleAssignPermissionSubmit" />
 
   <!--赋予菜单弹窗-->
   <role-menu-dialog v-model="assignMenuVisible" :role-id="roleId" v-if="assignMenuVisible"
-    @submit="handleAssignMenuSubmit" />
+    :on-submit="handleAssignMenuSubmit" />
 </template>
 
 <script lang="ts" setup>
@@ -99,14 +99,14 @@ import { ref, onMounted } from 'vue'
 import { getRolesApi, addRoleApi, updateRoleApi, deleteRoleApi, enableRoleApi, forbiddenRoleApi, setDefaultRoleApi, setFixRoleApi, cancelFixRoleApi } from '@/api/role'
 import { updateRoleMenusApi, updateRolePermissionsApi } from '@/api/role'
 import RoleFormDialog from './component/RoleFormDialog.vue'
-import { EditRoleRequest, GetRolesRequest, SaveRoleRequest, SysRolesVo, SysRoleVo } from '@/types/role'
+import { GetRolesDTO, SaveRoleDTO, SysRolesVO, SysRoleVO } from '@/types/role'
 import { showMessage } from '@/utils/message'
 import RolePermissionDialog from './component/RolePermissionDialog.vue'
 import RoleMenuDialog from './component/RoleMenuDialog.vue'
-import { SetPermissionsRequest } from '@/types/permission'
+import { SetPermissionsDTO } from '@/types/permission'
 
 const loading = ref(false)
-const roleList = ref<SysRolesVo[]>([])
+const roleList = ref<SysRolesVO[]>([])
 
 const addDialogVisible = ref(false)
 const editDialogVisible = ref(false)
@@ -114,7 +114,7 @@ const assignPermissionVisible = ref(false)
 const assignMenuVisible = ref(false)
 const roleId = ref<string>('')
 
-const searchForm = ref<GetRolesRequest>({
+const searchForm = ref<GetRolesDTO>({
   keyword: '',
   status: null,
   pageNum: 1,
@@ -143,11 +143,11 @@ const loadRoles = async () => {
 }
 
 // 保存被赋予的权限
-const handleAssignPermissionSubmit = async (request: SetPermissionsRequest) => {
+const handleAssignPermissionSubmit = async (request: SetPermissionsDTO) => {
   try {
     await updateRolePermissionsApi(request)
     assignPermissionVisible.value = false
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -158,7 +158,7 @@ const handleAssignMenuSubmit = async (data: { roleId: string, menuIds: string[] 
     await updateRoleMenusApi(data)
     assignMenuVisible.value = false
     await loadRoles()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -175,23 +175,23 @@ const handleEdit = (id: string) => {
 }
 
 // 提交新增角色
-const handleAddSubmit = async (formData: SaveRoleRequest) => {
+const handleAddSubmit = async (formData: SaveRoleDTO) => {
   try {
     await addRoleApi(formData)
     addDialogVisible.value = false
     await loadRoles()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
 
 // 提交编辑角色
-const handleEditSubmit = async (formData: EditRoleRequest) => {
+const handleEditSubmit = async (formData: SaveRoleDTO) => {
   try {
     await updateRoleApi(formData)
     editDialogVisible.value = false
     await loadRoles()
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -214,7 +214,7 @@ const handleSizeChange = (size: number) => {
 }
 
 // 状态变更
-const handleStatusChange = async (row: SysRoleVo) => {
+const handleStatusChange = async (row: SysRoleVO) => {
   if (row.status === 1) {
     await enableRoleApi(row.id)
   } else {
@@ -224,7 +224,7 @@ const handleStatusChange = async (row: SysRoleVo) => {
 }
 
 // 默认角色变更
-const handleIsDefaultChange = async (row: SysRoleVo) => {
+const handleIsDefaultChange = async (row: SysRoleVO) => {
   if (row.isDefault === 1) {
     await setDefaultRoleApi(row.id);
   } else {
@@ -235,7 +235,7 @@ const handleIsDefaultChange = async (row: SysRoleVo) => {
 }
 
 // 固定角色变更
-const handleFixRoleChange = async (row: SysRoleVo) => {
+const handleFixRoleChange = async (row: SysRoleVO) => {
   if (row.fixRole === 1) {
     await setFixRoleApi(row.id);
   } else {

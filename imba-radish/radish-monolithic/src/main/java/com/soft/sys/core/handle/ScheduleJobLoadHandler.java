@@ -5,7 +5,7 @@ import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.soft.common.constants.BaseConstant;
 import com.soft.sys.entity.SysScheduleJob;
-import com.soft.sys.enums.QuartzIntervalEnum;
+import com.soft.common.enums.QuartzIntervalEnum;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.quartz.listener.LoggingJobListener;
 import com.soft.sys.service.SysScheduleJobService;
@@ -13,6 +13,7 @@ import com.soft.sys.service.SysScheduleRecordService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.NonNull;
 import org.quartz.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -24,9 +25,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @Author: cyx
- * @Description: 服务启动时，加载数据库中存储的调度任务
- * @DateTime: 2025/7/14 13:41
+ * @auther cyx
+ *  服务启动时，加载数据库中存储的调度任务
+ * @date 2025/7/14 13:41
  **/
 
 @Component
@@ -41,7 +42,7 @@ public class ScheduleJobLoadHandler implements CommandLineRunner {
     private final Scheduler scheduler;
 
     @Override
-    public void run(String... args) throws Exception {
+    public void run(String @NonNull ... args) throws Exception {
         log.info("加载定时任务");
         Date startTime = new Date();
         Date endTime = null;

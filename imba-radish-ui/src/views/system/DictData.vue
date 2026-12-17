@@ -1,7 +1,7 @@
 <template>
   <ListPage :loading="loading" :count="dictDataList.length" :columns="7" :model="searchForm">
     <template #prefix>
-      <el-button link @click="goBack">
+      <el-button link class="go-back" @click="goBack">
         <el-icon><ArrowLeft /></el-icon>返回
       </el-button>
     </template>
@@ -78,10 +78,10 @@
 
   <!--新增弹窗-->
   <dict-data-form-dialog v-model:visible="addDialogVisible" :is-add="true" v-if="addDialogVisible"
-    @submit="handleAddSubmit" />
+    :on-submit="handleAddSubmit" />
   <!--编辑弹窗-->
   <dict-data-form-dialog v-model:visible="editDialogVisible" :is-add="false" :dict-data-id="dictDataId"
-    v-if="editDialogVisible" @submit="handleEditSubmit" />
+    v-if="editDialogVisible" :on-submit="handleEditSubmit" />
 </template>
 
 <script lang="ts" setup>
@@ -90,7 +90,7 @@ import { ref, onMounted } from 'vue'
 import { ArrowLeft } from '@element-plus/icons-vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import type { DictDatasRequest, DictDatasVo, SaveDictDataRequest } from '@/types/dictData'
+import type { DictDatasDTO, DictDatasVO, SaveDictDataDTO } from '@/types/dictData'
 import DictDataFormDialog from './component/DictDataFormDialog.vue'
 import { deleteDictDataApi, editDictDataApi, enableDictDataApi, forbiddenDictDataApi, getDictDatasApi, saveDictDataApi, setDefaultRoleApi } from '@/api/dictData'
 import { showMessage } from '@/utils/message'
@@ -104,8 +104,8 @@ const addDialogVisible = ref<boolean>(false)
 const editDialogVisible = ref<boolean>(false)
 const dictTypeId = ref<string>(route.query.dictTypeId as string)
 
-const dictDataList = ref<DictDatasVo[]>([])
-const searchForm = ref<DictDatasRequest>({
+const dictDataList = ref<DictDatasVO[]>([])
+const searchForm = ref<DictDatasDTO>({
   keyword: '',
   status: null,
   pageNum: 1,
@@ -124,25 +124,25 @@ const handleAddData = async () => {
 }
 
 // 编辑
-const editData = async (row: DictDatasVo) => {
+const editData = async (row: DictDatasVO) => {
   editDialogVisible.value = true
   dictDataId.value = row.id
 }
 
 // 新增数据提交
-const handleAddSubmit = async (formdata: SaveDictDataRequest) => {
+const handleAddSubmit = async (formdata: SaveDictDataDTO) => {
   try {
     formdata.dictTypeId = dictTypeId.value;
     await saveDictDataApi(formdata);
     addDialogVisible.value = false
     await handleSearch();
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
 
 // 编辑数据提交
-const handleEditSubmit = async (formdata: SaveDictDataRequest) => {
+const handleEditSubmit = async (formdata: SaveDictDataDTO) => {
   try {
     formdata.dictTypeId = dictTypeId.value;
     await editDictDataApi({
@@ -151,7 +151,7 @@ const handleEditSubmit = async (formdata: SaveDictDataRequest) => {
     });
     editDialogVisible.value = false
     await handleSearch();
-  } catch (e) {
+  } catch {
     // 失败时不关闭弹窗
   }
 }
@@ -163,7 +163,7 @@ const deleteData = async (id: string) => {
 }
 
 // 修改状态
-const changeStatus = async (row: DictDatasVo) => {
+const changeStatus = async (row: DictDatasVO) => {
   if (row.status === 1) {
     await enableDictDataApi(row.id);
   } else {
@@ -174,9 +174,14 @@ const changeStatus = async (row: DictDatasVo) => {
 
 // 列表条件查询
 const handleSearch = async () => {
-  const res = await getDictDatasApi(searchForm.value);
-  dictDataList.value = res.records;
-  total.value = res.total;
+  try {
+    loading.value = true;
+    const res = await getDictDatasApi(searchForm.value);
+    dictDataList.value = res.records;
+    total.value = res.total;
+  } finally {
+    loading.value = false;
+  }
 }
 
 // 重置
@@ -186,7 +191,7 @@ const resetSearch = () => {
 }
 
 // 设置默认
-const setDefault = async (row: DictDatasVo) => {
+const setDefault = async (row: DictDatasVO) => {
   if (row.isDefault === 1) {
     await setDefaultRoleApi(row.id, dictTypeId.value);
   } else {

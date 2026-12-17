@@ -20,7 +20,7 @@ import com.soft.sys.model.vo.DeptVO;
 import com.soft.sys.model.vo.GetDeptsVO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.sys.service.SysDeptService;
-import com.soft.sys.utils.TreeCascadeUtil;
+import com.soft.common.utils.TreeCascadeUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;

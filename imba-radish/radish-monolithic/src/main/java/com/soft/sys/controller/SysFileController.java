@@ -15,7 +15,7 @@ import com.soft.sys.model.request.FilesDTO;
 import com.soft.sys.model.vo.*;
 import com.soft.sys.properties.RadishProperty;
 import com.soft.sys.service.SysFileService;
-import com.soft.sys.utils.FileNameUtil;
+import com.soft.common.utils.FileNameUtil;
 import com.soft.sys.utils.MinioUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -48,9 +48,9 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description:
- * @DateTime: 2024/10/26 15:22
+ * @auther cyx
+ * 
+ * @date 2024/10/26 15:22
  **/
 @RestController
 @RequestMapping(value = "/file")
@@ -141,7 +141,7 @@ public class SysFileController {
     @Parameter(name = "id", description = "主键", required = true, in = ParameterIn.QUERY)
     public R<Object> deleteFile(@RequestParam(value = "id", required = false) @NotNull(message = "主键不能为空") Long id) {
         sysFileService.deleteFile(id);
-        return R.ok("删除成功", null);
+        return R.ok("删除成功");
     }
 
     @SysLog(value = "取消分片上传", module = LogModuleEnum.FILE)
@@ -266,11 +266,13 @@ public class SysFileController {
             @Parameter(name = "fileName", description = "文件名", required = true),
             @Parameter(name = "folderId", description = "目标文件夹主键；为空表示根目录")
     })
-    public R<String> getFileByMd5(@RequestParam(value = "fileMd5", required = false) @NotBlank(message = "md5不能为空") @Pattern(regexp = RegexConstant.FILE_HASH_REGEX, message = "文件MD5不合法") String fileMd5,
+    public R<GetFileByMd5VO> getFileByMd5(@RequestParam(value = "fileMd5", required = false) @NotBlank(message = "md5不能为空") @Pattern(regexp = RegexConstant.FILE_HASH_REGEX, message = "文件MD5不合法") String fileMd5,
                                   @RequestParam(value = "fileName", required = false) @NotBlank(message = "文件名不能为空") String fileName,
                                   @RequestParam(value = "folderId", required = false) Long folderId) {
         String id = sysFileService.getFileByMd5(fileMd5, FileNameUtil.sanitize(fileName), folderId);
-        return R.ok(id);
+        GetFileByMd5VO getFileByMd5VO = new GetFileByMd5VO();
+        getFileByMd5VO.setId(id);
+        return R.ok(getFileByMd5VO);
     }
 
     @PostMapping(value = "/list")
@@ -290,7 +292,7 @@ public class SysFileController {
     public R<Object> addFolder(@RequestParam(value = "name") @NotBlank(message = "文件夹名称不能为空") String name,
                                @RequestParam(value = "parentId", required = false) Long parentId) {
         sysFileService.addFolder(name, parentId);
-        return R.ok("创建成功", null);
+        return R.ok("创建成功");
     }
 
     @SysLog(value = "重命名文件夹", module = LogModuleEnum.FILE)
@@ -304,7 +306,7 @@ public class SysFileController {
     public R<Object> renameFolder(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id,
                                   @RequestParam(value = "name") @NotBlank(message = "文件夹名称不能为空") String name) {
         sysFileService.renameFolder(id, name);
-        return R.ok("重命名成功", null);
+        return R.ok("重命名成功");
     }
 
     @SysLog(value = "删除文件夹", module = LogModuleEnum.FILE)
@@ -314,7 +316,7 @@ public class SysFileController {
     @Parameter(name = "id", description = "文件夹主键", required = true, in = ParameterIn.QUERY)
     public R<Object> deleteFolder(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id) {
         sysFileService.deleteFolder(id);
-        return R.ok("删除成功", null);
+        return R.ok("删除成功");
     }
 
     @GetMapping(value = "/folderTree")
@@ -334,7 +336,7 @@ public class SysFileController {
     public R<Object> moveFile(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id,
                               @RequestParam(value = "folderId", required = false) Long folderId) {
         sysFileService.moveFile(id, folderId);
-        return R.ok("移动成功", null);
+        return R.ok("移动成功");
     }
 
     private void validateFileParams(Long fileSize, Long chunkSize) {

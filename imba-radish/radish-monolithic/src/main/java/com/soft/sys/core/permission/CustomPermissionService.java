@@ -3,6 +3,7 @@ package com.soft.sys.core.permission;
 import cn.hutool.core.collection.CollectionUtil;
 import com.soft.sys.service.SysPermissionService;
 import com.soft.sys.utils.SecurityUtil;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.PatternMatchUtils;
@@ -11,23 +12,16 @@ import org.springframework.util.StringUtils;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 权限校验
- * @DateTime: 2024/11/20 19:23
+ * @auther cyx
+ *  权限校验
+ * @date 2024/11/20 19:23
  **/
 @Component(value = "cps")
 @Slf4j
+@RequiredArgsConstructor
 public class CustomPermissionService {
 
-    private final SecurityUtil securityUtil;
-
     private final SysPermissionService sysPermissionService;
-
-    public CustomPermissionService(SecurityUtil securityUtil,
-                                   SysPermissionService sysPermissionService) {
-        this.securityUtil = securityUtil;
-        this.sysPermissionService = sysPermissionService;
-    }
 
     public boolean hasPermission(String... permissions) {
         if (permissions == null) {
@@ -40,7 +34,7 @@ public class CustomPermissionService {
             return true;
         }
 
-        List<String> roleCodes = securityUtil.getRoleCodes();
+        List<String> roleCodes = SecurityUtil.getRoleCodes();
         if (CollectionUtil.isEmpty(roleCodes)) {
             return false;
         }

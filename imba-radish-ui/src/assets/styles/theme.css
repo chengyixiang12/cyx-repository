@@ -19,6 +19,7 @@
   --radish-warning: #FF7D00;
   --radish-danger:  #F53F3F;
   --radish-info:    #86909C;
+  --radish-purple:  #722ED1;  /* 会签/装饰主色（深色，可安全用作图标与文字） */
 
   /* ---------- 中性色 ---------- */
   --radish-text-primary:   #1F2D3D;  /* 标题 */
@@ -27,6 +28,9 @@
   --radish-text-placeholder: #C0C4CC; /* 占位符/禁用 */
   --radish-success-light: #F0F9EB;   /* 成功提示底 */
   --radish-danger-light:  #FCEBEB;   /* 危险提示底 */
+  --radish-warning-light: #FFF3E8;   /* 警告浅底（节点/标签图标底） */
+  --radish-info-light:    #F2F3F5;   /* 中性浅底（并行/汇聚图标底） */
+  --radish-purple-light:  #F3F0FE;   /* 会签浅底 */
   --radish-border:         #E5E6EB;  /* 分割线 */
   --radish-border-light:   #F0F1F3;  /* 次级分割线 */
   --radish-fill:           #F7F8FA;  /* 填充底色 */
@@ -36,15 +40,16 @@
 
   /* ---------- 排版: 字号阶梯 ----------
      全站只允许这 8 档, 不再随手写 11/13/17/19px
-     页面标题 20 | 区块标题 16 | 卡片标题 15 | 正文/表格 14 | 次要 13 | 辅助 12 */
-  --radish-font-xs: 12px;
-  --radish-font-sm: 13px;
-  --radish-font-base: 14px;
-  --radish-font-md: 15px;
-  --radish-font-lg: 16px;
-  --radish-font-xl: 20px;
-  --radish-font-2xl: 24px;
-  --radish-font-3xl: 30px;
+     页面标题 20 | 区块标题 16 | 卡片标题 15 | 正文/表格 14 | 次要 13 | 辅助 12
+     使用 rem 便于跟随用户浏览器字号偏好 (根字号 16px) */
+  --radish-font-xs: 0.75rem;
+  --radish-font-sm: 0.8125rem;
+  --radish-font-base: 0.875rem;
+  --radish-font-md: 0.9375rem;
+  --radish-font-lg: 1rem;
+  --radish-font-xl: 1.25rem;
+  --radish-font-2xl: 1.5rem;
+  --radish-font-3xl: 1.875rem;
 
   /* ---------- 排版: 字重 (与 Element Plus 保持一致, 只用三档) ---------- */
   --radish-weight-normal: 400;   /* 正文 */
@@ -65,7 +70,13 @@
   --radish-space-8: 32px;
 
   /* ---------- 动效 ---------- */
-  --radish-transition: 0.2s ease;
+  --radish-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --radish-transition: 0.2s var(--radish-ease-out);
+
+  /* ---------- 主色交互阴影 ---------- */
+  --radish-primary-shadow: 0 2px 6px rgba(79, 110, 242, 0.3);
+  --radish-primary-shadow-hover: 0 3px 10px rgba(79, 110, 242, 0.4);
+  --radish-primary-ring: rgba(79, 110, 242, 0.12);
 
   /* ---------- 滚动条 ---------- */
   --radish-scrollbar: #C9CDD4;
@@ -79,7 +90,7 @@
   --radish-grad-candy: linear-gradient(135deg, #A18CD1 0%, #FBC2EB 100%);
   --radish-grad-violet: linear-gradient(135deg, #8F5AE0 0%, #6A5AE0 100%);
   --radish-grad-brand: linear-gradient(120deg, var(--radish-primary) 0%, #6A5AE0 55%, #8F5AE0 100%);
-  --radish-deco-purple: #F3F0FE;
+  --radish-deco-purple: var(--radish-purple-light);
   --radish-deco-teal: #4ECDC4;   /* 登录/注册页装饰浅紫 */
 
   /* ---------- 组件健康状态胶囊 (系统监控) ---------- */
@@ -104,6 +115,9 @@
   --radish-radius-round: 999px;  /* 胶囊/圆形 */
   --radish-shadow-card: 0 1px 2px rgba(31, 45, 61, 0.04), 0 2px 8px rgba(31, 45, 61, 0.06);
   --radish-shadow-pop: 0 4px 16px rgba(31, 45, 61, 0.12);
+  /* 单层阴影：SVG filter: drop-shadow() 只接受一套参数，上面的多层阴影无法直接复用 */
+  --radish-shadow-soft: 0 2px 4px rgba(31, 45, 61, 0.10);
+  --radish-shadow-hover: 0 4px 10px rgba(31, 45, 61, 0.16);
 
   /* ============================================================
      Element Plus 主题变量覆盖 (必须写在 :root, 覆盖官方默认值)
@@ -149,41 +163,210 @@
 }
 
 /* ============================================================
+   暗色主题：只覆盖颜色令牌，布局/字号/间距继续复用 :root
+   切换方式由 useTheme 给 html 添加 .dark
+   ============================================================ */
+html.dark {
+  color-scheme: dark;
+
+  --radish-primary: #6C8CFF;
+  --radish-primary-light-3: #8AA4FF;
+  --radish-primary-light-5: #5878E8;
+  --radish-primary-light-7: #3F5AC4;
+  --radish-primary-light-8: #2E427D;
+  --radish-primary-light-9: #1F2B4D;
+  --radish-primary-dark-2: #91A7FF;
+
+  --radish-success: #4FC46A;
+  --radish-warning: #F5A623;
+  --radish-danger: #FF6B6B;
+  --radish-info: #9AA6B8;
+  --radish-purple: #A78BFA;
+
+  --radish-text-primary: #E5EAF2;
+  --radish-text-regular: #C7D0DE;
+  --radish-text-secondary: #98A4B7;
+  --radish-text-placeholder: #6B7688;
+  --radish-success-light: #1B3324;
+  --radish-danger-light: #3B2027;
+  --radish-warning-light: #3A2B18;
+  --radish-info-light: #232C3A;
+  --radish-purple-light: #2A2347;
+  --radish-border: #303B4D;
+  --radish-border-light: #263041;
+  --radish-fill: #1C2533;
+  --radish-bg-page: #0F1623;
+  --radish-bg-card: #182231;
+  --radish-bg-bar: #131C2B;
+
+  --radish-scrollbar: #3C485B;
+  --radish-scrollbar-hover: #536178;
+  --radish-scrollbar-active: #6B7890;
+
+  --radish-status-up-bg: #1F3527;
+  --radish-status-up-text: #86D99A;
+  --radish-status-down-text: #FF8A8A;
+  --radish-status-unknown-bg: #2A3240;
+  --radish-status-unknown-text: #B9C2D0;
+
+  --radish-code-bg: #1E2430;
+  --radish-code-text: #C7D0DE;
+
+  --radish-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --radish-shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.55);
+  --radish-shadow-soft: 0 2px 4px rgba(0, 0, 0, 0.45);
+  --radish-shadow-hover: 0 4px 10px rgba(0, 0, 0, 0.6);
+  --radish-primary-shadow: 0 2px 6px rgba(108, 140, 255, 0.28);
+  --radish-primary-shadow-hover: 0 3px 10px rgba(108, 140, 255, 0.38);
+  --radish-primary-ring: rgba(108, 140, 255, 0.2);
+
+  --el-color-primary: var(--radish-primary);
+  --el-color-primary-light-3: var(--radish-primary-light-3);
+  --el-color-primary-light-5: var(--radish-primary-light-5);
+  --el-color-primary-light-7: var(--radish-primary-light-7);
+  --el-color-primary-light-8: var(--radish-primary-light-8);
+  --el-color-primary-light-9: var(--radish-primary-light-9);
+  --el-color-primary-dark-2: var(--radish-primary-dark-2);
+  --el-color-success: var(--radish-success);
+  --el-color-warning: var(--radish-warning);
+  --el-color-danger: var(--radish-danger);
+  --el-color-error: var(--radish-danger);
+  --el-color-info: var(--radish-info);
+
+  --el-bg-color-page: var(--radish-bg-page);
+  --el-bg-color: var(--radish-bg-card);
+  --el-bg-color-overlay: var(--radish-bg-card);
+  --el-text-color-primary: var(--radish-text-primary);
+  --el-text-color-regular: var(--radish-text-regular);
+  --el-text-color-secondary: var(--radish-text-secondary);
+  --el-text-color-placeholder: var(--radish-text-placeholder);
+  --el-text-color-disabled: var(--radish-text-placeholder);
+  --el-border-color: var(--radish-border);
+  --el-border-color-light: var(--radish-border-light);
+  --el-border-color-lighter: var(--radish-border-light);
+  --el-border-color-extra-light: var(--radish-border-light);
+  --el-fill-color: var(--radish-fill);
+  --el-fill-color-light: var(--radish-fill);
+  --el-fill-color-lighter: var(--radish-bg-bar);
+  --el-fill-color-blank: var(--radish-bg-card);
+  --el-card-bg-color: var(--radish-bg-card);
+  --el-dialog-bg-color: var(--radish-bg-card);
+  --el-table-header-bg-color: var(--radish-bg-bar);
+  --el-table-header-text-color: var(--radish-text-regular);
+  --el-box-shadow-light: var(--radish-shadow-card);
+  --el-box-shadow: var(--radish-shadow-pop);
+}
+
+html.dark body {
+  background: var(--radish-bg-page);
+}
+
+/* 主题切换瞬间关闭全站过渡，避免所有颜色同时渐变产生拖影 */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+/* ============================================================
    组件细节打磨 (全站通用)
    ============================================================ */
 
 /* 卡片: 悬浮轻微上移 */
 .el-card {
   box-shadow: var(--radish-shadow-card);
-  transition: box-shadow 0.25s ease;
+  transition: box-shadow 0.25s var(--radish-ease-out);
 }
-.el-card:hover {
-  box-shadow: 0 2px 4px rgba(31, 45, 61, 0.06), 0 8px 20px rgba(31, 45, 61, 0.1);
+@media (hover: hover) {
+  .el-card:hover {
+    box-shadow: var(--radish-shadow-hover);
+  }
 }
 
-/* 按钮: 提升字重, 主按钮带柔和投影 */
+/* 按钮: 提升字重, 主按钮带柔和投影; 按下轻微缩小 (0.96) */
 .el-button {
   font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: color, background-color, border-color, box-shadow, scale;
+  transition-duration: 0.2s, 0.2s, 0.2s, 0.2s, 150ms;
+  transition-timing-function: var(--radish-ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .el-button:not(.is-disabled):active {
+    scale: 0.96;
+  }
 }
 .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
-  box-shadow: 0 2px 6px rgba(79, 110, 242, 0.3);
+  box-shadow: var(--radish-primary-shadow);
 }
-.el-button--primary:not(.is-plain):not(.is-text):not(.is-link):hover {
-  box-shadow: 0 3px 10px rgba(79, 110, 242, 0.4);
+@media (hover: hover) {
+  .el-button--primary:not(.is-plain):not(.is-text):not(.is-link):hover {
+    box-shadow: var(--radish-primary-shadow-hover);
+  }
+}
+
+/* 返回按钮: 下划线扫过 (列表/详情页左上角统一入口)
+   用法: <el-button link class="go-back"><el-icon><ArrowLeft /></el-icon>返回</el-button>
+    hover 时主色下划线从左扫到右, 同时箭头轻微左移, 文字转主色 */
+.el-button.go-back {
+    position: relative;
+    height: auto;
+    padding: 2px 0;
+    background: transparent;
+    font-size: var(--radish-font-md);
+    line-height: 1;
+    font-weight: var(--radish-weight-medium);
+    color: var(--radish-text-regular);
+    transition: color var(--radish-transition);
+}
+.el-button.go-back .el-icon {
+    margin-right: var(--radish-space-1);
+    transition: transform var(--radish-transition);
+}
+.el-button.go-back::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    border-radius: var(--radish-radius-round);
+    background: var(--radish-primary);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--radish-transition);
+}
+@media (hover: hover) {
+    .el-button.go-back:hover {
+        color: var(--radish-primary);
+    }
+    .el-button.go-back:hover .el-icon {
+        transform: translateX(-3px);
+    }
+    .el-button.go-back:hover::after {
+        transform: scaleX(1);
+    }
 }
 
 /* 输入框: 聚焦主色柔光 */
 .el-input__wrapper.is-focus,
 .el-textarea__inner:focus {
-  box-shadow: 0 0 0 1px var(--radish-primary) inset, 0 0 0 3px rgba(79, 110, 242, 0.12) !important;
+  box-shadow: 0 0 0 1px var(--radish-primary) inset, 0 0 0 3px var(--radish-primary-ring) !important;
 }
 
-/* 表格: 表头浅灰底 + 去掉最后一行下边框 */
+/* 表格: 表头浅灰底 + 去掉最后一行下边框; 数字列等宽避免跳动 */
+.el-table {
+  font-variant-numeric: tabular-nums;
+}
 .el-table th.el-table__cell {
   font-weight: 600;
 }
 .el-table .el-table__cell {
   padding: 10px 0;
+}
+
+.el-pagination {
+  font-variant-numeric: tabular-nums;
 }
 
 /* 弹窗: 头部加分割线, 标题加重; body 顶部留出与分割线的间距 */
@@ -215,4 +398,245 @@
 .el-popper.is-light {
   border-color: var(--radish-border-light);
   box-shadow: var(--radish-shadow-pop);
+}
+
+/* 下拉菜单项: 文字居中 + 收紧留白 (顶栏头像 / 标签页 / 卡片操作全站统一)
+   下拉挂载到 body, 需定义在全局; hover 走主题主色, 不落 Element 默认蓝 */
+.el-dropdown-menu {
+  min-width: 0;
+  width: max-content;  /* 贴合最长项, 消除居中后两侧多余留白 */
+  padding: var(--radish-space-1) 0;
+}
+.el-dropdown-menu__item {
+  justify-content: center;  /* 覆盖 Element 默认 flex-start 左对齐 */
+  min-height: 32px;
+  padding: var(--radish-space-1) var(--radish-space-3);
+  font-size: var(--radish-font-md);
+  line-height: 1;
+  border-radius: var(--radish-radius-sm);
+  transition: background-color var(--radish-transition), color var(--radish-transition);
+}
+.el-dropdown-menu__item .el-icon {
+  font-size: var(--radish-font-lg);
+  margin-right: var(--radish-space-2);
+}
+.el-dropdown-menu__item:not(.is-disabled):focus {
+  background-color: var(--radish-primary-light-9);
+  color: var(--radish-primary);
+}
+@media (hover: hover) {
+  .el-dropdown-menu__item:not(.is-disabled):hover {
+    background-color: var(--radish-primary-light-9);
+    color: var(--radish-primary);
+  }
+}
+
+/* 顶栏用户下拉: 收紧容器宽度, 图标 + 文案整体居中 (下拉挂载到 body, 用 popper-class 定位) */
+.user-dropdown-menu.el-dropdown-menu {
+  min-width: 0;
+  width: max-content;
+}
+.user-dropdown-menu .el-dropdown-menu__item {
+  justify-content: center;
+  gap: var(--radish-space-1);
+  padding: var(--radish-space-2);
+}
+.user-dropdown-menu .el-dropdown-menu__item .el-icon {
+  margin-right: 0;
+}
+
+/* ============================================================
+   表单弹窗 (紧凑栅格风格, 全站 9 个 FormDialog 共用)
+   label 顶置: 各弹窗 el-form 已统一 label-position="top"
+   ============================================================ */
+.scrollable-form {
+  padding: var(--radish-space-5) var(--radish-space-6);
+}
+
+/* 字段间距按 4 的倍数收紧 */
+.scrollable-form .el-form-item {
+  margin-bottom: var(--radish-space-5);
+}
+.scrollable-form .el-form-item:last-child {
+  margin-bottom: 0;
+}
+
+/* 顶置 label: 加粗 + 主色必填星号
+   弹窗 .scrollable-form 与页面内 .radish-form 共用, 保证同一套视觉 */
+.scrollable-form .el-form-item__label,
+.radish-form .el-form-item__label {
+  font-weight: var(--radish-weight-medium);
+  color: var(--radish-text-regular);
+  line-height: var(--radish-leading-tight);
+  padding-bottom: var(--radish-space-2);
+}
+.scrollable-form .el-form-item.is-required:not(.is-no-asterisk) .el-form-item__label-wrap .el-form-item__label::before,
+.scrollable-form .el-form-item.is-required:not(.is-no-asterisk) > .el-form-item__label::before,
+.radish-form .el-form-item.is-required:not(.is-no-asterisk) .el-form-item__label-wrap .el-form-item__label::before,
+.radish-form .el-form-item.is-required:not(.is-no-asterisk) > .el-form-item__label::before {
+  color: var(--radish-danger);
+}
+
+/* 输入框: focus 主色柔光 (覆盖 Element Plus 默认) */
+.scrollable-form .el-input__wrapper.is-focus,
+.scrollable-form .el-select__wrapper.is-focused,
+.scrollable-form .el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--radish-primary) inset, 0 0 0 3px var(--radish-primary-ring) !important;
+}
+
+/* 弹窗底部: 顶部分割线 + 右对齐按钮 */
+.el-dialog__footer {
+  padding: var(--radish-space-4) var(--radish-space-6);
+  border-top: 1px solid var(--radish-border-light);
+}
+.el-dialog__footer .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  min-width: 88px;
+}
+
+/* ============================================================
+   页面内表单 (.radish-form, 与弹窗表单同款紧凑栅格)
+   用法: <el-form class="radish-form" label-position="top">
+   与 .scrollable-form 共用上面的顶置 label / 必填星号样式
+   ============================================================ */
+.radish-form .el-form-item {
+  margin-bottom: var(--radish-space-5);
+}
+.radish-form .el-form-item:last-child {
+  margin-bottom: 0;
+}
+.radish-form .el-form-item__label {
+  font-size: var(--radish-font-sm);
+}
+
+/* 页面表单底部: 顶部分割线 + 右对齐, 主按钮与弹窗/确认框同规格 */
+.radish-form__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--radish-space-3);
+  padding-top: var(--radish-space-4);
+  border-top: 1px solid var(--radish-border-light);
+}
+.radish-form__footer .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  min-width: 88px;
+}
+
+/* ============================================================
+   提示弹框全局统一 (ElMessage / ElMessageBox / ElNotification)
+   这三类由服务式 API 创建并挂载到 body, 不进任何 scoped 样式,
+   只能在全局覆盖。颜色/间距/圆角/阴影全部取主题令牌, 暗色主题自动适配。
+   ============================================================ */
+:root {
+  /* ElMessage: 内边距与关闭按钮取令牌 */
+  --el-message-padding: var(--radish-space-3) var(--radish-space-4);
+  --el-message-close-icon-color: var(--radish-text-placeholder);
+  --el-message-close-hover-color: var(--radish-text-regular);
+
+  /* ElMessageBox: 大圆角 + 柔和投影 + 舒展内边距 */
+  --el-messagebox-border-radius: var(--radish-radius-xl);
+  --el-messagebox-box-shadow: var(--radish-shadow-pop);
+  --el-messagebox-padding-primary: var(--radish-space-4);
+  --el-messagebox-title-color: var(--radish-text-primary);
+  --el-messagebox-content-color: var(--radish-text-regular);
+
+  /* ElNotification: 圆角/投影/字号/间距全部走令牌 */
+  --el-notification-radius: var(--radish-radius-lg);
+  --el-notification-shadow: var(--radish-shadow-pop);
+  --el-notification-border-color: var(--radish-border-light);
+  --el-notification-padding: var(--radish-space-4) var(--radish-space-5);
+  --el-notification-title-font-size: var(--radish-font-md);
+  --el-notification-content-font-size: var(--radish-font-base);
+  --el-notification-title-color: var(--radish-text-primary);
+  --el-notification-content-color: var(--radish-text-regular);
+  --el-notification-close-color: var(--radish-text-placeholder);
+  --el-notification-close-hover-color: var(--radish-text-regular);
+}
+
+/* ---- ElMessage 轻提示: 统一卡片底 + 彩色圆图标 chip ---- */
+/* 属性选择器压过 Element 按类型(--success/--info/...)注入的浅色底变量,
+   让所有类型共用同一张卡片, 类型差异只由图标 chip 承担 */
+.el-message,
+.el-message[class*='el-message--'] {
+  --el-message-bg-color: var(--radish-bg-card);
+  --el-message-border-color: transparent;
+  min-width: 240px;
+  border-radius: var(--radish-radius-lg);
+  box-shadow: var(--radish-shadow-pop);
+  gap: var(--radish-space-3);
+}
+/* 文案统一深色中等字重, 不随类型变色 (特异性同 Element, 后加载胜出) */
+.el-message .el-message__content {
+  color: var(--radish-text-primary);
+  font-size: var(--radish-font-base);
+  font-weight: var(--radish-weight-medium);
+  line-height: var(--radish-leading-base);
+}
+.el-message .el-message__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  font-size: var(--radish-font-lg);
+  border-radius: var(--radish-radius-round);
+}
+.el-message.el-message--success .el-message__icon {
+  color: var(--radish-success);
+  background-color: var(--radish-success-light);
+}
+.el-message.el-message--warning .el-message__icon {
+  color: var(--radish-warning);
+  background-color: var(--radish-warning-light);
+}
+.el-message.el-message--error .el-message__icon {
+  color: var(--radish-danger);
+  background-color: var(--radish-danger-light);
+}
+.el-message.el-message--info .el-message__icon {
+  color: var(--radish-info);
+  background-color: var(--radish-info-light);
+}
+
+/* ---- ElMessageBox 确认/输入弹框: 标题分割线 + 主按钮同规格 ---- */
+.el-message-box {
+  border: 1px solid var(--radish-border-light);
+}
+.el-message-box__header {
+  padding-bottom: var(--radish-space-4);
+  border-bottom: 1px solid var(--radish-border-light);
+}
+.el-message-box__content {
+  padding-top: var(--radish-space-4);
+}
+.el-message-box__title {
+  font-weight: var(--radish-weight-semibold);
+}
+.el-message-box__btns .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  min-width: 88px;
+}
+
+/* ============================================================
+   下拉选择框全局统一 (ElSelect 选项面板)
+   面板挂载到 body, scoped 不生效, 只能全局覆盖; 全部走主题令牌。
+   注: tree-select 的下拉项是 .el-tree-node (非 .el-select-dropdown__item),
+   本节的居中不会影响它的层级缩进。
+   ============================================================ */
+
+/* 选项: 收紧行高与左右留白, 文字水平居中, 字号/颜色走令牌。
+   选中对勾是 ::after 伪元素 (right:20px 绝对定位), 不占流, 不会挤居中文字。 */
+.el-select-dropdown__item {
+  height: 32px;
+  line-height: 32px;
+  padding: 0 var(--radish-space-4);
+  text-align: center;
+  font-size: var(--radish-font-base);
+  color: var(--radish-text-regular);
+}
+/* 悬浮 / 选中: 主色浅底 + 主色文字, 与全站主色体系一致 */
+.el-select-dropdown__item.is-hovering {
+  background-color: var(--radish-primary-light-9);
+}
+.el-select-dropdown__item.is-selected {
+  color: var(--radish-primary);
+  font-weight: var(--radish-weight-medium);
 }

@@ -73,13 +73,15 @@
             <el-form-item label="流程标识:" required>
                 <el-select v-model="startForm.processKey" filterable clearable placeholder="请选择流程"
                     :filter-method="filterProcessOptions" @change="handleProcessChange" style="width: 100%">
-                    <el-option v-for="(label, value) in filteredProcessOptions" :key="value" :label="value" :value="value">
+                    <el-option v-for="item in filteredProcessOptions" :key="item.processKey" :label="item.processKey"
+                        :value="item.processKey">
                         <div class="process-option">
-                            <span>{{ value }}</span>
-                            <span class="process-option-label">{{ label }}</span>
+                            <span>{{ item.processKey }}</span>
+                            <span class="process-option-label">{{ item.processName }}</span>
                         </div>
                     </el-option>
                 </el-select>
+                <div class="form-tip">审批人由流程设计器的节点配置决定，发起后将按流程定义依次流转</div>
             </el-form-item>
             <el-form-item label="流程名称:" required>
                 <el-input v-model="startForm.processName" maxlength="100" readonly placeholder="选择流程标识后自动带出" />
@@ -87,14 +89,10 @@
             <el-form-item label="流程标题:">
                 <el-input v-model="startForm.title" maxlength="200" placeholder="选填，默认同流程名称" />
             </el-form-item>
-            <el-form-item label="业务标识:">
-                <el-input v-model="startForm.businessKey" maxlength="128" placeholder="选填，业务单据id" />
-            </el-form-item>
-            <el-form-item label="审批人:" required>
-                <el-select v-model="startForm.assigneeIds" multiple filterable placeholder="按顺序依次审批" style="width: 100%">
-                    <el-option v-for="user in approverOptions" :key="user.id" :label="user.nickname" :value="user.id" />
-                </el-select>
-                <div class="form-tip">所选顺序即审批顺序：前一人通过后，后一人收到待办</div>
+            <el-form-item label="业务标识:" :required="businessKeyRequired">
+                <el-input v-model="startForm.businessKey" maxlength="128"
+                    :placeholder="businessKeyRequired ? '必填，业务单据id' : '选填，业务单据id'" />
+                <div v-if="currentProcess?.description" class="form-tip">{{ currentProcess.description }}</div>
             </el-form-item>
             <el-form-item label="发起备注:">
                 <el-input v-model="startForm.comment" type="textarea" :rows="3" maxlength="500" show-word-limit
@@ -115,14 +113,15 @@
 import ListPage from '@/components/layout/ListPage.vue'
 import TraceDrawer from './components/TraceDrawer.vue'
 import { computed, ref, onMounted } from 'vue'
-import { getApproverOptionsApi, getMyWorkflowInstancesApi, startWorkflowApi } from '@/api/workflow'
-import { getDictMapApi } from '@/api/dictData'
-import type { WfInstancesVo, WfUserOptionVo } from '@/types/workflow'
+import { getMyWorkflowInstancesApi, startWorkflowApi } from '@/api/workflow'
+import { getProcessOptionsApi } from '@/api/process'
+import type { WfInstancesVO } from '@/types/workflow'
+import type { WfProcessOptionVO } from '@/types/process'
 import { showMessage } from '@/utils/message'
 
 const loading = ref(false)
 const submitting = ref(false)
-const instanceList = ref<WfInstancesVo[]>([])
+const instanceList = ref<WfInstancesVO[]>([])
 const total = ref(0)
 
 // 搜索表单
@@ -167,29 +166,30 @@ const loadInstances = async () => {
 
 // ---------- 发起流程 ----------
 const startDialogVisible = ref(false)
-const approverOptions = ref<WfUserOptionVo[]>([])
 const startForm = ref({
     processKey: '',
     processName: '',
     title: '',
     businessKey: '',
-    assigneeIds: [] as string[],
     comment: ''
 })
 
-const PROCESS_DICT_TYPE = 'workflow_process'
-const processOptions = ref<Record<string, string>>({})
+// 流程下拉来自流程目录表（wf_process），不再读 workflow_process 字典；
+// 后端已过滤「停用」和「引擎未发布」的流程，选得到的一定发得起。
+const processOptions = ref<WfProcessOptionVO[]>([])
 const processKeyword = ref('')
 const filteredProcessOptions = computed(() => {
     const keyword = processKeyword.value.trim().toLowerCase()
     if (!keyword) {
         return processOptions.value
     }
-    return Object.fromEntries(
-        Object.entries(processOptions.value)
-            .filter(([value, label]) => value.toLowerCase().includes(keyword) || label.toLowerCase().includes(keyword))
-    )
+    return processOptions.value.filter(item =>
+        item.processKey.toLowerCase().includes(keyword) || item.processName.toLowerCase().includes(keyword))
 })
+
+const currentProcess = computed(() =>
+    processOptions.value.find(item => item.processKey === startForm.value.processKey))
+const businessKeyRequired = computed(() => currentProcess.value?.businessKeyRequired === 'Y')
 
 const filterProcessOptions = (keyword: string) => {
     processKeyword.value = keyword
@@ -201,7 +201,7 @@ const handleProcessChange = (value: string) => {
         startForm.value.processName = ''
         return
     }
-    startForm.value.processName = processOptions.value[value] || ''
+    startForm.value.processName = processOptions.value.find(item => item.processKey === value)?.processName || ''
 }
 
 const openStartDialog = async () => {
@@ -210,23 +210,15 @@ const openStartDialog = async () => {
         processName: '',
         title: '',
         businessKey: '',
-        assigneeIds: [],
         comment: ''
     }
     processKeyword.value = ''
-    if (Object.keys(processOptions.value).length === 0) {
+    if (processOptions.value.length === 0) {
         try {
-            processOptions.value = await getDictMapApi(PROCESS_DICT_TYPE)
+            processOptions.value = await getProcessOptionsApi()
         } catch (error) {
-            console.error('加载流程类型字典失败:', error)
-            showMessage('流程类型字典加载失败', 'warning')
-        }
-    }
-    if (approverOptions.value.length === 0) {
-        try {
-            approverOptions.value = await getApproverOptionsApi()
-        } catch (error) {
-            console.error('加载审批人选项失败:', error)
+            console.error('加载可发起流程失败:', error)
+            showMessage('可发起流程加载失败', 'warning')
         }
     }
     startDialogVisible.value = true
@@ -238,11 +230,11 @@ const submitStart = async () => {
         return
     }
     if (!startForm.value.processName.trim()) {
-        showMessage('流程名称未带出，请检查流程类型字典', 'warning')
+        showMessage('流程名称未带出，请检查流程目录配置', 'warning')
         return
     }
-    if (startForm.value.assigneeIds.length === 0) {
-        showMessage('请选择审批人', 'warning')
+    if (businessKeyRequired.value && !startForm.value.businessKey.trim()) {
+        showMessage('该流程要求填写业务标识', 'warning')
         return
     }
     try {
@@ -252,7 +244,6 @@ const submitStart = async () => {
             processName: startForm.value.processName.trim(),
             title: startForm.value.title.trim() || undefined,
             businessKey: startForm.value.businessKey.trim() || undefined,
-            assigneeIds: startForm.value.assigneeIds,
             comment: startForm.value.comment.trim() || undefined
         })
         startDialogVisible.value = false
@@ -268,7 +259,7 @@ const submitStart = async () => {
 const traceVisible = ref(false)
 const traceInstanceId = ref<string | undefined>(undefined)
 
-const openTrace = (row: WfInstancesVo) => {
+const openTrace = (row: WfInstancesVO) => {
     traceInstanceId.value = row.id
     traceVisible.value = true
 }

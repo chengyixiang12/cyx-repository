@@ -5,9 +5,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * @Author: cyx
- * @Description:
- * @DateTime: 2025/4/1 16:34
+ * @auther cyx
+ * 
+ * @date 2025/4/1 16:34
  **/
 
 @EqualsAndHashCode(callSuper = true)

@@ -33,6 +33,7 @@
         <div v-if="hasPrefix" class="list-page__prefix">
           <slot name="prefix" />
         </div>
+        <el-divider v-if="hasPrefix" direction="vertical" class="list-page__divider" />
         <div class="list-page__title">
           <slot name="title">{{ title }}</slot>
         </div>
@@ -136,11 +137,18 @@ const hasFooter = computed(() => !!slots.footer)
   flex-shrink: 0;
 }
 
+/* 返回按钮与标题之间的竖线: 与日志详情头部保持一致 */
+.list-page__divider {
+  margin: 0;
+  height: var(--radish-font-md);
+}
+
 .list-page__title {
   display: flex;
   align-items: center;
   gap: var(--radish-space-2);
   font-size: var(--radish-font-md);
+  line-height: 1;
   font-weight: var(--radish-weight-semibold);
   color: var(--radish-text-primary);
   margin-right: auto;
@@ -173,6 +181,11 @@ const hasFooter = computed(() => !!slots.footer)
 
 .list-page__search-form :deep(.el-form-item) {
   margin-bottom: 0;
+}
+
+/* 无搜索区时(头部直接相邻表格), 补上与搜索区一致的间距, 避免上下两部分贴合 */
+.list-page__header + .list-page__body {
+  margin-top: 10px;
 }
 
 /* ---------- 表格区 ---------- */

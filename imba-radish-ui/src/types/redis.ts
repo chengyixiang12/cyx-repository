@@ -2,7 +2,7 @@
  * Redis 缓存监控相关类型
  */
 
-export interface RedisOverviewVo {
+export interface RedisOverviewVO {
     dbSize?: number;
     redisVersion?: string;
     usedMemoryHuman?: string;
@@ -16,28 +16,28 @@ export interface RedisOverviewVo {
     uptimeDays?: number;
 }
 
-export interface RedisPrefixGroupVo {
+export interface RedisPrefixGroupVO {
     prefix: string;
     businessName: string;
     keyCount: number;
     sensitive: boolean;
 }
 
-export interface RedisKeyVo {
+export interface RedisKeyVO {
     key: string;
     type: string;
     ttlSeconds: number;
     sensitive: boolean;
 }
 
-export interface RedisKeyListVo {
-    records: RedisKeyVo[];
+export interface RedisKeyListVO {
+    records: RedisKeyVO[];
     total: number;
     truncated: boolean;
     scanned: number;
 }
 
-export interface RedisKeyValueVo {
+export interface RedisKeyValueVO {
     key: string;
     type: string;
     ttlSeconds: number;

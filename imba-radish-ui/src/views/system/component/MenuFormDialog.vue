@@ -2,7 +2,7 @@
   <el-dialog :title="isAdd ? '新增菜单' : '编辑菜单'" v-model="visible" width="50vw" :close-on-click-modal="false"
     :before-close="handleClose">
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" :rules="rules" label-width="6vw" label-position="right"
+      <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
         class="scrollable-form">
         <el-form-item label="名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入菜单名称" />
@@ -93,7 +93,7 @@
 import { onMounted, ref } from 'vue'
 import type { Component } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
-import type { GetMenuVo, GetSelectMenuVo } from '@/types/menu'
+import type { GetMenuVO, GetSelectMenuVO } from '@/types/menu'
 import { getMenuApi, getSelectMenu } from '@/api/menu'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
@@ -123,20 +123,22 @@ interface FatherParam {
   isAdd?: boolean;
   menuId?: string;
   type?: string;
+  /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+  onSubmit?: (data: any) => Promise<void> | void;
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
   isAdd: false,
   menuId: '',
   type: '',
+  onSubmit: undefined,
 })
 
-const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>('visible', { default: false })
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
-const formData = ref<GetMenuVo>({
+const formData = ref<GetMenuVO>({
   id: '',
   parentId: '',
   name: '',
@@ -161,7 +163,7 @@ const rules: FormRules = {
   parentId: [{ required: true, message: '请选择父级菜单', trigger: 'blur' }],
 }
 
-const menuParentData = ref<GetSelectMenuVo[]>([])
+const menuParentData = ref<GetSelectMenuVO[]>([])
 
 const treeProps = {
   value: 'id',
@@ -207,11 +209,11 @@ const handleTypeChange = () => {
 
 const submitForm = async () => {
   if (submitLoading.value) return
-  const valid = await formRef.value?.validate()
-  if (!valid) return
   submitLoading.value = true
   try {
-    emit('submit', formData.value)
+    const valid = await formRef.value?.validate().catch(() => false)
+    if (!valid) return
+    await props.onSubmit?.(formData.value)
   } finally {
     submitLoading.value = false
   }

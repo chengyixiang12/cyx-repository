@@ -11,6 +11,7 @@ import com.soft.sys.model.request.StartWorkflowDTO;
 import com.soft.sys.model.request.TransferWorkflowDTO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.sys.model.vo.WfInstancesVO;
+import com.soft.sys.model.vo.WfRejectNodeVO;
 import com.soft.sys.model.vo.WfTasksVO;
 import com.soft.sys.model.vo.WfTraceVO;
 import com.soft.sys.model.vo.WfUserOptionVO;
@@ -38,9 +39,9 @@ import java.util.List;
  * 工作流门面接口：待办中心 / 我发起的 / 已办 / 流程跟踪。
  * 业务层与前端只依赖本接口，不感知底层引擎。
  *
- * @Author: cyx
- * @Description: 工作流
- * @DateTime: 2026/11/19 11:30
+ * @auther cyx
+ *  工作流
+ * @date 2026/11/19 11:30
  **/
 @RestController
 @RequestMapping(value = "/workflow")
@@ -58,8 +59,9 @@ public class WorkflowController {
     @Operation(summary = "发起流程")
     @PreAuthorize(value = "@cps.hasPermission('sys_workflow_start')")
     public R<Object> start(@RequestBody @Valid StartWorkflowDTO request) {
-        Long instanceId = workflowService.start(request);
-        return R.ok("发起成功", instanceId);
+        // 前端暂不消费实例 id；后续需要时按 String 包 VO 返回（雪花 id 不裸用 Long）
+        workflowService.start(request);
+        return R.ok("发起成功");
     }
 
     @SysLock(name = "workflow")
@@ -90,6 +92,14 @@ public class WorkflowController {
     public R<Object> transfer(@RequestBody @Valid TransferWorkflowDTO request) {
         workflowService.transfer(request);
         return R.ok("已转办");
+    }
+
+    @GetMapping(value = "/getRejectNodes")
+    @Operation(summary = "获取可驳回的节点（本实例已办理过的任务节点）")
+    @Parameter(name = "taskId", description = "当前待办任务id", required = true, in = ParameterIn.QUERY)
+    @PreAuthorize(value = "@cps.hasPermission('sys_workflow_approve')")
+    public R<List<WfRejectNodeVO>> getRejectNodes(@RequestParam("taskId") @NotNull(message = "taskId不能为空") Long taskId) {
+        return R.ok(workflowService.getRejectNodes(taskId));
     }
 
     @PostMapping(value = "/getTodos")

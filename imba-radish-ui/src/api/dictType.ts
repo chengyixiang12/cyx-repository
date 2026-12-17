@@ -1,5 +1,5 @@
 import { PaginatedData } from '@/types/api';
-import { DictTypesVo, DictTypeVo, EditDictTypeRequest, GetDictTypesRequest, SaveDictTypeRequest } from '@/types/dictType';
+import { DictTypesVO, DictTypeVO, SaveDictTypeDTO, GetDictTypesDTO } from '@/types/dictType';
 import { get, post, put, del } from '@/utils/http'
 
 /**
@@ -7,8 +7,8 @@ import { get, post, put, del } from '@/utils/http'
  * @param data 
  * @returns 
  */
-export async function getDictTypesApi(data: GetDictTypesRequest): Promise<PaginatedData<DictTypesVo>> {
-    const res = await post<PaginatedData<DictTypesVo>>('/dictType/getDictTypes', data, { flag: true });
+export async function getDictTypesApi(data: GetDictTypesDTO): Promise<PaginatedData<DictTypesVO>> {
+    const res = await post<PaginatedData<DictTypesVO>>('/dictType/getDictTypes', data, { flag: true });
     return res.data;
 }
 
@@ -16,7 +16,7 @@ export async function getDictTypesApi(data: GetDictTypesRequest): Promise<Pagina
  * 获取字典类型（单）
  * @param id 
  */
-export async function getDictTypeApi(id: string): Promise<DictTypeVo> {
+export async function getDictTypeApi(id: string): Promise<DictTypeVO> {
     const res = await get('/dictType', { flag: true, params: { id } });
     return res.data;
 }
@@ -49,7 +49,7 @@ export async function forbiddenDictTypeApi(id: string) {
  * 添加字典类型
  * @param data 
  */
-export async function saveDictTypeApi(data: SaveDictTypeRequest) {
+export async function saveDictTypeApi(data: SaveDictTypeDTO) {
     await post('/dictType', data, { flag: true });
 }
 
@@ -57,6 +57,6 @@ export async function saveDictTypeApi(data: SaveDictTypeRequest) {
  * 编辑字典类型
  * @param data 
  */
-export async function editDictTypeApi(data: EditDictTypeRequest) {
+export async function editDictTypeApi(data: SaveDictTypeDTO) {
     await put('/dictType', data, { flag: true })
 }

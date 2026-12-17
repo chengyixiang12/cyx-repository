@@ -226,6 +226,7 @@
     <select id="getRoleSelect" resultType="GetRoleSelectVO">
         SELECT
             sr.id,
+            sr.code,
             sr.name
         FROM
             sys_role sr

@@ -138,7 +138,7 @@
       <div class="move-hint">「{{ move.fileName }}」移动到：</div>
       <el-tree v-loading="move.loading" ref="moveTreeRef" :data="move.tree" node-key="id"
         :props="{ label: 'name', children: 'children' }" highlight-current default-expand-all
-        :expand-on-click-node="false" class="move-tree" @node-click="(node: FolderTreeNode) => move.target = node.id" />
+        :expand-on-click-node="false" class="move-tree" @node-click="(node: FolderTreeNodeVO) => move.target = node.id" />
       <div v-if="!move.loading && move.tree.length === 0" class="move-empty">暂无文件夹，请先新建</div>
       <template #footer>
         <el-button @click="move.visible = false">取消</el-button>
@@ -160,7 +160,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import type { ElTree } from 'element-plus'
 import {
@@ -174,17 +174,17 @@ import {
   getFileUrlApi, getFolderTreeApi, moveFileApi, renameFolderApi
 } from '@/api/file'
 import { setUploadFolderId, useUploadTasks } from '@/composables/useUploadTasks'
-import type { FilesVo, FolderTreeNode, FolderVo } from '@/types/file'
+import type { FilesVO, FolderTreeNodeVO, FolderVO } from '@/types/file'
 
 const PAGE_SIZE_DEFAULT = 20
 
 const { openPicker, successVersion } = useUploadTasks()
 
 const loading = ref(false)
-const folders = ref<FolderVo[]>([])
-const files = ref<FilesVo[]>([])
+const folders = ref<FolderVO[]>([])
+const files = ref<FilesVO[]>([])
 const total = ref(0)
-const breadcrumb = ref<FolderVo[]>([])
+const breadcrumb = ref<FolderVO[]>([])
 
 const currentFolderId = ref<string | null>(null)
 const keyword = ref('')
@@ -199,11 +199,11 @@ const thumbMap = reactive<Record<string, string>>({})
 const menu = reactive({
   visible: false, x: 0, y: 0,
   type: 'file' as 'folder' | 'file',
-  folder: null as FolderVo | null,
-  file: null as FilesVo | null
+  folder: null as FolderVO | null,
+  file: null as FilesVO | null
 })
 
-const detail = reactive({ visible: false, data: null as FilesVo | null })
+const detail = reactive({ visible: false, data: null as FilesVO | null })
 const preview = reactive({
   visible: false, type: 'image' as 'image' | 'video' | 'audio' | 'pdf',
   url: '', name: ''
@@ -216,7 +216,7 @@ const move = reactive({
   fileId: '', fileName: '',
   /** 已选目标文件夹 id */
   target: '',
-  tree: [] as FolderTreeNode[]
+  tree: [] as FolderTreeNodeVO[]
 })
 
 // 上传任务面板有新成功任务时自动刷新当前目录
@@ -235,13 +235,13 @@ const suffixOf = (file: { fileSuffix?: string; originalName: string }) => {
   return dot >= 0 ? file.originalName.slice(dot + 1).toLowerCase() : ''
 }
 
-const isPreviewable = (file: FilesVo) => {
+const isPreviewable = (file: FilesVO) => {
   const suffix = suffixOf(file)
   return IMAGE_SUFFIX.includes(suffix) || VIDEO_SUFFIX.includes(suffix)
     || AUDIO_SUFFIX.includes(suffix) || suffix === 'pdf'
 }
 
-const previewTypeOf = (file: FilesVo): 'image' | 'video' | 'audio' | 'pdf' => {
+const previewTypeOf = (file: FilesVO): 'image' | 'video' | 'audio' | 'pdf' => {
   const suffix = suffixOf(file)
   if (IMAGE_SUFFIX.includes(suffix)) return 'image'
   if (VIDEO_SUFFIX.includes(suffix)) return 'video'
@@ -249,7 +249,7 @@ const previewTypeOf = (file: FilesVo): 'image' | 'video' | 'audio' | 'pdf' => {
   return 'pdf'
 }
 
-const typeIcon = (file: FilesVo) => {
+const typeIcon = (file: FilesVO) => {
   const suffix = suffixOf(file)
   if (IMAGE_SUFFIX.includes(suffix)) return Picture
   if (VIDEO_SUFFIX.includes(suffix)) return VideoPlay
@@ -259,7 +259,7 @@ const typeIcon = (file: FilesVo) => {
   return Document
 }
 
-const typeClass = (file: FilesVo) => {
+const typeClass = (file: FilesVO) => {
   const suffix = suffixOf(file)
   if (IMAGE_SUFFIX.includes(suffix)) return 'is-image'
   if (VIDEO_SUFFIX.includes(suffix)) return 'is-video'
@@ -288,20 +288,47 @@ const load = async () => {
     total.value = res.files?.total || 0
     breadcrumb.value = res.breadcrumb || []
     selectedKey.value = ''
-    // 图片类文件懒加载缩略图（签名 URL 有时效，只对图片取）
-    files.value.filter(file => IMAGE_SUFFIX.includes(suffixOf(file)) && !thumbMap[file.id])
-      .forEach(file => loadThumb(file.id))
+    // 列表先渲染完成，缩略图签名 URL 走异步队列在后台分批加载（签名 URL 有时效，只对图片取）
+    void loadThumbsAsync(files.value)
   } finally {
     loading.value = false
   }
 }
 
-const loadThumb = async (id: string) => {
+const loadThumb = async (id: string): Promise<void> => {
   try {
-    thumbMap[id] = (await getFileUrlApi(id, '1')).url
+    const url = (await getFileUrlApi(id, '1')).url
+    thumbMap[id] = url
   } catch {
     // 缩略图失败静默降级为类型图标
   }
+}
+
+/** 缩略图并发上限：避免一页几十张图片同时发请求把后端打满 */
+const THUMB_CONCURRENCY = 4
+/** 每次重新加载列表递增，旧批次的在途缩略图请求结果不再写入 */
+let thumbRunId = 0
+
+const loadThumbsAsync = async (list: FilesVO[]): Promise<void> => {
+  const runId = ++thumbRunId
+  const queue = list
+    .filter(file => IMAGE_SUFFIX.includes(suffixOf(file)) && !thumbMap[file.id])
+    .map(file => file.id)
+  if (queue.length === 0) return
+
+  const worker = async () => {
+    while (queue.length > 0) {
+      if (runId !== thumbRunId) return
+      const id = queue.shift()
+      if (!id) return
+      if (runId !== thumbRunId) return
+      await loadThumb(id)
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: Math.min(THUMB_CONCURRENCY, queue.length) }, () => worker())
+  )
 }
 
 const onThumbError = (id: string) => {
@@ -352,7 +379,7 @@ const handleAddFolder = async () => {
 
 // ==================== 双击行为 ====================
 
-const openFile = (file: FilesVo) => {
+const openFile = (file: FilesVO) => {
   if (isPreviewable(file)) {
     doPreview(file)
   } else {
@@ -362,13 +389,13 @@ const openFile = (file: FilesVo) => {
 
 // ==================== 右键菜单 ====================
 
-const openMenu = (event: MouseEvent, type: 'folder' | 'file', data: FolderVo | FilesVo) => {
+const openMenu = (event: MouseEvent, type: 'folder' | 'file', data: FolderVO | FilesVO) => {
   selectedKey.value = (type === 'folder' ? 'f-' : 'p-') + data.id
   const menuWidth = 160
   const menuHeight = type === 'folder' ? 130 : 215
   menu.type = type
-  menu.folder = type === 'folder' ? data as FolderVo : null
-  menu.file = type === 'file' ? data as FilesVo : null
+  menu.folder = type === 'folder' ? data as FolderVO : null
+  menu.file = type === 'file' ? data as FilesVO : null
   menu.x = Math.min(event.clientX, window.innerWidth - menuWidth - 8)
   menu.y = Math.min(event.clientY, window.innerHeight - menuHeight - 8)
   menu.visible = true
@@ -467,20 +494,29 @@ const confirmMove = async () => {
 
 // ==================== 预览与下载 ====================
 
-const doPreview = async (file: FilesVo) => {
+/** 预览请求令牌：快速连续打开不同文件时，丢弃旧请求的结果 */
+let previewSeq = 0
+
+const doPreview = async (file: FilesVO) => {
+  const seq = ++previewSeq
   preview.name = file.originalName
   preview.type = previewTypeOf(file)
+  // 先清空旧地址再异步取新签名 URL，避免弹窗打开瞬间闪出上一个文件的内容
+  preview.url = ''
   preview.visible = true
   try {
     // isInline=1：后端带 inline disposition，浏览器直接渲染而不是触发下载
-    preview.url = (await getFileUrlApi(file.id, '1')).url
+    const url = (await getFileUrlApi(file.id, '1')).url
+    if (seq !== previewSeq) return
+    preview.url = url
   } catch {
+    if (seq !== previewSeq) return
     // 拦截器已展示后端错误提示，这里只收起预览窗
     preview.visible = false
   }
 }
 
-const downloadFile = async (file: FilesVo) => {
+const downloadFile = async (file: FilesVO) => {
   showMessage('正在下载，请等待', 'success')
   const MAX_SIZE = 20 * 1024 * 1024
   if (file.fileSize > MAX_SIZE) {
@@ -510,7 +546,13 @@ const promptText = (title: string, placeholder: string, inputValue = ''): Promis
 }
 
 const confirmDanger = async (message: string, tip: string): Promise<void> => {
-  await ElMessageBox.confirm(message, '提示', {
+  const content = h('div', [
+    h('div', message),
+    h('div', {
+      style: 'margin-top: 4px; color: var(--radish-text-secondary); font-size: var(--radish-font-xs);'
+    }, tip)
+  ])
+  await ElMessageBox.confirm(content, '提示', {
     confirmButtonText: '确认',
     cancelButtonText: '取消',
     type: 'warning'
@@ -536,6 +578,9 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  // 停止仍在排队的缩略图加载，并让在途预览请求失效
+  thumbRunId++
+  previewSeq++
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('scroll', onDocScroll, true)
 })
@@ -579,8 +624,10 @@ onBeforeUnmount(() => {
   color: var(--radish-text-regular);
 }
 
-.crumb:hover {
-  color: var(--radish-primary);
+@media (hover: hover) {
+  .crumb:hover {
+    color: var(--radish-primary);
+  }
 }
 
 .crumb.active {
@@ -622,12 +669,13 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: var(--radish-space-1);
   cursor: pointer;
-  transition: background var(--radish-transition), border-color var(--radish-transition);
-  user-select: none;
+  transition: background-color var(--radish-transition), border-color var(--radish-transition);
 }
 
-.item-card:hover {
-  background: var(--radish-fill);
+@media (hover: hover) {
+  .item-card:hover {
+    background: var(--radish-fill);
+  }
 }
 
 .item-card.selected {
@@ -652,6 +700,13 @@ onBeforeUnmount(() => {
   max-height: 72px;
   border-radius: var(--radish-radius-sm);
   object-fit: cover;
+  /* 内容图片统一 1px 纯黑/纯白描边，避免暗底或浅底边缘发虚 */
+  outline: 1px solid oklch(0% 0 0deg / 0.1);
+  outline-offset: -1px;
+}
+
+:global(html.dark) .thumb {
+  outline-color: oklch(100% 0 0deg / 0.1);
 }
 
 .type-icon {
@@ -757,18 +812,22 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.menu-item:hover {
-  background: var(--radish-primary-light-9);
-  color: var(--radish-primary);
+@media (hover: hover) {
+  .menu-item:hover {
+    background: var(--radish-primary-light-9);
+    color: var(--radish-primary);
+  }
 }
 
 .menu-item.danger {
   color: var(--radish-danger);
 }
 
-.menu-item.danger:hover {
-  background: var(--radish-danger-light);
-  color: var(--radish-danger);
+@media (hover: hover) {
+  .menu-item.danger:hover {
+    background: var(--radish-danger-light);
+    color: var(--radish-danger);
+  }
 }
 
 /* 预览 */
@@ -785,6 +844,12 @@ onBeforeUnmount(() => {
 .preview-media {
   max-width: 100%;
   max-height: 60vh;
+  outline: 1px solid oklch(0% 0 0deg / 0.1);
+  outline-offset: -1px;
+}
+
+:global(html.dark) .preview-media {
+  outline-color: oklch(100% 0 0deg / 0.1);
 }
 
 .preview-audio {

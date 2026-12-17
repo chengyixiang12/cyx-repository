@@ -5,9 +5,9 @@ import lombok.Data;
 import org.apache.ibatis.type.Alias;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/4/22 22:58
+ * @auther cyx
+ *  
+ * @date 2025/4/22 22:58
  **/
 
 @Data
@@ -17,6 +17,10 @@ public class GetRoleSelectVO {
 
     @Schema(description = "主键")
     private String id;
+
+    /** 角色编码：流程节点 role:{code} 表达式依赖它，不能只给 id */
+    @Schema(description = "角色编码")
+    private String code;
 
     @Schema(description = "名称")
     private String name;

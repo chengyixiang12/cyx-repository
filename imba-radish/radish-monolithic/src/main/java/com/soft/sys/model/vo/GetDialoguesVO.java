@@ -7,9 +7,9 @@ import org.apache.ibatis.type.Alias;
 import java.time.LocalDateTime;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2025/5/30 14:44
+ * @auther cyx
+ *  
+ * @date 2025/5/30 14:44
  **/
 @Schema(description = "获取历史对话列表响应参数")
 @Data

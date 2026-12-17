@@ -4,9 +4,9 @@ import com.alibaba.fastjson2.JSON;
 import lombok.Data;
 
 /**
- * @Author: cyx
- * @Description: 指令接收参数
- * @DateTime: 2024/11/23 21:34
+ * @auther cyx
+ *  指令接收参数
+ * @date 2024/11/23 21:34
  **/
 @Data
 public abstract class AbstractWebSocketRequest {

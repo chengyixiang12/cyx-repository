@@ -19,9 +19,9 @@ import java.io.*;
 import java.nio.ByteBuffer;
 
 /**
- * @Author: cyx
- * @Description: 文件传输处理器
- * @DateTime: 2024/12/30 18:16
+ * @auther cyx
+ *  文件传输处理器
+ * @date 2024/12/30 18:16
  **/
 
 @Slf4j

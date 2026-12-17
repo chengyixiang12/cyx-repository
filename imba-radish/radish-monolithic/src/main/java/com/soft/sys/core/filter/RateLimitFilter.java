@@ -2,6 +2,7 @@ package com.soft.sys.core.filter;
 
 import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.enums.ResultEnum;
+import com.soft.common.exception.GlobalException;
 import com.soft.sys.properties.RateLimitProperty;
 import com.soft.common.resultapi.R;
 import com.soft.common.utils.CommonUtil;
@@ -22,9 +23,9 @@ import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
 /**
- * @Author: cyx
- * @Description: 限流拦截器，滑动窗口实现
- * @DateTime: 2024/11/28 17:21
+ * @auther cyx
+ *  限流拦截器，滑动窗口实现
+ * @date 2024/11/28 17:21
  **/
 
 @Slf4j
@@ -41,6 +42,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
     protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain) throws ServletException, IOException {
         if (!rateLimitProperty.getEnable()) {
             return;
+        }
+
+        try {
+            Thread.sleep(400);
+        } catch (InterruptedException e) {
+            throw new GlobalException(e);
         }
 
         String requestURI = request.getRequestURI();

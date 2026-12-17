@@ -56,6 +56,17 @@
                     <el-option v-for="user in approverOptions" :key="user.id" :label="user.nickname" :value="user.id" />
                 </el-select>
             </el-form-item>
+            <el-form-item v-if="handleMode === 'reject'" label="退回至:">
+                <el-select v-model="handleForm.targetNodeKey" placeholder="上一步（默认）" clearable style="width: 100%">
+                    <el-option v-for="node in rejectNodes" :key="node.nodeKey" :label="node.nodeName"
+                        :value="node.nodeKey" />
+                </el-select>
+                <div class="form-hint">
+                    {{ rejectNodes.length === 0
+                        ? '当前已是第一个审批节点，驳回将终止流程'
+                        : '留空则退回上一个已办节点；并行分支的其它待办会一并作废' }}
+                </div>
+            </el-form-item>
             <el-form-item label="审批意见:">
                 <el-input v-model="handleForm.comment" type="textarea" :rows="3" maxlength="500" show-word-limit
                     placeholder="选填" />
@@ -78,16 +89,17 @@ import { ref, computed, onMounted } from 'vue'
 import {
     approveWorkflowApi,
     getApproverOptionsApi,
+    getRejectNodesApi,
     getWorkflowTodosApi,
     rejectWorkflowApi,
     transferWorkflowApi
 } from '@/api/workflow'
-import type { WfTasksVo, WfUserOptionVo } from '@/types/workflow'
+import type { WfRejectNodeVO, WfTasksVO, WfUserOptionVO } from '@/types/workflow'
 import { showMessage } from '@/utils/message'
 
 const loading = ref(false)
 const submitting = ref(false)
-const todoList = ref<WfTasksVo[]>([])
+const todoList = ref<WfTasksVO[]>([])
 const total = ref(0)
 
 // 搜索表单
@@ -119,9 +131,11 @@ const handleMode = ref<HandleMode>('approve')
 const handleForm = ref({
     taskId: '',
     targetUserId: '',
+    targetNodeKey: '',
     comment: ''
 })
-const approverOptions = ref<WfUserOptionVo[]>([])
+const approverOptions = ref<WfUserOptionVO[]>([])
+const rejectNodes = ref<WfRejectNodeVO[]>([])
 
 const HANDLE_TITLES: Record<HandleMode, string> = {
     approve: '通过任务',
@@ -131,11 +145,12 @@ const HANDLE_TITLES: Record<HandleMode, string> = {
 
 const handleDialogTitle = computed(() => HANDLE_TITLES[handleMode.value])
 
-const openHandleDialog = async (mode: HandleMode, row: WfTasksVo) => {
+const openHandleDialog = async (mode: HandleMode, row: WfTasksVO) => {
     handleMode.value = mode
     handleForm.value = {
         taskId: row.id,
         targetUserId: '',
+        targetNodeKey: '',
         comment: ''
     }
     if (mode === 'transfer' && approverOptions.value.length === 0) {
@@ -143,6 +158,14 @@ const openHandleDialog = async (mode: HandleMode, row: WfTasksVo) => {
             approverOptions.value = await getApproverOptionsApi()
         } catch (error) {
             console.error('加载审批人选项失败:', error)
+        }
+    }
+    if (mode === 'reject') {
+        rejectNodes.value = []
+        try {
+            rejectNodes.value = await getRejectNodesApi(row.id)
+        } catch (error) {
+            console.error('加载可驳回节点失败:', error)
         }
     }
     handleDialogVisible.value = true
@@ -158,7 +181,11 @@ const submitHandle = async () => {
         if (handleMode.value === 'approve') {
             await approveWorkflowApi({ taskId: handleForm.value.taskId, comment: handleForm.value.comment })
         } else if (handleMode.value === 'reject') {
-            await rejectWorkflowApi({ taskId: handleForm.value.taskId, comment: handleForm.value.comment })
+            await rejectWorkflowApi({
+                taskId: handleForm.value.taskId,
+                comment: handleForm.value.comment,
+                targetNodeKey: handleForm.value.targetNodeKey || undefined
+            })
         } else {
             await transferWorkflowApi({
                 taskId: handleForm.value.taskId,
@@ -179,7 +206,7 @@ const submitHandle = async () => {
 const traceVisible = ref(false)
 const traceInstanceId = ref<string | undefined>(undefined)
 
-const openTrace = (row: WfTasksVo) => {
+const openTrace = (row: WfTasksVO) => {
     traceInstanceId.value = row.instanceId
     traceVisible.value = true
 }
@@ -210,5 +237,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
-
+.form-hint {
+    margin-top: var(--radish-space-1);
+    font-size: var(--radish-font-xs);
+    line-height: var(--radish-leading-base);
+    color: var(--radish-text-secondary);
+}
 </style>

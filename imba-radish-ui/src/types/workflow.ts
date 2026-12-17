@@ -3,14 +3,14 @@ import { PageRequest } from './api';
 /**
  * 待办/已办任务列表请求
  */
-export interface WfTasksRequest extends PageRequest {
+export interface GetWorkflowTasksDTO extends PageRequest {
     keyword: string;
 }
 
 /**
  * 我发起的流程列表请求
  */
-export interface WfMyInstancesRequest extends PageRequest {
+export interface GetMyInstancesDTO extends PageRequest {
     keyword: string;
     status: number | null;
 }
@@ -18,7 +18,7 @@ export interface WfMyInstancesRequest extends PageRequest {
 /**
  * 待办/已办任务行
  */
-export interface WfTasksVo {
+export interface WfTasksVO {
     id: string;
     instanceId: string;
     processKey: string;
@@ -27,6 +27,8 @@ export interface WfTasksVo {
     businessKey: string;
     currentNode: string;
     taskName: string;
+    /** 任务状态；1：待办；2：已办；3：已取消 */
+    status: number | null;
     arriveTime: string;
     handleTime: string;
     action: number | null;
@@ -38,7 +40,7 @@ export interface WfTasksVo {
 /**
  * 我发起的流程行
  */
-export interface WfInstancesVo {
+export interface WfInstancesVO {
     id: string;
     processKey: string;
     processName: string;
@@ -54,7 +56,7 @@ export interface WfInstancesVo {
 /**
  * 审批留痕行
  */
-export interface WfRecordsVo {
+export interface WfRecordsVO {
     nodeName: string;
     operatorNickname: string;
     action: string;
@@ -65,7 +67,7 @@ export interface WfRecordsVo {
 /**
  * 流程跟踪详情
  */
-export interface WfTraceVo {
+export interface WfTraceVO {
     id: string;
     processKey: string;
     processName: string;
@@ -77,34 +79,43 @@ export interface WfTraceVo {
     startUserNickname: string;
     createTime: string;
     endTime: string;
-    tasks: WfTasksVo[];
-    records: WfRecordsVo[];
+    tasks: WfTasksVO[];
+    records: WfRecordsVO[];
 }
 
 /**
  * 发起流程请求
  */
-export interface StartWorkflowRequest {
+export interface StartWorkflowDTO {
     processKey: string;
     processName: string;
     businessKey?: string;
     title?: string;
-    assigneeIds: string[];
     comment?: string;
 }
 
 /**
  * 办理任务请求（通过/驳回）
  */
-export interface HandleWorkflowRequest {
+export interface HandleWorkflowDTO {
     taskId: string;
     comment?: string;
+    /** 驳回目标节点；为空表示退回上一个已办任务节点 */
+    targetNodeKey?: string;
+}
+
+/**
+ * 可驳回节点选项
+ */
+export interface WfRejectNodeVO {
+    nodeKey: string;
+    nodeName: string;
 }
 
 /**
  * 转办任务请求
  */
-export interface TransferWorkflowRequest {
+export interface TransferWorkflowDTO {
     taskId: string;
     targetUserId: string;
     comment?: string;
@@ -113,7 +124,7 @@ export interface TransferWorkflowRequest {
 /**
  * 审批人下拉选项
  */
-export interface WfUserOptionVo {
+export interface WfUserOptionVO {
     id: string;
     nickname: string;
 }

@@ -1,9 +1,9 @@
 package com.soft.common.constants;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/21 23:03
+ * @auther cyx
+ *  
+ * @date 2024/11/21 23:03
  **/
 public class WebSocketConstant {
 

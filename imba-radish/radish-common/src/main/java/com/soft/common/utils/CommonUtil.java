@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * @Author: cyx
- * @Description: 通用工具类
- * @DateTime: 2024/11/7 17:49
+ * @auther cyx
+ *  通用工具类
+ * @date 2024/11/7 17:49
  **/
 
 @Valid

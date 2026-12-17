@@ -10,9 +10,9 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import javax.sql.DataSource;
 
 /**
- * @Author: cyx
- * @Description: spring事务管理配置
- * @DateTime: 2025/2/15 14:09
+ * @auther cyx
+ *  spring事务管理配置
+ * @date 2025/2/15 14:09
  **/
 @Configuration
 @EnableTransactionManagement

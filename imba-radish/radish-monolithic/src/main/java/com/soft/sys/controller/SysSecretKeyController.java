@@ -27,9 +27,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.security.NoSuchAlgorithmException;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/26 16:22
+ * @auther cyx
+ *  
+ * @date 2024/11/26 16:22
  **/
 @RestController
 @RequestMapping(value = "/secretKey")

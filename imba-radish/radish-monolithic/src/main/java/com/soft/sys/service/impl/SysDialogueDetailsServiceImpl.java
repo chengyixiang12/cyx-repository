@@ -14,6 +14,7 @@ import com.soft.sys.model.vo.DialogueDetailsVO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.sys.service.SysDialogueDetailsService;
 import com.soft.sys.utils.SecurityUtil;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -26,22 +27,13 @@ import java.util.List;
 * @createDate 2025-05-30 11:01:48
 */
 @Service
+@RequiredArgsConstructor
 public class SysDialogueDetailsServiceImpl extends ServiceImpl<SysDialogueDetailsMapper, SysDialogueDetails>
     implements SysDialogueDetailsService{
 
     private final SysDialogueDetailsMapper sysDialogueDetailsMapper;
 
     private final SysDialogueMapper sysDialogueMapper;
-
-    private final SecurityUtil securityUtil;
-
-    public SysDialogueDetailsServiceImpl(SysDialogueDetailsMapper sysDialogueDetailsMapper,
-                                          SysDialogueMapper sysDialogueMapper,
-                                          SecurityUtil securityUtil) {
-        this.sysDialogueDetailsMapper = sysDialogueDetailsMapper;
-        this.sysDialogueMapper = sysDialogueMapper;
-        this.securityUtil = securityUtil;
-    }
 
     @Override
     public List<GetRecentContentDTO> getRecentContext(Long dialogueId, Integer messageLimit) {
@@ -61,8 +53,8 @@ public class SysDialogueDetailsServiceImpl extends ServiceImpl<SysDialogueDetail
         if (dialogue == null) {
             throw new GlobalException("对话不存在");
         }
-        Long userId = securityUtil.getUserInfo().getId();
-        if (!securityUtil.isAdmin() && !userId.equals(dialogue.getCreateBy())) {
+        Long userId = SecurityUtil.getUserInfo().getId();
+        if (!SecurityUtil.isAdmin() && !userId.equals(dialogue.getCreateBy())) {
             throw new GlobalException("无权查看该对话");
         }
 

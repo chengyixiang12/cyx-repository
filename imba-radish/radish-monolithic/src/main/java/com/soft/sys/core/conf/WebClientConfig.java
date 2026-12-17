@@ -17,9 +17,9 @@ import javax.net.ssl.SSLException;
 import java.time.Duration;
 
 /**
- * @Author: cyx
- * @Description: http请求配置
- * @DateTime: 2024/11/4 14:01
+ * @auther cyx
+ *  http请求配置
+ * @date 2024/11/4 14:01
  **/
 
 @Configuration

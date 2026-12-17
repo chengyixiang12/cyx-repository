@@ -58,7 +58,7 @@
           </div>
     </div>
 
-    <answer-form-dialog v-model:visible="renameVisible" v-if="renameVisible" @submit="handleRenameSubmit" :dialog-id="dialogId"/>
+    <answer-form-dialog v-model:visible="renameVisible" v-if="renameVisible" :on-submit="handleRenameSubmit" :dialog-id="dialogId"/>
 </template>
 
 <script setup lang="ts">
@@ -66,16 +66,16 @@ import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { MoreFilled } from '@element-plus/icons-vue';
 import { deleteDialogueApi, getDialogueHistoriesApi, renameApi } from '@/api/dialogueHistory'
-import { GetDialogueHistoriesRequest, GetDialogueHistoriesVo, RenameRequest } from '@/types/dialogueHistory';
+import { GetDialoguesDTO, GetDialoguesVO, RenameDTO } from '@/types/dialogueHistory';
 import AnswerFormDialog from './component/AnswerFormDialog.vue';
 
-const visibleCards = ref<GetDialogueHistoriesVo[]>([]);
+const visibleCards = ref<GetDialoguesVO[]>([]);
 const total = ref<number>(0);
 const renameVisible = ref(false);
 const dialogId = ref<string | null>(null);
 const router = useRouter();
 
-const searchForm = ref<GetDialogueHistoriesRequest>({
+const searchForm = ref<GetDialoguesDTO>({
     pageNum: 1,
     pageSize: 10,
     keyword: null
@@ -101,12 +101,12 @@ const deleteCard = async(id: string) => {
 }
 
 // 提交重命名表单
-const handleRenameSubmit = async (formData: RenameRequest) => {
+const handleRenameSubmit = async (formData: RenameDTO) => {
     try {
         await renameApi(formData);
         renameVisible.value = false
         await loadMore();
-    } catch (e) {
+    } catch {
         // 失败时不关闭弹窗
     }
 }

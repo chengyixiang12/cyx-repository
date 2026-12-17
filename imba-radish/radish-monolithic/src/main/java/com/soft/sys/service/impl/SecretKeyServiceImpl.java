@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.soft.common.constants.BaseConstant;
+import com.soft.common.constants.DictConstant;
 import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.sys.entity.SysSecretKey;
 import com.soft.common.exception.GlobalException;
@@ -13,6 +14,7 @@ import com.soft.sys.model.request.GetSecretKeyListDTO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.sys.model.vo.SysSecretKeyVO;
 import com.soft.sys.service.SecretKeyService;
+import com.soft.sys.service.SysDictDataService;
 import com.soft.common.utils.AESUtil;
 import com.soft.common.utils.RSAUtil;
 import lombok.RequiredArgsConstructor;
@@ -41,9 +43,7 @@ public class SecretKeyServiceImpl extends ServiceImpl<SysSecretKeyMapper, SysSec
 
     private final RedisTemplate<String, Object> redisTemplate;
 
-    private final RSAUtil rsaUtil;
-
-    private final AESUtil aesUtil;
+    private final SysDictDataService sysDictDataService;
 
     @Cacheable(cacheNames = "radish:rsa:public", key = "#type")
     @Override
@@ -59,17 +59,23 @@ public class SecretKeyServiceImpl extends ServiceImpl<SysSecretKeyMapper, SysSec
 
     @Override
     public void generateKey(GenerateKeyDTO request) throws NoSuchAlgorithmException {
+        // 密钥用途类型从字典校验，防止前端传入非法 value 落库
+        if (request.getType() == null
+                || sysDictDataService.getDictDataByValue(String.valueOf(request.getType()), DictConstant.KEY_TYPE) == null) {
+            throw new GlobalException("未知的密钥用途类型");
+        }
+
         String privateKey = null;
         String publicKey = null;
         switch (request.getSecretType()) {
             case BaseConstant.SecretType.SECRET_TYPE_RSA: {
-                Map<String, String> generate = rsaUtil.generate();
+                Map<String, String> generate = RSAUtil.generate();
                 privateKey = generate.get("privateKey");
                 publicKey = generate.get("publicKey");
             }
             break;
             case BaseConstant.SecretType.SECRET_TYPE_AES: {
-                privateKey = aesUtil.generate();
+                privateKey = AESUtil.generate();
                 // AES 无需公钥，publicKey 保持 null
             }
             break;

@@ -2,7 +2,7 @@
   <el-dialog :title="dialogTitle" v-model="dialogVisible" width="50vw" :close-on-click-modal="false"
     @closed="handleClose">
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="5vw" label-position="right" class="scrollable-form">
+      <el-form ref="formRef" :model="formData" :rules="formRules" label-position="top" class="scrollable-form">
 
       <el-form-item label="用户名" prop="username" v-if="isAdd">
         <el-input v-model="formData.username" placeholder="请输入用户名" />
@@ -34,8 +34,9 @@
       </el-form-item>
 
       <el-form-item label="角色">
-        <el-select v-model="formData.roleIds" multiple placeholder="请选择角色" filterable collapse-tags
-          collapse-tags-tooltip>
+        <!-- 不用 collapse-tags: 选中的角色直接平铺显示, 输入框够宽就都能看到;
+             el-select__selection 是 flex-wrap, 真放不下会自动换行而非折叠成 +N -->
+        <el-select v-model="formData.roleIds" multiple placeholder="请选择角色" filterable>
           <el-option v-for="role in roleOptions" :key="role.id" :label="role.name" :value="role.id" />
         </el-select>
       </el-form-item>
@@ -50,25 +51,26 @@
 </template>
 <script lang="ts" setup>
 import { ref, computed, onMounted } from 'vue'
-import { DeptTreeVo } from '@/types/dept'
-import { SaveUserRequest } from '@/types/user'
+import { DeptTreeVO } from '@/types/dept'
+import { SaveUserDTO } from '@/types/user'
 import { getUser } from '@/api/user'
 import { getRoleSelectApi } from '@/api/role'
-import { GetRoleSelectVo } from '@/types/role'
+import { GetRoleSelectVO } from '@/types/role'
 
 interface FatherParam {
   isAdd?: boolean;
-  deptTree?: DeptTreeVo[];
+  deptTree?: DeptTreeVO[];
   userId?: string;
+  /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+  onSubmit?: (data: any) => Promise<void> | void;
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
   isAdd: false,
   deptTree: () => [],
-  userId: ''
+  userId: '',
+  onSubmit: undefined
 })
-
-const emit = defineEmits(['submit'])
 
 // dialogVisible 对应父组件 v-model:visible
 const dialogVisible = defineModel<boolean>('visible', { default: false })
@@ -79,7 +81,7 @@ const treeProps = { label: 'name', children: 'children', value: 'id' }
 
 const formRef = ref()
 const submitLoading = ref(false)
-const formData = ref<SaveUserRequest>({
+const formData = ref<SaveUserDTO>({
   username: '',
   password: '',
   nickname: '',
@@ -100,7 +102,7 @@ const formRules = {
   ]
 }
 
-const roleOptions = ref<GetRoleSelectVo[]>([])
+const roleOptions = ref<GetRoleSelectVO[]>([])
 
 const handleClose = () => {
   formRef.value?.resetFields()
@@ -108,14 +110,11 @@ const handleClose = () => {
 
 const handleSubmit = async () => {
   if (submitLoading.value) return
-  try {
-    await formRef.value.validate()
-  } catch (e) {
-    return
-  }
   submitLoading.value = true
   try {
-    emit('submit', formData.value)
+    const valid = await formRef.value?.validate().catch(() => false)
+    if (!valid) return
+    await props.onSubmit?.(formData.value)
   } finally {
     submitLoading.value = false
   }
@@ -146,7 +145,7 @@ const loadRoles = async () => {
 }
 
 // 部门搜索过滤
-const filterNode = (value: string, data: DeptTreeVo) => {
+const filterNode = (value: string, data: DeptTreeVO) => {
   if (!value) return true
   return data.name.toLowerCase().includes(value.toLowerCase())
 }

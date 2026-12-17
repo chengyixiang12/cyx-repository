@@ -7,9 +7,9 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * @Author: cyx
- * @Description: 
- * @DateTime: 2024/11/20 10:58
+ * @auther cyx
+ *  
+ * @date 2024/11/20 10:58
  **/
 @Data
 @Schema(description = "赋予权限请求参数")

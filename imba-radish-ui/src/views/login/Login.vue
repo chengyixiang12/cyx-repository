@@ -29,9 +29,13 @@
               <el-input v-model="loginForm.graphicsCaptcha" placeholder="验证码" prefix-icon="Picture" size="large" />
               <div class="captcha-img" @click="refreshCaptcha">
                 <img v-if="captchaUrl" :src="captchaUrl" alt="验证码" />
-                <span v-else class="captcha-loading">加载中...</span>
+                <span v-else class="captcha-loading">加载中…</span>
               </div>
             </div>
+          </el-form-item>
+
+          <el-form-item class="remember-item">
+            <el-checkbox v-model="rememberMe">记住用户名</el-checkbox>
           </el-form-item>
         </template>
 
@@ -54,7 +58,7 @@
         <!-- 登录按钮 -->
         <el-form-item>
           <el-button type="primary" native-type="submit" :loading="loading" size="large" round class="login-btn">
-            {{ loading ? '登录中...' : '立即登录' }}
+            {{ loading ? '登录中…' : '立即登录' }}
           </el-button>
         </el-form-item>
 
@@ -82,24 +86,27 @@
 
 
 <script lang="ts" setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, nextTick } from 'vue';
+import { isNavigationFailure, NavigationFailureType } from 'vue-router';
 import { FormInstance, FormRules } from 'element-plus';
 import { Star } from '@element-plus/icons-vue';
 import { getGraphicCaptcha, login, sendCaptchaApi } from '@/api/login';
 import { getPublicKeyApi } from '@/api/auth';
 import { RSAUtil } from '@/utils/rsa';
 import { showMessage } from '@/utils/message';
-import router from '@/router/routers';
-import { LoginRequest } from '@/types/login';
+import router, { resetDynamicRoutes, ensureRoutesReady } from '@/router/routers';
+import { LoginDTO } from '@/types/login';
 import { getUserInfoApi } from '@/api/user';
 import FingerprintJS from '@fingerprintjs/fingerprintjs';
 import { deviceType } from '@/common/global-config';
+import { getRememberedUsername, setRememberedUsername, clearRememberedUsername } from '@/utils/remember';
 
 const currentLoginType = ref<'password' | 'email'>('password');
 const loginFormRef = ref<FormInstance>();
 const loading = ref(false);
 const captchaUrl = ref('');
 const countdown = ref(0);
+const rememberMe = ref(false);
 let timer: number | null = null
 
 const loginForm = ref({
@@ -179,7 +186,7 @@ const handleLogin = async () => {
     if (!valid) return;
 
     loading.value = true;
-    const loginParam: LoginRequest = {
+    const loginParam: LoginDTO = {
       loginMethod: currentLoginType.value,
       deviceType: deviceType,
     };
@@ -205,8 +212,36 @@ const handleLogin = async () => {
     sessionStorage.setItem('Authorization', data.token);
     const userInfo = await getUserInfoApi();
     sessionStorage.setItem('userInfo', JSON.stringify(userInfo));
-    await router.push('/dashboard');
-    showMessage('登录成功', 'success');
+    // 记住用户名：仅在密码登录且用户勾选时保存，取消勾选则清除旧记录
+    if (currentLoginType.value === 'password') {
+      if (rememberMe.value) {
+        setRememberedUsername(loginForm.value.username.trim());
+      } else {
+        clearRememberedUsername();
+      }
+    }
+    // 清掉上一个账号可能残留的动态路由，保证路由表与新账号的菜单一致
+    resetDynamicRoutes();
+    // 先把动态路由按当前 token 加载就绪，再跳转。
+    // 若把加载交给守卫隐式完成，多次登录时会出现「路由表还在异步注册、导航已放行」的竞态：
+    // 地址栏被写成 /dashboard，但 router-view 仍渲染登录组件（控制台无任何报错）。
+    await ensureRoutesReady(data.token);
+    // replace 而非 push：登录成功后不应在历史里留下登录页，也避免 push 的重定向中间态。
+    const navResult = await router.replace('/dashboard');
+    // 等视图完成一次更新后再校验落地结果，避免只改了 URL、组件尚未切换就被判为成功。
+    await nextTick();
+    const navFailed = isNavigationFailure(
+      navResult,
+      NavigationFailureType.aborted | NavigationFailureType.cancelled
+    ) || router.currentRoute.value.path !== '/dashboard';
+    if (navFailed) {
+      console.warn('[登录] 接口成功但导航未落到首页:', navResult, router.currentRoute.value.fullPath);
+      // 兜底：强制再跳一次并替换历史，确保 URL 与视图都落到首页
+      await router.replace('/dashboard');
+      showMessage('登录成功', 'success');
+    } else {
+      showMessage('登录成功', 'success');
+    }
   } catch (error) {
     console.error('登录失败:', error);
     if (currentLoginType.value === 'password') refreshCaptcha();
@@ -216,6 +251,12 @@ const handleLogin = async () => {
 };
 
 onMounted(() => {
+  // 回填已记住的用户名（仅密码登录场景）
+  const remembered = getRememberedUsername();
+  if (remembered) {
+    loginForm.value.username = remembered;
+    rememberMe.value = true;
+  }
   if (currentLoginType.value === 'password') refreshCaptcha();
 });
 </script>
@@ -256,11 +297,15 @@ onMounted(() => {
   margin: 10px 0;
   color: var(--radish-text-primary);
   font-size: var(--radish-font-2xl);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .login-header p {
   color: var(--radish-text-secondary);
   font-size: var(--radish-font-base);
+  line-height: var(--radish-leading-base);
+  text-wrap: pretty;
 }
 
 .captcha-wrapper {
@@ -292,6 +337,10 @@ onMounted(() => {
   font-size: var(--radish-font-xs);
 }
 
+.login-card .remember-item {
+  margin-bottom: 4px;
+}
+
 .login-btn {
   width: 100%;
   margin-top: 10px;
@@ -313,11 +362,13 @@ onMounted(() => {
   text-align: center;
   font-size: var(--radish-font-sm);
   opacity: 0.7;
-  transition: opacity 0.2s;
+  transition: opacity var(--radish-transition);
 }
 
-.source-link:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .source-link:hover {
+    opacity: 1;
+  }
 }
 
 .source-link .el-link {
@@ -327,7 +378,9 @@ onMounted(() => {
   color: var(--radish-text-regular);
 }
 
-.source-link .el-link:hover {
-  color: var(--radish-primary);
+@media (hover: hover) {
+  .source-link .el-link:hover {
+    color: var(--radish-primary);
+  }
 }
 </style>

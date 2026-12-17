@@ -2,7 +2,7 @@
   <el-dialog :title="isAdd ? '新增部门' : '编辑部门'" v-model="visible" width="50vw" :close-on-click-modal="false"
     :before-close="handleClose">
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" :rules="rules" label-width="6vw" label-position="right"
+      <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
         class="scrollable-form">
 
         <el-form-item label="父级部门" prop="parentId">
@@ -16,6 +16,19 @@
 
         <el-form-item label="部门编码" prop="code">
           <el-input v-model="formData.code" placeholder="请输入部门编码" />
+        </el-form-item>
+
+        <el-form-item label="部门负责人" prop="leaderId">
+          <el-select v-model="formData.leaderId" placeholder="请选择部门负责人" clearable filterable
+            :filter-method="filterUser" :loading="userOptionsLoading" style="width: 100%;">
+            <el-option v-for="user in filteredUserOptions" :key="user.id" :label="user.nickname" :value="user.id">
+              <div class="user-option">
+                <span>{{ user.nickname }}</span>
+                <span class="user-option-username">{{ user.username }}</span>
+              </div>
+            </el-option>
+          </el-select>
+          <div class="form-tip">流程按部门负责人解析审批人；本部门未设置时沿上级部门向上查找</div>
         </el-form-item>
 
         <el-form-item label="排序" prop="osrtOrder">
@@ -35,30 +48,39 @@
 import { ref, onMounted } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { getDeptApi, getDeptTreeApi } from '@/api/dept'
-import { DeptTreeVo, DeptVo } from '@/types/dept'
+import { getUserOptionsApi } from '@/api/user'
+import type { UserOptionVO } from '@/types/user'
+import { DeptTreeVO, DeptVO } from '@/types/dept'
 
 interface FatherParam {
   isAdd?: boolean;
-  deptId?: string | null
+  deptId?: string | null;
+  /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+  onSubmit?: (data: any) => Promise<void> | void;
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
   isAdd: false,
   deptId: null,
+  onSubmit: undefined,
 })
-const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>('visible', { default: false })
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
-const formData = ref<DeptVo>({
+const formData = ref<DeptVO>({
   id: null,
   name: '',
   sortOrder: null,
   code: '',
   parentId: null,
+  leaderId: null,
 })
 // 部门树数据
 const deptTree = ref<any[]>([])
+// 负责人候选（启用用户）
+const userOptions = ref<UserOptionVO[]>([])
+const filteredUserOptions = ref<UserOptionVO[]>([])
+const userOptionsLoading = ref(false)
 const treeProps = {
   value: 'id',
   label: 'name',
@@ -79,11 +101,11 @@ const handleClose = () => {
 // 提交表单
 const submitForm = async () => {
   if (submitLoading.value) return
-  const valid = await formRef.value?.validate()
-  if (!valid) return
   submitLoading.value = true
   try {
-    emit('submit', formData.value)
+    const valid = await formRef.value?.validate().catch(() => false)
+    if (!valid) return
+    await props.onSubmit?.(formData.value)
   } finally {
     submitLoading.value = false
   }
@@ -109,8 +131,37 @@ const loadDeptTree = async () => {
   }
 }
 
+// 加载负责人候选；编辑时若原负责人已禁用/删除，补一个占位项避免下拉回显成裸 id
+const loadUserOptions = async () => {
+  userOptionsLoading.value = true
+  try {
+    userOptions.value = (await getUserOptionsApi()) || []
+    const currentId = formData.value.leaderId
+    if (currentId && !userOptions.value.some(user => user.id === currentId)) {
+      userOptions.value = [
+        ...userOptions.value,
+        { id: currentId, username: '已禁用或不存在', nickname: `原负责人（${currentId}）` }
+      ]
+    }
+    filterUser('')
+  } catch (error) {
+    console.error('加载负责人候选失败:', error)
+  } finally {
+    userOptionsLoading.value = false
+  }
+}
+
+// 负责人搜索：昵称与用户名都可匹配
+const filterUser = (query: string) => {
+  const keyword = query.trim().toLowerCase()
+  filteredUserOptions.value = keyword
+    ? userOptions.value.filter(user =>
+      user.nickname.toLowerCase().includes(keyword) || user.username.toLowerCase().includes(keyword))
+    : userOptions.value
+}
+
 // 部门搜索过滤
-const filterNode = (value: string, data: DeptTreeVo) => {
+const filterNode = (value: string, data: DeptTreeVO) => {
   if (!value) return true
   return data.name.toLowerCase().includes(value.toLowerCase())
 }
@@ -127,8 +178,31 @@ const handleSortInput = (value: string) => {
   }
 }
 
-onMounted(() => {
-  getDept()
+onMounted(async () => {
+  // 先取详情，保证负责人回显与占位判断基于真实的 leaderId
+  await getDept()
   loadDeptTree()
+  await loadUserOptions()
 })
 </script>
+
+<style scoped>
+.form-tip {
+  font-size: var(--radish-font-xs);
+  color: var(--radish-text-secondary);
+  line-height: 1.5;
+  margin-top: var(--radish-space-1);
+}
+
+.user-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--radish-space-4);
+}
+
+.user-option-username {
+  font-size: var(--radish-font-sm);
+  color: var(--radish-text-secondary);
+}
+</style>

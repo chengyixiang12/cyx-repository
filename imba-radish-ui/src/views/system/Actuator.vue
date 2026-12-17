@@ -511,6 +511,14 @@ onUnmounted(() => {
   font-weight: 600;
   color: var(--radish-text-primary);
   line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-sub,
+.resource-meta,
+.resource-foot,
+.resource-big {
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-value.warning {

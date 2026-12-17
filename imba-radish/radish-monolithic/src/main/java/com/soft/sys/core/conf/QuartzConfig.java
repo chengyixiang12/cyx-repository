@@ -12,9 +12,9 @@ import org.springframework.scheduling.quartz.SchedulerFactoryBean;
 import org.springframework.scheduling.quartz.SpringBeanJobFactory;
 
 /**
- * @Author: cyx
- * @Description: 将quartz的任务逻辑类注入到spring容器
- * @DateTime: 2025/7/14 17:12
+ * @auther cyx
+ *  将quartz的任务逻辑类注入到spring容器
+ * @date 2025/7/14 17:12
  **/
 @Configuration
 public class QuartzConfig {

@@ -21,4 +21,9 @@ public class DictConstant {
      * 在线预览文件类型
      */
     public static final String INLINE_FILE_TYPE = "inline_file_type";
+
+    /**
+     * 密钥用途类型
+     */
+    public static final String KEY_TYPE = "key_type";
 }
