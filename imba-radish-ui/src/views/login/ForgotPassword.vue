@@ -24,7 +24,7 @@
 
           <el-form-item>
             <el-button type="primary" native-type="submit" :loading="verifying" size="large" round class="submit-btn">
-              {{ verifying ? '验证中...' : '下一步' }}
+              {{ verifying ? '验证中…' : '下一步' }}
             </el-button>
           </el-form-item>
         </template>
@@ -43,7 +43,7 @@
 
           <el-form-item>
             <el-button type="primary" native-type="submit" :loading="submitting" size="large" round class="submit-btn">
-              {{ submitting ? '提交中...' : '重置密码' }}
+              {{ submitting ? '提交中…' : '重置密码' }}
             </el-button>
           </el-form-item>
         </template>

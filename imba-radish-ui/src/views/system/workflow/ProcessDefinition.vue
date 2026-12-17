@@ -145,7 +145,7 @@
     </div>
     <template #footer>
       <el-button @click="formVisible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="submitForm">确定</el-button>
+      <el-button type="primary" :loading="submitting" :disabled="submitting" @click="submitForm">确定</el-button>
     </template>
   </el-dialog>
 
@@ -160,7 +160,7 @@
     <template #footer>
       <el-button @click="jsonVisible = false">关闭</el-button>
       <el-button v-if="jsonMode === 'export'" type="primary" @click="copyJson">复制</el-button>
-      <el-button v-else type="primary" :loading="submitting" @click="submitImport">导入</el-button>
+      <el-button v-else type="primary" :loading="submitting" :disabled="submitting" @click="submitImport">导入</el-button>
     </template>
   </el-dialog>
 </template>
@@ -285,11 +285,11 @@ const handleEdit = (row: WfProcessVO) => {
 }
 
 const submitForm = async () => {
-  if (!formRef.value) return
-  const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (submitting.value || !formRef.value) return
   submitting.value = true
   try {
+    const valid = await formRef.value.validate().catch(() => false)
+    if (!valid) return
     if (isAdd.value) {
       const payload: SaveProcessDTO = {
         processKey: formData.value.processKey.trim(),
@@ -419,6 +419,7 @@ const openImport = (row: WfProcessVO) => {
 }
 
 const submitImport = async () => {
+  if (submitting.value) return
   if (!jsonText.value.trim()) {
     showMessage('请粘贴流程定义 JSON', 'warning')
     return
@@ -489,8 +490,14 @@ onMounted(() => {
 }
 
 .form-select,
-.keyword-input,
-.status-select {
+.keyword-input {
   width: 100%;
+}
+
+/* 状态下拉内容短（placeholder 仅「全部」两字），在 flex 搜索栏里
+   用 width:100% 会塌缩成窄条；el-select 无 el-input 的内容最小宽度，
+   故改成固定宽度，与关键字/分类输入框观感协调 */
+.status-select {
+  width: 120px;
 }
 </style>

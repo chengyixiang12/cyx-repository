@@ -40,6 +40,22 @@ const paint = (dark: boolean) => {
   root.style.colorScheme = dark ? 'dark' : 'light'
 }
 
+/**
+ * 切换主题瞬间抑制全站过渡，避免所有颜色同时渐变产生拖影。
+ * 做法：临时挂 theme-switching 类关闭 transition → 改 DOM → 强制回流 →
+ * 下一帧再恢复，这样新配色直接到位，不会过渡。
+ */
+const paintWithSuppressedTransitions = (dark: boolean) => {
+  const root = document.documentElement
+  if (root.classList.contains('dark') === dark) return
+  root.classList.add('theme-switching')
+  paint(dark)
+  void root.offsetWidth
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => root.classList.remove('theme-switching'))
+  })
+}
+
 export function useTheme() {
   /** 应用启动时调用：优先用户选择，其次跟随系统偏好。 */
   const initTheme = () => {
@@ -59,7 +75,7 @@ export function useTheme() {
 
   const setTheme = (mode: ThemeMode) => {
     theme.value = mode
-    paint(mode === 'dark' && !isLightOnlyPath(currentPath()))
+    paintWithSuppressedTransitions(mode === 'dark' && !isLightOnlyPath(currentPath()))
     try {
       localStorage.setItem(STORAGE_KEY, mode)
     } catch {
@@ -76,7 +92,7 @@ export function useTheme() {
    * 用户偏好保留在 theme 中，认证页临时降级为亮色，离开后自动恢复。
    */
   const syncRouteTheme = (path: string) => {
-    paint(theme.value === 'dark' && !isLightOnlyPath(path))
+    paintWithSuppressedTransitions(theme.value === 'dark' && !isLightOnlyPath(path))
   }
 
   return { theme, initTheme, setTheme, toggleTheme, syncRouteTheme }

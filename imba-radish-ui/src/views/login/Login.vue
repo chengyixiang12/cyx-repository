@@ -29,7 +29,7 @@
               <el-input v-model="loginForm.graphicsCaptcha" placeholder="验证码" prefix-icon="Picture" size="large" />
               <div class="captcha-img" @click="refreshCaptcha">
                 <img v-if="captchaUrl" :src="captchaUrl" alt="验证码" />
-                <span v-else class="captcha-loading">加载中...</span>
+                <span v-else class="captcha-loading">加载中…</span>
               </div>
             </div>
           </el-form-item>
@@ -58,7 +58,7 @@
         <!-- 登录按钮 -->
         <el-form-item>
           <el-button type="primary" native-type="submit" :loading="loading" size="large" round class="login-btn">
-            {{ loading ? '登录中...' : '立即登录' }}
+            {{ loading ? '登录中…' : '立即登录' }}
           </el-button>
         </el-form-item>
 
@@ -297,11 +297,15 @@ onMounted(() => {
   margin: 10px 0;
   color: var(--radish-text-primary);
   font-size: var(--radish-font-2xl);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .login-header p {
   color: var(--radish-text-secondary);
   font-size: var(--radish-font-base);
+  line-height: var(--radish-leading-base);
+  text-wrap: pretty;
 }
 
 .captcha-wrapper {
@@ -358,11 +362,13 @@ onMounted(() => {
   text-align: center;
   font-size: var(--radish-font-sm);
   opacity: 0.7;
-  transition: opacity 0.2s;
+  transition: opacity var(--radish-transition);
 }
 
-.source-link:hover {
-  opacity: 1;
+@media (hover: hover) {
+  .source-link:hover {
+    opacity: 1;
+  }
 }
 
 .source-link .el-link {
@@ -372,7 +378,9 @@ onMounted(() => {
   color: var(--radish-text-regular);
 }
 
-.source-link .el-link:hover {
-  color: var(--radish-primary);
+@media (hover: hover) {
+  .source-link .el-link:hover {
+    color: var(--radish-primary);
+  }
 }
 </style>

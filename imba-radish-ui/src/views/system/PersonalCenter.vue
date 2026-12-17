@@ -82,8 +82,8 @@
                 </div>
 
                 <div class="radish-form__footer">
-                  <el-button type="primary" @click="updateProfile">保存信息</el-button>
-                  <el-button @click="resetBasicForm(basicFormRef)">重置</el-button>
+                  <el-button type="primary" :loading="savingBasic" :disabled="savingBasic" @click="updateProfile">保存信息</el-button>
+                  <el-button :disabled="savingBasic" @click="resetBasicForm(basicFormRef)">重置</el-button>
                 </div>
               </el-form>
             </el-tab-pane>
@@ -107,8 +107,8 @@
                 </div>
 
                 <div class="radish-form__footer">
-                  <el-button type="primary" @click="updatePassword">修改密码</el-button>
-                  <el-button @click="resetPasswordForm(passwordFormRef)">重置</el-button>
+                  <el-button type="primary" :loading="savingPassword" :disabled="savingPassword" @click="updatePassword">修改密码</el-button>
+                  <el-button :disabled="savingPassword" @click="resetPasswordForm(passwordFormRef)">重置</el-button>
                 </div>
               </el-form>
             </el-tab-pane>
@@ -140,6 +140,10 @@ const passwordFormRef = ref<FormInstance>()
 
 // 活动标签页
 const activeTab = ref('basic')
+
+// 提交中标记：防止重复点击保存/修改密码
+const savingBasic = ref(false)
+const savingPassword = ref(false)
 
 // 用户信息表单
 const profileForm = ref<GetUserVO>({
@@ -251,35 +255,49 @@ const removeAvatar = () => {
 
 // 更新用户信息
 const updateProfile = async () => {
-  await basicFormRef.value?.validate()
-  await editSelfApi({
-    nickname: profileForm.value.nickname,
-    email: profileForm.value.email,
-    phone: profileForm.value.phone,
-    avatar: profileForm.value.avatar
-  })
-  // 同步 sessionStorage（登录时写入的那份缓存），否则顶栏要重新登录才能看到新头像
-  const cached = JSON.parse(sessionStorage.getItem('userInfo') || '{}')
-  sessionStorage.setItem('userInfo', JSON.stringify({
-    ...cached,
-    nickname: profileForm.value.nickname,
-    email: profileForm.value.email,
-    phone: profileForm.value.phone,
-    avatar: profileForm.value.avatar
-  }))
-  // 刷新全局头像状态，顶栏/首页立即生效
-  await refreshAvatar()
-  showMessage('保存成功', 'success')
+  if (savingBasic.value) return
+  savingBasic.value = true
+  try {
+    const valid = await basicFormRef.value?.validate().catch(() => false)
+    if (!valid) return
+    await editSelfApi({
+      nickname: profileForm.value.nickname,
+      email: profileForm.value.email,
+      phone: profileForm.value.phone,
+      avatar: profileForm.value.avatar
+    })
+    // 同步 sessionStorage（登录时写入的那份缓存），否则顶栏要重新登录才能看到新头像
+    const cached = JSON.parse(sessionStorage.getItem('userInfo') || '{}')
+    sessionStorage.setItem('userInfo', JSON.stringify({
+      ...cached,
+      nickname: profileForm.value.nickname,
+      email: profileForm.value.email,
+      phone: profileForm.value.phone,
+      avatar: profileForm.value.avatar
+    }))
+    // 刷新全局头像状态，顶栏/首页立即生效
+    await refreshAvatar()
+    showMessage('保存成功', 'success')
+  } finally {
+    savingBasic.value = false
+  }
 }
 
 // 修改密码
 const updatePassword = async () => {
-  passwordFormRef.value?.validate()
-  const publicKey = await getPublicKeyApi();
-  await updatePasswordApi({
-    originalPass: RSAUtil.encrypt(passwordForm.oldPassword, publicKey),
-    targetPass: RSAUtil.encrypt(passwordForm.newPassword, publicKey)
-  })
+  if (savingPassword.value) return
+  savingPassword.value = true
+  try {
+    const valid = await passwordFormRef.value?.validate().catch(() => false)
+    if (!valid) return
+    const publicKey = await getPublicKeyApi();
+    await updatePasswordApi({
+      originalPass: RSAUtil.encrypt(passwordForm.oldPassword, publicKey),
+      targetPass: RSAUtil.encrypt(passwordForm.newPassword, publicKey)
+    })
+  } finally {
+    savingPassword.value = false
+  }
 }
 
 // 重置基本信息表单

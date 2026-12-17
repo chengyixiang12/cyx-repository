@@ -86,11 +86,11 @@
 
   <!-- 新增菜单弹窗 -->
   <menu-form-dialog v-model:visible="addDialogVisible" :is-add="true" v-if="addDialogVisible"
-    @submit="handleAddSubmit" />
+    :on-submit="handleAddSubmit" />
 
   <!-- 编辑菜单弹窗 -->
   <menu-form-dialog v-model:visible="editDialogVisible" :is-add="false" v-if="editDialogVisible" :menu-id="menuId"
-    @submit="handleEditSubmit" />
+    :on-submit="handleEditSubmit" />
 </template>
 
 <script lang="ts" setup>

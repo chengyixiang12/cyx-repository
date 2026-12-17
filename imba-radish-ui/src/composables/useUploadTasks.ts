@@ -79,12 +79,35 @@ const togglePanel = () => {
   else openPanel()
 }
 
-/** 隐藏 input 由常驻布局的 UploadTaskPanel 注册，任何页面都能唤起文件选择器 */
-const setPicker = (element: HTMLInputElement | null) => {
-  picker = element
+/** 全局共享的文件选择器（懒创建，挂到 body） */
+const createPicker = (): HTMLInputElement => {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.multiple = true
+  // 用移出视口的定位而非 display:none，兼容个别浏览器对隐藏 input 唤起选择框的限制
+  input.style.position = 'fixed'
+  input.style.left = '-9999px'
+  input.style.top = '0'
+  input.style.opacity = '0'
+  input.setAttribute('aria-hidden', 'true')
+  input.addEventListener('change', handleInputChange)
+  document.body.appendChild(input)
+  return input
 }
 
-const openPicker = () => picker?.click()
+const ensurePicker = (): HTMLInputElement => {
+  if (!picker || !picker.isConnected) {
+    picker = createPicker()
+  }
+  return picker
+}
+
+const openPicker = () => {
+  const input = ensurePicker()
+  // 清空 value，保证连续选择同一个文件时也能触发 change
+  input.value = ''
+  input.click()
+}
 
 /**
  * 目标文件夹：入队瞬间快照到每个任务，切换目录不影响已在队列中的任务
@@ -419,7 +442,6 @@ export function useUploadTasks() {
     activeTaskCount,
     summaryText,
     successVersion,
-    setPicker,
     openPicker,
     handleInputChange,
     handleDrop,

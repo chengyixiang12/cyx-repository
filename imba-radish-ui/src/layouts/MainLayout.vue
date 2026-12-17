@@ -483,7 +483,7 @@ onMounted(() => {
     font-size: var(--radish-font-lg);
     font-weight: 700;
     color: var(--radish-text-primary);
-    letter-spacing: 0.5px;
+    letter-spacing: 0.03em;
 }
 
 .user-info {
@@ -493,11 +493,13 @@ onMounted(() => {
     cursor: pointer;
     padding: 6px 12px;
     border-radius: var(--radish-radius-round);
-    transition: background 0.25s;
+    transition: background-color var(--radish-transition);
 }
 
-.user-info:hover {
-    background: var(--radish-fill);
+@media (hover: hover) {
+    .user-info:hover {
+        background: var(--radish-fill);
+    }
 }
 
 .user-name {
@@ -519,13 +521,15 @@ onMounted(() => {
     border-radius: var(--radish-radius-sm);
     margin: 2px 0;
     height: 40px;
-    line-height: 40px;
-    transition: background 0.2s, color 0.2s;
+    line-height: var(--radish-leading-base);
+    transition: background-color var(--radish-transition), color var(--radish-transition);
 }
 
-:deep(.el-menu-item:hover),
-:deep(.el-sub-menu__title:hover) {
-    background: var(--radish-border-light);
+@media (hover: hover) {
+    :deep(.el-menu-item:hover),
+    :deep(.el-sub-menu__title:hover) {
+        background: var(--radish-border-light);
+    }
 }
 
 :deep(.el-menu-item.is-active) {
@@ -547,24 +551,28 @@ onMounted(() => {
     position: relative;
     font-size: var(--radish-font-xl);
     color: var(--radish-text-regular);
-    transition: color 0.25s;
+    transition: color var(--radish-transition);
 }
 
-.upload-entry:hover .upload-icon {
-    color: var(--radish-primary);
+@media (hover: hover) {
+    .upload-entry:hover .upload-icon {
+        color: var(--radish-primary);
+    }
 }
 
 .home-icon {
     margin-right: 16px;
     font-size: var(--radish-font-xl);
     cursor: pointer;
-    transition: color 0.25s;
+    transition: color var(--radish-transition);
     color: var(--radish-text-regular);
     vertical-align: middle;
 }
 
-.home-icon:hover {
-    color: var(--radish-primary);
+@media (hover: hover) {
+    .home-icon:hover {
+        color: var(--radish-primary);
+    }
 }
 
 /* 明暗主题开关: 与顶栏图标保持同样的点击区域与颜色反馈 */
@@ -578,8 +586,10 @@ onMounted(() => {
     vertical-align: middle;
 }
 
-.theme-toggle:hover {
-    color: var(--radish-primary);
+@media (hover: hover) {
+    .theme-toggle:hover {
+        color: var(--radish-primary);
+    }
 }
 
 /* 消息图标容器 */
@@ -595,12 +605,14 @@ onMounted(() => {
     font-size: var(--radish-font-xl);
     color: var(--radish-text-regular);
     cursor: pointer;
-    transition: color 0.25s;
+    transition: color var(--radish-transition);
     position: relative;
 }
 
-.message-icon:hover {
-    color: var(--radish-primary);
+@media (hover: hover) {
+    .message-icon:hover {
+        color: var(--radish-primary);
+    }
 }
 
 /* 顶栏图标小红点: 共用视觉规格, 消息在右上 / 上传在左上 */
@@ -643,11 +655,13 @@ onMounted(() => {
     margin-right: 15px;
     font-size: var(--radish-font-xl);
     cursor: pointer;
-    transition: color 0.25s;
+    transition: color var(--radish-transition);
     color: var(--radish-text-regular);
 }
 
-.collapse-icon:hover {
-    color: var(--radish-primary);
+@media (hover: hover) {
+    .collapse-icon:hover {
+        color: var(--radish-primary);
+    }
 }
 </style>

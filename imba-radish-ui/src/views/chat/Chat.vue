@@ -7,7 +7,7 @@
       <!-- 历史消息懒加载入口 -->
       <div v-if="hasMore" class="history-hint" @click="loadOlder">
         <el-icon v-if="loadingMore" class="is-loading"><Loading /></el-icon>
-        <span>{{ loadingMore ? '正在加载更早的消息...' : '上滑或点击加载更早的消息' }}</span>
+        <span>{{ loadingMore ? '正在加载更早的消息…' : '上滑或点击加载更早的消息' }}</span>
       </div>
 
       <!-- 空状态 -->
@@ -115,7 +115,7 @@ const retryMessage = async (msg: Message) => {
   streamBuffer = ''
 
   msg.status = 'sending'
-  messages.value.push({ id: generateMessageId(), role: 'assistant', content: 'AI 正在输入中...', status: 'sending' })
+  messages.value.push({ id: generateMessageId(), role: 'assistant', content: 'AI 正在输入中…', status: 'sending' })
   isLoading.value = true
   scrollToBottom()
 
@@ -144,7 +144,7 @@ const sendMessage = async () => {
   input.value = ''
 
   // 添加"AI 正在输入..."提示
-  const aiMsg: Message = { id: generateMessageId(), role: 'assistant', content: 'AI 正在输入中...', status: 'sending' }
+  const aiMsg: Message = { id: generateMessageId(), role: 'assistant', content: 'AI 正在输入中…', status: 'sending' }
   messages.value.push(aiMsg)
   isLoading.value = true
 
@@ -209,7 +209,7 @@ wsInstance.aiAnwser = (message: WebsocketMessage) => {
   // 每轮回答的第一个分片: 接管"正在输入"占位或新建消息, 后续分片都追加到同一目标
   if (!streamTarget) {
     const last = messages.value[messages.value.length - 1]
-    if (isLoading.value && last && last.role === 'assistant' && last.content === 'AI 正在输入中...') {
+    if (isLoading.value && last && last.role === 'assistant' && last.content === 'AI 正在输入中…') {
       last.content = ''
       last.status = 'done'
       streamTarget = last
@@ -340,6 +340,7 @@ watch(() => route.query.dialogueId, (val) => {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px 4px;
 }
 
@@ -351,7 +352,6 @@ watch(() => route.query.dialogueId, (val) => {
   justify-content: center;
   height: 100%;
   min-height: 300px;
-  user-select: none;
 }
 
 .empty-logo {
@@ -375,12 +375,15 @@ watch(() => route.query.dialogueId, (val) => {
   font-size: var(--radish-font-xl);
   font-weight: 600;
   color: var(--radish-text-primary);
+  text-wrap: balance;
 }
 
 .empty-desc {
   margin: 0;
   font-size: var(--radish-font-sm);
+  line-height: var(--radish-leading-base);
   color: var(--radish-text-secondary);
+  text-wrap: pretty;
 }
 
 /* 历史消息懒加载提示 */
@@ -394,11 +397,12 @@ watch(() => route.query.dialogueId, (val) => {
   font-size: var(--radish-font-xs);
   color: var(--radish-text-secondary);
   cursor: pointer;
-  user-select: none;
 }
 
-.history-hint:hover {
-  color: var(--radish-primary);
+@media (hover: hover) {
+  .history-hint:hover {
+    color: var(--radish-primary);
+  }
 }
 
 /* ---------- 消息行: 头像 + 气泡 ---------- */
@@ -445,6 +449,7 @@ watch(() => route.query.dialogueId, (val) => {
   padding: 10px 14px;
   border-radius: var(--radish-radius-xl);
   word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 /* 用户消息: 主色实底气泡 */
@@ -454,12 +459,15 @@ watch(() => route.query.dialogueId, (val) => {
   font-size: var(--radish-font-base);
   line-height: 1.6;
   white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
   border-bottom-right-radius: 4px;
   box-shadow: 0 2px 6px rgba(79, 110, 242, 0.25);
 }
 
-/* AI 消息: 白卡片 */
+/* AI 消息: 白卡片; 限制阅读行宽, 长文不至于铺满整个屏幕 */
 .message-row.assistant .message-bubble {
+  max-width: 72ch;
   background: var(--radish-bg-card);
   border: 1px solid var(--radish-border);
   border-bottom-left-radius: 4px;
@@ -528,8 +536,10 @@ watch(() => route.query.dialogueId, (val) => {
   cursor: pointer;
 }
 
-.error-tip:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .error-tip:hover {
+    text-decoration: underline;
+  }
 }
 
 .error-tip .el-icon {
@@ -544,7 +554,7 @@ watch(() => route.query.dialogueId, (val) => {
   border-radius: var(--radish-radius-lg);
   padding: 10px 56px 10px 14px;
   box-shadow: var(--radish-shadow-card);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color var(--radish-transition), box-shadow var(--radish-transition);
 }
 
 .input-wrapper:focus-within {
@@ -615,6 +625,7 @@ watch(() => route.query.dialogueId, (val) => {
 :deep(.markdown-body p) {
   margin-top: 8px;
   margin-bottom: 8px;
+  text-wrap: pretty;
 }
 
 :deep(.markdown-body ul),

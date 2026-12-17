@@ -506,12 +506,15 @@ onMounted(() => {
   margin: 0 0 var(--radish-space-2);
   font-size: var(--radish-font-xl);
   font-weight: var(--radish-weight-semibold);
+  text-wrap: balance;
 }
 
 .welcome-text p {
   margin: 0;
   font-size: var(--radish-font-sm);
+  line-height: var(--radish-leading-base);
   opacity: 0.85;
+  text-wrap: pretty;
 }
 
 .welcome-right {
@@ -531,6 +534,8 @@ onMounted(() => {
   font-size: 40px;
   font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .date-detail {
@@ -538,6 +543,7 @@ onMounted(() => {
   line-height: 1.8;
   opacity: 0.85;
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ============ 快捷入口 ============ */
@@ -564,12 +570,14 @@ onMounted(() => {
   color: var(--radish-text-regular);
   font-family: inherit;
   cursor: pointer;
-  transition: border-color var(--radish-transition), background var(--radish-transition);
+  transition: border-color var(--radish-transition), background-color var(--radish-transition);
 }
 
-.quick-item:hover {
-  border-color: var(--radish-primary-light-7);
-  background: var(--radish-primary-light-9);
+@media (hover: hover) {
+  .quick-item:hover {
+    border-color: var(--radish-primary-light-7);
+    background: var(--radish-primary-light-9);
+  }
 }
 
 .quick-icon {
@@ -607,6 +615,7 @@ onMounted(() => {
   margin-top: var(--radish-space-1);
   font-size: var(--radish-font-xs);
   color: var(--radish-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .todo-meta-dot {
@@ -710,9 +719,11 @@ onMounted(() => {
   color: var(--radish-text-placeholder);
 }
 
-.calendar-cell--clickable:not(.calendar-cell--today):not(.calendar-cell--selected):hover .calendar-cell__num {
-  background-color: var(--radish-primary-light-9);
-  color: var(--radish-primary);
+@media (hover: hover) {
+  .calendar-cell--clickable:not(.calendar-cell--today):not(.calendar-cell--selected):hover .calendar-cell__num {
+    background-color: var(--radish-primary-light-9);
+    color: var(--radish-primary);
+  }
 }
 
 .calendar-cell--today .calendar-cell__num {
@@ -796,6 +807,7 @@ onMounted(() => {
   font-size: var(--radish-font-xs);
   color: var(--radish-text-secondary);
   margin-top: var(--radish-space-1);
+  font-variant-numeric: tabular-nums;
 }
 
 .login-time {
@@ -803,6 +815,7 @@ onMounted(() => {
   color: var(--radish-text-secondary);
   flex-shrink: 0;
   margin-left: var(--radish-space-3);
+  font-variant-numeric: tabular-nums;
 }
 
 .security-tip {
@@ -832,18 +845,21 @@ onMounted(() => {
   padding: var(--radish-space-2);
   max-height: 300px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .content-item {
   padding: var(--radish-space-3) 0;
   border-bottom: 1px solid var(--radish-border-light);
   cursor: pointer;
-  transition: background var(--radish-transition), padding var(--radish-transition);
+  transition: background-color var(--radish-transition), transform var(--radish-transition);
 }
 
-.content-item:hover {
-  background-color: var(--radish-fill);
-  padding-left: var(--radish-space-2);
+@media (hover: hover) {
+  .content-item:hover {
+    background-color: var(--radish-fill);
+    transform: translateX(var(--radish-space-2));
+  }
 }
 
 .content-title {
@@ -858,6 +874,7 @@ onMounted(() => {
 .content-time {
   font-size: var(--radish-font-xs);
   color: var(--radish-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ============ 空状态 ============ */

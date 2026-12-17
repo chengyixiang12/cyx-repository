@@ -1,7 +1,4 @@
 <template>
-  <!-- 文件选择器常驻布局层，任何页面都能通过 openPicker() 唤起 -->
-  <input ref="inputRef" class="upload-task-panel__input" type="file" multiple @change="handleInputChange" />
-
   <transition name="el-fade-in-linear">
     <section v-if="panelVisible" class="upload-panel" :class="{ 'upload-panel--collapsed': collapsed }"
       @dragover.prevent="dragOver = true" @dragleave.prevent="dragOver = false" @drop.prevent="handleDrop">
@@ -47,21 +44,16 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   useUploadTasks, isTerminal, canRetry,
   type UploadTask, type TaskStatus
 } from '@/composables/useUploadTasks'
 
-const inputRef = ref<HTMLInputElement>()
 const {
   tasks, panelVisible, collapsed, dragOver, summaryText,
-  setPicker, openPicker, handleInputChange, handleDrop,
+  openPicker, handleDrop,
   closePanel, clearFinished, cancelTask, retryTask, removeTask
 } = useUploadTasks()
-
-onMounted(() => setPicker(inputRef.value ?? null))
-onBeforeUnmount(() => setPicker(null))
 
 const formatSize = (size: number): string => {
   if (size <= 0) return '0 B'
@@ -91,10 +83,6 @@ const progressStatus = (status: TaskStatus): 'success' | 'exception' | undefined
 </script>
 
 <style scoped>
-.upload-task-panel__input {
-  display: none;
-}
-
 .upload-panel {
   position: fixed;
   right: var(--radish-space-6);
@@ -135,6 +123,7 @@ const progressStatus = (status: TaskStatus): 'success' | 'exception' | undefined
   font-size: var(--radish-font-xs);
   font-weight: var(--radish-weight-normal);
   color: var(--radish-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .upload-panel__tools {
@@ -147,8 +136,9 @@ const progressStatus = (status: TaskStatus): 'success' | 'exception' | undefined
 .upload-panel__body {
   max-height: 320px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--radish-space-2) var(--radish-space-4) var(--radish-space-3);
-  transition: var(--radish-transition);
+  transition: background-color var(--radish-transition), outline-color var(--radish-transition);
 }
 
 .upload-panel__body--dragging {
@@ -209,6 +199,7 @@ const progressStatus = (status: TaskStatus): 'success' | 'exception' | undefined
   flex-shrink: 0;
   font-size: var(--radish-font-xs);
   color: var(--radish-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .upload-task__status {
@@ -222,6 +213,7 @@ const progressStatus = (status: TaskStatus): 'success' | 'exception' | undefined
 .upload-task__label {
   font-size: var(--radish-font-xs);
   color: var(--radish-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .upload-task__label--hashing,

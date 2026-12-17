@@ -1,7 +1,8 @@
 /* 确保 html 和 body 可以产生滚动条 */
 html {
   overflow: auto;
-  font-size: var(--radish-font-base);
+  /* 根字号保持浏览器默认 (16px)，全站字号走 rem 令牌以便跟随用户字体偏好 */
+  font-size: 100%;
 }
 
 body {
@@ -12,13 +13,23 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   color: var(--radish-text-primary);
   font-size: var(--radish-font-base);
+  line-height: var(--radish-leading-base);
+  /* 字体平滑只在根节点设置一次，组件内不再重复 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.el-select-dropdown__item {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  font-size: var(--radish-font-xs);
-  color: var(--radish-text-primary);
+/* 可滚动浮层/面板滚动到边界时不要带动页面背景一起滚 */
+.el-dialog__body,
+.el-drawer__body,
+.el-message-box__content,
+.el-select-dropdown__wrap,
+.el-dropdown-menu,
+.dialog-body-wrapper {
+  overscroll-behavior: contain;
 }
+
+/* 下拉选项样式已收敛到 theme.css 统一定义 (避免此处后加载覆盖令牌值) */
 
 ::-webkit-scrollbar {
   width: 6px;
@@ -74,7 +85,7 @@ body {
   overflow-x: hidden;
   scrollbar-gutter: stable;
   /* 收起/展开宽度动画: el-aside 的 width 是行内样式直改, 必须在这里补过渡 */
-  transition: width 0.28s ease;
+  transition: width 0.28s var(--radish-ease-out);
 }
 
 /* 仅用 webkit 自定义滚动条: 常驻可见。
@@ -217,6 +228,14 @@ body {
 
 /* 尊重系统「减少动效」设置 */
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 
   .sk-bar,
   .sk-avatar {

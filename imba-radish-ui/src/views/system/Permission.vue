@@ -89,11 +89,11 @@
 
   <!-- 新增菜单弹窗 -->
   <permission-from-dialog v-model:visible="addDialogVisible" :is-add="true" v-if="addDialogVisible"
-    @submit="handleAddSubmit" />
+    :on-submit="handleAddSubmit" />
 
   <!-- 编辑菜单弹窗 -->
   <permission-from-dialog v-model:visible="editDialogVisible" :is-add="false" v-if="editDialogVisible"
-    :permission-id="permissionId" @submit="handleEditSubmit" />
+    :permission-id="permissionId" :on-submit="handleEditSubmit" />
 </template>
 
 <script lang="ts" setup>

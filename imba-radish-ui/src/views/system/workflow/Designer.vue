@@ -111,10 +111,10 @@
           </el-radio-group>
           <el-button size="small" :disabled="!currentKey" @click="handleExportFile">导出</el-button>
           <el-button size="small" :disabled="!currentKey" @click="handleImportFile">导入</el-button>
-          <el-button size="small" type="primary" :disabled="!currentKey" :loading="saving" @click="handleSave">
+          <el-button size="small" type="primary" :disabled="!currentKey || saving" :loading="saving" @click="handleSave">
             保存
           </el-button>
-          <el-button size="small" :disabled="!currentKey" :loading="publishing" @click="handlePublish">
+          <el-button size="small" :disabled="!currentKey || publishing" :loading="publishing" @click="handlePublish">
             发布
           </el-button>
         </div>
@@ -914,7 +914,7 @@ function buildDsl(): FlowDefinition {
 }
 
 async function handleSave() {
-  if (!currentKey.value) return
+  if (saving.value || !currentKey.value) return
   saving.value = true
   try {
     await saveDesignerDslApi({
@@ -928,7 +928,7 @@ async function handleSave() {
 }
 
 async function handlePublish() {
-  if (!currentKey.value) return
+  if (publishing.value || !currentKey.value) return
   if (dirty.value) {
     ElMessage.warning('有未保存的改动，请先保存再发布')
     return
@@ -1099,6 +1099,8 @@ onMounted(() => {
   flex: 1 1 auto;
   min-height: 80px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: var(--radish-space-1);
 }
 
 .process-item {
@@ -1116,8 +1118,10 @@ onMounted(() => {
   border-radius: var(--radish-radius-sm);
 }
 
-.process-item:hover {
-  background: var(--radish-fill);
+@media (hover: hover) {
+  .process-item:hover {
+    background: var(--radish-fill);
+  }
 }
 
 .process-item.is-active {
@@ -1172,9 +1176,11 @@ onMounted(() => {
   transition: background-color var(--radish-transition), border-color var(--radish-transition);
 }
 
-.palette-item:hover {
-  background: var(--radish-bg-card);
-  border-color: var(--radish-border);
+@media (hover: hover) {
+  .palette-item:hover {
+    background: var(--radish-bg-card);
+    border-color: var(--radish-border);
+  }
 }
 
 .palette-item:active {
@@ -1255,6 +1261,7 @@ onMounted(() => {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
   background-color: var(--radish-bg-page);
   background-image: radial-gradient(var(--radish-border) 1px, transparent 1px);
   background-size: 16px 16px;
@@ -1365,9 +1372,11 @@ onMounted(() => {
 }
 
 /* ---------- 状态 ---------- */
-.node-group:hover .node-gateway,
-.node-group:hover .node-task {
-  filter: drop-shadow(var(--radish-shadow-hover));
+@media (hover: hover) {
+  .node-group:hover .node-gateway,
+  .node-group:hover .node-task {
+    filter: drop-shadow(var(--radish-shadow-hover));
+  }
 }
 
 .node-group.is-active .node-event,
@@ -1408,13 +1417,15 @@ onMounted(() => {
   transition: opacity var(--radish-transition), fill var(--radish-transition);
 }
 
-.node-group:hover .node-port,
 .node-group.is-active .node-port {
   opacity: 1;
 }
 
-.node-group:hover .node-port {
-  fill: var(--node-color);
+@media (hover: hover) {
+  .node-group:hover .node-port {
+    opacity: 1;
+    fill: var(--node-color);
+  }
 }
 
 .edge-path {
@@ -1428,10 +1439,16 @@ onMounted(() => {
   fill: var(--radish-text-secondary);
 }
 
-.edge-path:hover,
 .edge-path.is-active {
   stroke: var(--radish-primary);
   stroke-width: 2;
+}
+
+@media (hover: hover) {
+  .edge-path:hover {
+    stroke: var(--radish-primary);
+    stroke-width: 2;
+  }
 }
 
 .edge-label {
@@ -1505,9 +1522,11 @@ onMounted(() => {
   transition: color var(--radish-transition), background-color var(--radish-transition);
 }
 
-.panel-toggle:hover {
-  color: var(--radish-primary);
-  background: var(--radish-fill);
+@media (hover: hover) {
+  .panel-toggle:hover {
+    color: var(--radish-primary);
+    background: var(--radish-fill);
+  }
 }
 
 .panel-toggle:focus-visible {
@@ -1526,6 +1545,7 @@ onMounted(() => {
   min-height: 0;
   padding: var(--radish-space-2) 0 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   color: var(--radish-text-secondary);
   scrollbar-width: none;
 }
@@ -1542,8 +1562,10 @@ onMounted(() => {
   transition: background-color var(--radish-transition);
 }
 
-.panel-rail--action:hover {
-  background: var(--radish-fill);
+@media (hover: hover) {
+  .panel-rail--action:hover {
+    background: var(--radish-fill);
+  }
 }
 
 .panel-rail--action:focus-visible {
@@ -1567,9 +1589,11 @@ onMounted(() => {
   transition: color var(--radish-transition), background-color var(--radish-transition);
 }
 
-.panel-rail-head:hover {
-  color: var(--radish-primary);
-  background: var(--radish-fill);
+@media (hover: hover) {
+  .panel-rail-head:hover {
+    color: var(--radish-primary);
+    background: var(--radish-fill);
+  }
 }
 
 .panel-rail-head:focus-visible {
@@ -1603,9 +1627,11 @@ onMounted(() => {
   transition: background-color var(--radish-transition), border-color var(--radish-transition);
 }
 
-.rail-palette-item:hover {
-  background: var(--radish-fill);
-  border-color: var(--radish-border-light);
+@media (hover: hover) {
+  .rail-palette-item:hover {
+    background: var(--radish-fill);
+    border-color: var(--radish-border-light);
+  }
 }
 
 .rail-palette-item:active {
@@ -1636,6 +1662,7 @@ onMounted(() => {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .props-section {

@@ -334,6 +334,12 @@ onMounted(refreshAll)
   font-weight: 600;
   color: var(--radish-text-primary);
   line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-sub,
+.count-text {
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-value.version {
@@ -400,8 +406,10 @@ onMounted(refreshAll)
   cursor: pointer;
 }
 
-.key-text.clickable:hover {
-  color: var(--radish-primary);
+@media (hover: hover) {
+  .key-text.clickable:hover {
+    color: var(--radish-primary);
+  }
 }
 
 .count-text {

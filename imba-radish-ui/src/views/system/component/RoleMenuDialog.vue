@@ -27,17 +27,18 @@
 import { ref, watch, nextTick } from 'vue'
 import { getAllMenuTreeApi, getAssignedMenuApi } from '@/api/menu'
 import type { GetMenuTreeVO } from '@/types/menu'
-import { SetMenusDTO } from '@/types/role';
 
 interface FatherParam {
   roleId?: string;
+  /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+  onSubmit?: (data: { roleId: string; menuIds: string[] }) => Promise<void> | void;
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
-  roleId: ''
+  roleId: '',
+  onSubmit: undefined
 })
 
-const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>({ default: false })
 
 const menuTree = ref<GetMenuTreeVO[]>([])
@@ -94,20 +95,20 @@ watch(
   { immediate: true }
 )
 
-const handleSubmit = () => {
+const handleSubmit = async () => {
   if (submitLoading.value) return
   const checkedKeys = menuTreeRef.value.getCheckedKeys() as string[]
   const halfCheckedKeys = menuTreeRef.value.getHalfCheckedKeys() as string[]
 
   const allSelected = [...new Set([...checkedKeys, ...halfCheckedKeys])]
 
-  const request: SetMenusDTO = {
+  const request = {
     roleId: props.roleId,
     menuIds: allSelected
   }
   submitLoading.value = true
   try {
-    emit('submit', request)
+    await props.onSubmit?.(request)
   } finally {
     submitLoading.value = false
   }

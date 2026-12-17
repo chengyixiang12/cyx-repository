@@ -61,11 +61,11 @@
 
   <!-- 新增部门弹窗 -->
   <dept-form-dialog v-model:visible="addDialogVisible" :is-add="true" v-if="addDialogVisible"
-    @submit="handleAddSubmit" />
+    :on-submit="handleAddSubmit" />
 
   <!-- 编辑部门弹窗 -->
   <dept-form-dialog v-model:visible="editDialogVisible" :is-add="false" v-if="editDialogVisible" :dept-id="deptId"
-    @submit="handleEditSubmit" />
+    :on-submit="handleEditSubmit" />
 </template>
 
 <script lang="ts" setup>

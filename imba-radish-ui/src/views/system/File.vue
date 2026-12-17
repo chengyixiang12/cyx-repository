@@ -288,20 +288,47 @@ const load = async () => {
     total.value = res.files?.total || 0
     breadcrumb.value = res.breadcrumb || []
     selectedKey.value = ''
-    // 图片类文件懒加载缩略图（签名 URL 有时效，只对图片取）
-    files.value.filter(file => IMAGE_SUFFIX.includes(suffixOf(file)) && !thumbMap[file.id])
-      .forEach(file => loadThumb(file.id))
+    // 列表先渲染完成，缩略图签名 URL 走异步队列在后台分批加载（签名 URL 有时效，只对图片取）
+    void loadThumbsAsync(files.value)
   } finally {
     loading.value = false
   }
 }
 
-const loadThumb = async (id: string) => {
+const loadThumb = async (id: string): Promise<void> => {
   try {
-    thumbMap[id] = (await getFileUrlApi(id, '1')).url
+    const url = (await getFileUrlApi(id, '1')).url
+    thumbMap[id] = url
   } catch {
     // 缩略图失败静默降级为类型图标
   }
+}
+
+/** 缩略图并发上限：避免一页几十张图片同时发请求把后端打满 */
+const THUMB_CONCURRENCY = 4
+/** 每次重新加载列表递增，旧批次的在途缩略图请求结果不再写入 */
+let thumbRunId = 0
+
+const loadThumbsAsync = async (list: FilesVO[]): Promise<void> => {
+  const runId = ++thumbRunId
+  const queue = list
+    .filter(file => IMAGE_SUFFIX.includes(suffixOf(file)) && !thumbMap[file.id])
+    .map(file => file.id)
+  if (queue.length === 0) return
+
+  const worker = async () => {
+    while (queue.length > 0) {
+      if (runId !== thumbRunId) return
+      const id = queue.shift()
+      if (!id) return
+      if (runId !== thumbRunId) return
+      await loadThumb(id)
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: Math.min(THUMB_CONCURRENCY, queue.length) }, () => worker())
+  )
 }
 
 const onThumbError = (id: string) => {
@@ -467,14 +494,23 @@ const confirmMove = async () => {
 
 // ==================== 预览与下载 ====================
 
+/** 预览请求令牌：快速连续打开不同文件时，丢弃旧请求的结果 */
+let previewSeq = 0
+
 const doPreview = async (file: FilesVO) => {
+  const seq = ++previewSeq
   preview.name = file.originalName
   preview.type = previewTypeOf(file)
+  // 先清空旧地址再异步取新签名 URL，避免弹窗打开瞬间闪出上一个文件的内容
+  preview.url = ''
   preview.visible = true
   try {
     // isInline=1：后端带 inline disposition，浏览器直接渲染而不是触发下载
-    preview.url = (await getFileUrlApi(file.id, '1')).url
+    const url = (await getFileUrlApi(file.id, '1')).url
+    if (seq !== previewSeq) return
+    preview.url = url
   } catch {
+    if (seq !== previewSeq) return
     // 拦截器已展示后端错误提示，这里只收起预览窗
     preview.visible = false
   }
@@ -542,6 +578,9 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  // 停止仍在排队的缩略图加载，并让在途预览请求失效
+  thumbRunId++
+  previewSeq++
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('scroll', onDocScroll, true)
 })
@@ -585,8 +624,10 @@ onBeforeUnmount(() => {
   color: var(--radish-text-regular);
 }
 
-.crumb:hover {
-  color: var(--radish-primary);
+@media (hover: hover) {
+  .crumb:hover {
+    color: var(--radish-primary);
+  }
 }
 
 .crumb.active {
@@ -628,12 +669,13 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: var(--radish-space-1);
   cursor: pointer;
-  transition: background var(--radish-transition), border-color var(--radish-transition);
-  user-select: none;
+  transition: background-color var(--radish-transition), border-color var(--radish-transition);
 }
 
-.item-card:hover {
-  background: var(--radish-fill);
+@media (hover: hover) {
+  .item-card:hover {
+    background: var(--radish-fill);
+  }
 }
 
 .item-card.selected {
@@ -658,6 +700,13 @@ onBeforeUnmount(() => {
   max-height: 72px;
   border-radius: var(--radish-radius-sm);
   object-fit: cover;
+  /* 内容图片统一 1px 纯黑/纯白描边，避免暗底或浅底边缘发虚 */
+  outline: 1px solid oklch(0% 0 0deg / 0.1);
+  outline-offset: -1px;
+}
+
+:global(html.dark) .thumb {
+  outline-color: oklch(100% 0 0deg / 0.1);
 }
 
 .type-icon {
@@ -763,18 +812,22 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.menu-item:hover {
-  background: var(--radish-primary-light-9);
-  color: var(--radish-primary);
+@media (hover: hover) {
+  .menu-item:hover {
+    background: var(--radish-primary-light-9);
+    color: var(--radish-primary);
+  }
 }
 
 .menu-item.danger {
   color: var(--radish-danger);
 }
 
-.menu-item.danger:hover {
-  background: var(--radish-danger-light);
-  color: var(--radish-danger);
+@media (hover: hover) {
+  .menu-item.danger:hover {
+    background: var(--radish-danger-light);
+    color: var(--radish-danger);
+  }
 }
 
 /* 预览 */
@@ -791,6 +844,12 @@ onBeforeUnmount(() => {
 .preview-media {
   max-width: 100%;
   max-height: 60vh;
+  outline: 1px solid oklch(0% 0 0deg / 0.1);
+  outline-offset: -1px;
+}
+
+:global(html.dark) .preview-media {
+  outline-color: oklch(100% 0 0deg / 0.1);
 }
 
 .preview-audio {

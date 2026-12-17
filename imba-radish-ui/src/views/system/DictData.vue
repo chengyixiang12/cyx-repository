@@ -78,10 +78,10 @@
 
   <!--新增弹窗-->
   <dict-data-form-dialog v-model:visible="addDialogVisible" :is-add="true" v-if="addDialogVisible"
-    @submit="handleAddSubmit" />
+    :on-submit="handleAddSubmit" />
   <!--编辑弹窗-->
   <dict-data-form-dialog v-model:visible="editDialogVisible" :is-add="false" :dict-data-id="dictDataId"
-    v-if="editDialogVisible" @submit="handleEditSubmit" />
+    v-if="editDialogVisible" :on-submit="handleEditSubmit" />
 </template>
 
 <script lang="ts" setup>

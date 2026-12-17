@@ -78,19 +78,19 @@
 
   <!-- 新增角色弹窗 -->
   <role-form-dialog v-model:visible="addDialogVisible" :is-add="true" v-if="addDialogVisible"
-    @submit="handleAddSubmit" />
+    :on-submit="handleAddSubmit" />
 
   <!-- 编辑角色弹窗 -->
   <role-form-dialog v-model:visible="editDialogVisible" :is-add="false" v-if="editDialogVisible" :role-id="roleId"
-    @submit="handleEditSubmit" />
+    :on-submit="handleEditSubmit" />
 
   <!--赋予权限弹窗-->
   <role-permission-dialog v-model="assignPermissionVisible" :role-id="roleId" v-if="assignPermissionVisible"
-    @submit="handleAssignPermissionSubmit" />
+    :on-submit="handleAssignPermissionSubmit" />
 
   <!--赋予菜单弹窗-->
   <role-menu-dialog v-model="assignMenuVisible" :role-id="roleId" v-if="assignMenuVisible"
-    @submit="handleAssignMenuSubmit" />
+    :on-submit="handleAssignMenuSubmit" />
 </template>
 
 <script lang="ts" setup>

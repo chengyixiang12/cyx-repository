@@ -48,14 +48,16 @@ import { getPermissionApi } from '@/api/permission';
 interface FatherParam {
   isAdd?: boolean;
   permissionId?: string;
+  /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
+  onSubmit?: (data: any) => Promise<void> | void;
 }
 
 const props = withDefaults(defineProps<FatherParam>(), {
   isAdd: false,
   permissionId: '',
+  onSubmit: undefined,
 })
 
-const emit = defineEmits(['submit'])
 const visible = defineModel<boolean>('visible', { default: false })
 
 const formRef = ref<FormInstance>()
@@ -83,11 +85,11 @@ const handleClose = () => {
 // 提交表单
 const submitForm = async () => {
   if (submitLoading.value) return
-  const valid = await formRef.value?.validate()
-  if (!valid) return
   submitLoading.value = true
   try {
-    emit('submit', formData.value)
+    const valid = await formRef.value?.validate().catch(() => false)
+    if (!valid) return
+    await props.onSubmit?.(formData.value)
   } finally {
     submitLoading.value = false
   }
