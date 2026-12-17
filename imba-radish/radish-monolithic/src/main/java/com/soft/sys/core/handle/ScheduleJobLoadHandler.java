@@ -13,6 +13,7 @@ import com.soft.sys.service.SysScheduleRecordService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.NonNull;
 import org.quartz.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -41,7 +42,7 @@ public class ScheduleJobLoadHandler implements CommandLineRunner {
     private final Scheduler scheduler;
 
     @Override
-    public void run(String... args) throws Exception {
+    public void run(String @NonNull ... args) throws Exception {
         log.info("加载定时任务");
         Date startTime = new Date();
         Date endTime = null;
