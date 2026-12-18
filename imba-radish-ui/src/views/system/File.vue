@@ -176,8 +176,6 @@ import {
 import { setUploadFolderId, useUploadTasks } from '@/composables/useUploadTasks'
 import type { FilesVO, FolderTreeNodeVO, FolderVO } from '@/types/file'
 
-const PAGE_SIZE_DEFAULT = 20
-
 const { openPicker, successVersion } = useUploadTasks()
 
 const loading = ref(false)
@@ -191,7 +189,7 @@ const keyword = ref('')
 const searchedKeyword = ref('')
 const searching = computed(() => searchedKeyword.value !== '')
 const page = ref(1)
-const pageSize = ref(PAGE_SIZE_DEFAULT)
+const pageSize = ref(20)
 
 const selectedKey = ref('')
 const thumbMap = reactive<Record<string, string>>({})
