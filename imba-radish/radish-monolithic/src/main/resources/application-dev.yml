@@ -14,11 +14,11 @@ spring:
           password: ${DATASOURCE_PASSWORD_MYSQL_MASTER}
           url: ${DATASOURCE_URL_MYSQL_MASTER}
           driver-class-name: com.mysql.cj.jdbc.Driver
-        slave:
-          username: ${DATASOURCE_USERNAME_MYSQL_SLAVE}
-          password: ${DATASOURCE_PASSWORD_MYSQL_SLAVE}
-          url: ${DATASOURCE_URL_MYSQL_SLAVE}
-          driver-class-name: org.postgresql.Driver
+#        slave:
+#          username: ${DATASOURCE_USERNAME_MYSQL_SLAVE}
+#          password: ${DATASOURCE_PASSWORD_MYSQL_SLAVE}
+#          url: ${DATASOURCE_URL_MYSQL_SLAVE}
+#          driver-class-name: org.postgresql.Driver
       hikari:
         # 连接池最大连接数
         maximum-pool-size: 10

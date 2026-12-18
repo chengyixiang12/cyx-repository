@@ -14,6 +14,7 @@ public enum LogModuleEnum {
     AUTHORIZATION("鉴权"),
     MESSAGE_QUEUE("消息队列"),
     DEPT("部门"),
+    REGION("行政区划"),
     DICT_DATA("字典数据"),
     DICT_TYPE("字典类型"),
     FILE("文件"),

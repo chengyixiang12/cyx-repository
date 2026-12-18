@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft.sys.mapper.SysRegionMapper">
+
+    <select id="getRegionList" resultType="RegionTreeVO">
+        SELECT
+            r.id,
+            r.parent_id AS parentId,
+            r.code,
+            r.name,
+            r.short_name AS shortName,
+            r.level,
+            r.sort_order AS sortOrder,
+            r.status
+        FROM sys_region r
+        WHERE r.del_flag = 0
+        <if test="maxLevel != null">
+            AND r.level &lt;= #{maxLevel}
+        </if>
+        ORDER BY r.level, r.sort_order, r.code
+    </select>
+
+    <select id="getChildren" resultType="RegionTreeVO">
+        SELECT
+            r.id,
+            r.parent_id AS parentId,
+            r.code,
+            r.name,
+            r.short_name AS shortName,
+            r.level,
+            r.sort_order AS sortOrder,
+            r.status,
+            r.update_time AS updateTime,
+            (r.level &lt; 5) AS hasChildren
+        FROM sys_region r
+        WHERE r.del_flag = 0
+        <choose>
+            <when test="parentId != null">
+                AND r.parent_id = #{parentId}
+            </when>
+            <otherwise>
+                AND r.parent_id IS NULL
+            </otherwise>
+        </choose>
+        ORDER BY r.sort_order, r.code
+    </select>
+
+    <select id="getRegion" resultType="RegionVO">
+        SELECT
+            r.id,
+            r.parent_id AS parentId,
+            r.code,
+            r.name,
+            r.short_name AS shortName,
+            r.level,
+            r.longitude,
+            r.latitude,
+            r.sort_order AS sortOrder,
+            r.status,
+            r.remark,
+            r.update_time AS updateTime,
+            p.code AS parentCode,
+            p.name AS parentName
+        FROM sys_region r
+        LEFT JOIN sys_region p ON r.parent_id = p.id AND p.del_flag = 0
+        WHERE r.del_flag = 0
+          AND r.id = #{id}
+    </select>
+
+    <select id="getRegions" resultType="RegionVO">
+        SELECT
+            r.id,
+            r.parent_id AS parentId,
+            r.code,
+            r.name,
+            r.short_name AS shortName,
+            r.level,
+            r.longitude,
+            r.latitude,
+            r.sort_order AS sortOrder,
+            r.status,
+            r.remark,
+            r.update_time AS updateTime,
+            p.code AS parentCode,
+            p.name AS parentName
+        FROM sys_region r
+        LEFT JOIN sys_region p ON r.parent_id = p.id AND p.del_flag = 0
+        WHERE r.del_flag = 0
+        <if test="request.keyword != null and request.keyword != ''">
+            AND (r.code LIKE CONCAT('%', #{request.keyword}, '%')
+                 OR r.name LIKE CONCAT('%', #{request.keyword}, '%')
+                 OR r.short_name LIKE CONCAT('%', #{request.keyword}, '%'))
+        </if>
+        <if test="request.level != null">
+            AND r.level = #{request.level}
+        </if>
+        <if test="request.status != null">
+            AND r.status = #{request.status}
+        </if>
+        ORDER BY r.level, r.sort_order, r.code
+    </select>
+
+    <select id="getChildRegionIds" resultType="java.lang.Long">
+        SELECT r.id
+        FROM sys_region r
+        WHERE r.del_flag = 0
+          AND r.parent_id IN
+        <foreach collection="regionIds" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="getMaxLevel" resultType="java.lang.Integer">
+        SELECT MAX(r.level)
+        FROM sys_region r
+        WHERE r.del_flag = 0
+          AND r.id IN
+        <foreach collection="ids" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <update id="updateLevelOffset">
+        UPDATE sys_region
+        SET level = level + #{offset},
+            update_time = NOW()
+        WHERE del_flag = 0
+          AND id IN
+        <foreach collection="ids" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </update>
+</mapper>

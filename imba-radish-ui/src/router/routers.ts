@@ -246,7 +246,11 @@ export function resetDynamicRoutes() {
 }
 
 // -------------------- 8. 全局导航守卫 --------------------
-router.beforeEach(async (to, _from, next) => {
+// 采用 Vue Router 4 的「返回值」风格守卫：不要声明 next 参数。
+// 一旦声明了 next（函数长度 > 2），async 守卫 resolve 时若未手动调用 next()，
+// vue-router 会抛 "The next callback was never called" + "Invalid navigation guard"，
+// 导致导航失败、页面白屏（刷新动态路由页面时必现）。return location / true 由框架统一接管。
+router.beforeEach(async (to) => {
   // 统一的 token 获取函数（可替换为 store）
   const getToken = () => sessionStorage.getItem('Authorization')
   const token = getToken()
@@ -257,17 +261,14 @@ router.beforeEach(async (to, _from, next) => {
     // 已登录访问登录页 → 回首页；但动态路由尚未加载时不能让守卫空转，
     // 否则「菜单加载失败 → /login → /」会互相弹跳，表现为页面反复刷新、token 被清空。
     if (to.path === '/login' && token && dynamicRoutesAdded) {
-      next('/')
-      return
+      return '/'
     }
-    next()
-    return
+    return true
   }
 
   // 非白名单需认证
   if (to.meta.requiresAuth !== false && !token) {
-    next(`/login?redirect=${encodeURIComponent(to.fullPath)}&error=unauthorized`)
-    return
+    return { path: '/login', query: { redirect: encodeURIComponent(to.fullPath), error: 'unauthorized' } }
   }
 
   // 已登录且未加载动态路由 → 开始加载
@@ -285,27 +286,23 @@ router.beforeEach(async (to, _from, next) => {
       // 认证失效（401/10003/10005/10006）已由请求拦截器 clearCache 并跳转登录页，
       // 这里只处理「有 token 但拿不到菜单」的情况，避免和拦截器重复跳转导致循环。
       if (!getToken()) {
-        next({ path: '/login', query: { error: 'unauthorized' }, replace: true })
-        return
+        return { path: '/login', query: { error: 'unauthorized' }, replace: true }
       }
       showMessage('菜单加载失败，请重新登录', 'error')
       resetDynamicRoutes()
       sessionStorage.removeItem('Authorization')
-      next({ path: '/login', query: { error: 'route_load_failed' }, replace: true })
-      return
+      return { path: '/login', query: { error: 'route_load_failed' }, replace: true }
     }
 
     // 菜单加载完成，放行导航：
-    // - 若 to 被预解析成 404 兜底（动态菜单路由），必须用 path 重新导航，
-    //   不能展开 to（带 name 会被 vue-router 按 name 命中 404）。用 return location
-    //   让 vue-router 接管重定向链，避免手动 next 与并发导航叠加导致竞态。
-    // - 若 to 本身能正常匹配（如 '/dashboard' 静态路由），直接 next() 放行即可。
+    // - 若 to 被预解析成 404 兜底（刷新动态菜单路由时必然如此），必须按 path 重新导航一次，
+    //   让 vue-router 用「刚注册好的动态路由」重新解析目标；不能展开 to（带 name 会按 name 命中 404）。
+    // - 若 to 本身能正常匹配（如 '/dashboard' 静态路由），直接 true 放行即可，
     //   对静态路由再做一次重定向到相同 path，正是"URL 已变但组件未切换"的来源。
     if (to.name === '404') {
       return { path: to.path, query: to.query, hash: to.hash, replace: true }
     }
-    next()
-    return
+    return true
   }
 
   // 命中兜底 404：说明该路径没有被任何菜单路由覆盖
@@ -313,12 +310,11 @@ router.beforeEach(async (to, _from, next) => {
     console.warn(`路由匹配失败，跳转 404：${to.path}`)
     showMessage('未找到该页面', 'warning')
     // 用具体路径跳转，避免按 name 解析通配路由时丢失 path 参数
-    next({ path: '/404', replace: true })
-    return
+    return { path: '/404', replace: true }
   }
 
   // 其他情况放行
-  next()
+  return true
 })
 
 // -------------------- 9. 登录/注册/忘记密码等页面固定亮色 --------------------
