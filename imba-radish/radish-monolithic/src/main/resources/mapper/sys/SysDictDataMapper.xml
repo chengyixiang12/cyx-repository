@@ -22,6 +22,7 @@
         <if test="request.status != null">
             AND sdd.status = #{request.status}
         </if>
+        ORDER BY sdd.sort_order
     </select>
     <select id="getDictData" parameterType="java.lang.Long" resultType="DictDataVO">
         SELECT

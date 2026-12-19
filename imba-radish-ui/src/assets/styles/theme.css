@@ -93,6 +93,18 @@
   --radish-deco-purple: var(--radish-purple-light);
   --radish-deco-teal: #4ECDC4;   /* 登录/注册页装饰浅紫 */
 
+  /* ---------- 开关 (Switch) ---------- */
+  --radish-switch-off: #D5DBE6;            /* 关闭态轨道: 中性灰 */
+  --radish-switch-off-hover: #C4CCDB;
+  --radish-switch-off-text: #566273;       /* 关闭态内嵌文字 */
+  --radish-switch-on: var(--radish-primary); /* 开启态轨道: 主色 */
+  --radish-switch-on-hover: var(--radish-primary-dark-2);
+  --radish-switch-on-text: #FFFFFF;
+  --radish-switch-on-shadow: 0 2px 6px rgba(79, 110, 242, 0.32);
+  --radish-switch-knob: #FFFFFF;
+  --radish-switch-knob-shadow: 0 1px 2px rgba(31, 45, 61, 0.24), 0 1px 1px rgba(31, 45, 61, 0.12);
+  --radish-switch-track-shadow: inset 0 1px 2px rgba(31, 45, 61, 0.10);
+
   /* ---------- 组件健康状态胶囊 (系统监控) ---------- */
   --radish-status-up-bg: #EAF3DE;
   --radish-status-up-text: #3B6D11;
@@ -202,6 +214,17 @@ html.dark {
   --radish-scrollbar: #3C485B;
   --radish-scrollbar-hover: #536178;
   --radish-scrollbar-active: #6B7890;
+
+  --radish-switch-off: #39465A;
+  --radish-switch-off-hover: #47556C;
+  --radish-switch-off-text: #B8C2D1;
+  --radish-switch-on: var(--radish-primary);
+  --radish-switch-on-hover: var(--radish-primary-dark-2);
+  --radish-switch-on-text: #FFFFFF;
+  --radish-switch-on-shadow: 0 2px 8px rgba(108, 140, 255, 0.35);
+  --radish-switch-knob: #F2F6FC;
+  --radish-switch-knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --radish-switch-track-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32);
 
   --radish-status-up-bg: #1F3527;
   --radish-status-up-text: #86D99A;
@@ -388,10 +411,104 @@ html.theme-switching *::after {
   font-weight: 600;
 }
 
-/* 开关: 开启绿 / 关闭红, 全站统一, 组件上不要再写 active-color */
+/* 开关: 胶囊轨道 + 悬浮白色圆钮, 开启主色 / 关闭中性灰, 全站统一
+   组件上不要再写 active-color; 全局 small 尺寸的轨道过窄放不下内嵌文字,
+   这里统一放大轨道/圆钮, 并保证 inline-prompt 的两字文案完整居中 */
 .el-switch {
-  --el-switch-on-color: var(--radish-success);
-  --el-switch-off-color: var(--radish-danger);
+  --el-switch-on-color: var(--radish-switch-on);
+  --el-switch-off-color: var(--radish-switch-off);
+  height: 22px;
+  line-height: 22px;
+  vertical-align: middle;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.el-switch .el-switch__core {
+  min-width: 40px;
+  height: 22px;
+  border: none;
+  border-radius: var(--radish-radius-round);
+  background-color: var(--radish-switch-off);
+  box-shadow: var(--radish-switch-track-shadow);
+  transition: background-color var(--radish-transition), box-shadow var(--radish-transition);
+}
+
+/* 带内嵌文字 (inline-prompt) 时轨道加宽, 两字文案左右各有富余 */
+.el-switch .el-switch__core:has(.el-switch__inner) {
+  min-width: 52px;
+}
+
+.el-switch.is-checked .el-switch__core {
+  background-color: var(--radish-switch-on);
+  border-color: transparent;
+  box-shadow: var(--radish-switch-on-shadow);
+}
+
+.el-switch .el-switch__core .el-switch__action {
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background-color: var(--radish-switch-knob);
+  color: var(--radish-switch-on);
+  box-shadow: var(--radish-switch-knob-shadow);
+  transition: left 0.25s cubic-bezier(0.34, 1.25, 0.64, 1), box-shadow var(--radish-transition);
+}
+
+.el-switch.is-checked .el-switch__core .el-switch__action {
+  left: calc(100% - 20px);
+}
+
+.el-switch .el-switch__core .el-switch__inner {
+  height: 18px;
+  padding: 0 4px 0 22px;
+  transition: padding var(--radish-transition);
+}
+
+.el-switch.is-checked .el-switch__core .el-switch__inner {
+  padding: 0 22px 0 4px;
+}
+
+.el-switch .el-switch__core .el-switch__inner .is-text {
+  font-size: var(--radish-font-xs);
+  font-weight: var(--radish-weight-medium);
+  line-height: 1;
+  color: var(--radish-switch-off-text);
+}
+
+.el-switch.is-checked .el-switch__core .el-switch__inner .is-text {
+  color: var(--radish-switch-on-text);
+}
+
+@media (hover: hover) {
+  .el-switch:not(.is-disabled):hover .el-switch__core {
+    background-color: var(--radish-switch-off-hover);
+  }
+  .el-switch.is-checked:not(.is-disabled):hover .el-switch__core {
+    background-color: var(--radish-switch-on-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .el-switch:not(.is-disabled):active .el-switch__action {
+    transform: scale(0.9);
+  }
+}
+
+.el-switch__input:focus-visible ~ .el-switch__core {
+  outline: 2px solid var(--radish-primary-light-5);
+  outline-offset: 2px;
+}
+
+.el-switch.is-disabled {
+  opacity: 0.55;
+}
+
+/* 非内嵌文字模式: 两侧标签走主题色 */
+.el-switch .el-switch__label {
+  color: var(--radish-text-secondary);
+}
+.el-switch .el-switch__label.is-active {
+  color: var(--radish-primary);
 }
 
 /* 下拉菜单 / 气泡: 阴影柔和 */
@@ -558,7 +675,9 @@ html.theme-switching *::after {
 .el-message[class*='el-message--'] {
   --el-message-bg-color: var(--radish-bg-card);
   --el-message-border-color: transparent;
-  min-width: 240px;
+  /* 贴合内容宽度, 消除短文案时两侧多余的白色空余; 图标 + 文案整体居中 */
+  width: max-content;
+  justify-content: center;
   border-radius: var(--radish-radius-lg);
   box-shadow: var(--radish-shadow-pop);
   gap: var(--radish-space-3);
@@ -569,6 +688,7 @@ html.theme-switching *::after {
   font-size: var(--radish-font-base);
   font-weight: var(--radish-weight-medium);
   line-height: var(--radish-leading-base);
+  text-align: center;
 }
 .el-message .el-message__icon {
   display: inline-flex;

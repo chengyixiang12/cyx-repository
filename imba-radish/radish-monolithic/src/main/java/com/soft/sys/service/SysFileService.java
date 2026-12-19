@@ -42,6 +42,11 @@ public interface SysFileService extends IService<SysFile> {
     void renameFolder(Long id, String name);
 
     /**
+     * 重命名文件：仅更新源文件名及后缀，不改对象存储的 key（物理文件不变）
+     */
+    void renameFile(Long id, String name);
+
+    /**
      * 删除文件夹（非空禁删：存在子文件夹或直属文件时拒绝）
      */
     void deleteFolder(Long id);

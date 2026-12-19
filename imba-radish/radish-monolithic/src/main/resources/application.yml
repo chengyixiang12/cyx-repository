@@ -108,6 +108,8 @@ knife4j:
 web-client:
   response-timeout: 30
   connect-timeout: 10000
+  # 响应体最大缓冲大小(MB)，默认10
+  max-in-memory-size: 10
   pool:
     max-connection: 100
     pending-acquire-timeout: 30

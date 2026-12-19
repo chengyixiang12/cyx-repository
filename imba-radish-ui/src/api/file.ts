@@ -80,6 +80,15 @@ export async function deleteFileApi(id: string): Promise<void> {
 }
 
 /**
+ * 重命名文件（仅改显示名，物理文件不变）
+ * @param id 文件主键
+ * @param name 新文件名
+ */
+export async function renameFileApi(id: string, name: string): Promise<void> {
+  await put('/file/rename', null, { flag: true, params: { id, name } })
+}
+
+/**
  * 下载文件
  * @param id 文件主键
  * @param silent 静默模式：失败时不弹全局错误提示（用于头像等背景加载场景）

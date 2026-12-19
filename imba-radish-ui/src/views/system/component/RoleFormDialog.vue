@@ -20,13 +20,13 @@
         </el-form-item>
 
         <el-form-item label="默认角色" prop="isDefault">
-          <el-switch v-model="formData.isDefault" :active-value="1" :inactive-value="0" active-color="#13ce66"
-            inactive-color="#ff4949" />
+          <el-switch v-model="formData.isDefault" :active-value="1" :inactive-value="0" active-text="是"
+            inactive-text="否" inline-prompt />
         </el-form-item>
 
         <el-form-item label="固定角色" prop="fixRole">
-          <el-switch v-model="formData.fixRole" :active-value="1" :inactive-value="0" active-color="#13ce66"
-            inactive-color="#ff4949" />
+          <el-switch v-model="formData.fixRole" :active-value="1" :inactive-value="0" active-text="是"
+            inactive-text="否" inline-prompt />
         </el-form-item>
 
         <el-form-item label="排序" prop="sortOrder">

@@ -309,6 +309,20 @@ public class SysFileController {
         return R.ok("重命名成功");
     }
 
+    @SysLog(value = "重命名文件", module = LogModuleEnum.FILE)
+    @PreAuthorize(value = "@cps.hasPermission('sys_file_rename')")
+    @PutMapping(value = "/rename")
+    @Operation(summary = "重命名文件")
+    @Parameters({
+            @Parameter(name = "id", description = "文件主键", required = true),
+            @Parameter(name = "name", description = "新文件名", required = true)
+    })
+    public R<Object> renameFile(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id,
+                                @RequestParam(value = "name") @NotBlank(message = "文件名不能为空") String name) {
+        sysFileService.renameFile(id, name);
+        return R.ok("重命名成功");
+    }
+
     @SysLog(value = "删除文件夹", module = LogModuleEnum.FILE)
     @PreAuthorize(value = "@cps.hasPermission('sys_folder_del')")
     @DeleteMapping(value = "/folder")

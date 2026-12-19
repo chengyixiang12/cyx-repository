@@ -195,4 +195,17 @@ onMounted(async () => {
   line-height: 1.5;
   margin-top: var(--radish-space-1);
 }
+
+/* 仅本弹窗: 加大表单各行上下间距。
+   全局 .scrollable-form .el-form-item 被所有弹窗共用, 不能改, 这里局部覆盖。 */
+.scrollable-form :deep(.el-form-item) {
+  margin-bottom: var(--radish-space-6);
+}
+.scrollable-form :deep(.el-form-item:last-child) {
+  margin-bottom: 0;
+}
+/* 双列 el-row 内的 form-item 命中 :last-child 被清零, 行间实际没有间距, 这里补上 */
+.scrollable-form :deep(.el-row) {
+  margin-bottom: var(--radish-space-6);
+}
 </style>

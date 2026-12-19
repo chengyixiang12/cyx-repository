@@ -40,7 +40,8 @@
       <el-table-column prop="sortOrder" label="排序" width="70" align="center" />
       <el-table-column label="业务状态" width="90" align="center">
         <template #default="{ row }">
-          <el-switch :model-value="row.status === 1" @change="handleToggleStatus(row)" />
+          <el-switch :model-value="row.status === 1" active-text="启用" inactive-text="停用" inline-prompt
+            @change="handleToggleStatus(row)" />
         </template>
       </el-table-column>
       <el-table-column label="引擎状态" width="100" align="center">

@@ -68,7 +68,7 @@ const formData = ref<GetPermissionVO>({
     code: '',
     description: '',
     status: '1',
-    type: ''
+    type: '2'
 })
 
 const rules: FormRules = {

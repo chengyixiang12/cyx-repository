@@ -39,14 +39,14 @@
         <el-table-column prop="value" align="center" label="值" />
         <el-table-column prop="isDefault" label="默认" min-width="80" align="center">
           <template #default="scope">
-            <el-switch v-model="scope.row.isDefault" :active-value="1" :inactive-value="0"
-              @change="setDefault(scope.row)" />
+            <el-switch v-model="scope.row.isDefault" :active-value="1" :inactive-value="0" active-text="是"
+              inactive-text="否" inline-prompt @change="setDefault(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态" min-width="80" align="center">
           <template #default="scope">
-            <el-switch v-model="scope.row.status" :active-value="1" :inactive-value="0"
-              @change="changeStatus(scope.row)" />
+            <el-switch v-model="scope.row.status" :active-value="1" :inactive-value="0" active-text="启用"
+              inactive-text="停用" inline-prompt @change="changeStatus(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="sortOrder" label="排序" min-width="80" align="center" sortable />

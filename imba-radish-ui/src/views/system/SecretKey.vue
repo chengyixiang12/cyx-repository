@@ -99,7 +99,8 @@ import type { GetSecretKeyListDTO, SysSecretKeyVO, GenerateKeyDTO } from '@/type
 import { SECRET_TYPE_MAP, SECRET_TYPE_OPTIONS } from '@/types/secretKey'
 import type { FormInstance, FormRules } from 'element-plus'
 
-const loading = ref(false)
+// 首帧即进入骨架态, 避免空数据先闪出「暂无数据」再切骨架 (骨架条件: loading && count===0)
+const loading = ref(true)
 const keyList = ref<SysSecretKeyVO[]>([])
 const total = ref(0)
 const dialogVisible = ref(false)

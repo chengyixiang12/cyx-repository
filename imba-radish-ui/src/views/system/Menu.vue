@@ -42,14 +42,14 @@
         <el-table-column prop="sortOrder" align="center" label="排序" min-width="65" sortable />
         <el-table-column prop="status" label="菜单状态" align="center" min-width="80">
           <template #default="scope">
-            <el-switch v-model="scope.row.status" :active-value="'1'" :inactive-value="'0'" active-color="#13ce66"
-              inactive-color="#ff4949" @change="handleStatusChange(scope.row)" />
+            <el-switch v-model="scope.row.status" :active-value="'1'" :inactive-value="'0'" active-text="启用"
+              inactive-text="停用" inline-prompt @change="handleStatusChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="visible" label="显示状态" align="center" min-width="80">
           <template #default="scope">
-            <el-switch v-model="scope.row.visible" :active-value="'1'" :inactive-value="'0'" active-color="#13ce66"
-              inactive-color="#ff4949" @change="handleVisibleChange(scope.row)" />
+            <el-switch v-model="scope.row.visible" :active-value="'1'" :inactive-value="'0'" active-text="显示"
+              inactive-text="隐藏" inline-prompt @change="handleVisibleChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="quickEntryFlag" label="快捷入口" align="center" min-width="80">

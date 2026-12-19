@@ -31,17 +31,20 @@
         <el-table-column prop="sortOrder" align="center" label="排序" min-width="70" sortable />
         <el-table-column prop="status" label="状态" align="center" min-width="80">
           <template #default="scope">
-            <el-switch v-model="scope.row.status" :active-value="1" :inactive-value="0" @change="handleStatusChange(scope.row)" />
+            <el-switch v-model="scope.row.status" :active-value="1" :inactive-value="0" active-text="启用"
+              inactive-text="停用" inline-prompt @change="handleStatusChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="isDefault" label="默认角色" align="center" min-width="80">
           <template #default="scope">
-            <el-switch v-model="scope.row.isDefault" :active-value="1" :inactive-value="0" @change="handleIsDefaultChange(scope.row)" />
+            <el-switch v-model="scope.row.isDefault" :active-value="1" :inactive-value="0" active-text="是"
+              inactive-text="否" inline-prompt @change="handleIsDefaultChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column prop="fixRole" label="固定角色" align="center" min-width="80">
           <template #default="scope">
-            <el-switch v-model="scope.row.fixRole" :active-value="1" :inactive-value="0" @change="handleFixRoleChange(scope.row)" />
+            <el-switch v-model="scope.row.fixRole" :active-value="1" :inactive-value="0" active-text="是"
+              inactive-text="否" inline-prompt @change="handleFixRoleChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column label="操作" min-width="240" align="center">

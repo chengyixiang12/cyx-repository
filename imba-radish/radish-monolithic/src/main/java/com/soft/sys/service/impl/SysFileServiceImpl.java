@@ -398,6 +398,35 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile>
     }
 
     @Override
+    public void renameFile(Long id, String name) {
+        SysFile file = sysFileMapper.selectById(id);
+        if (file == null) {
+            throw new GlobalException("文件不存在或已被删除");
+        }
+        // 与上传同规则清洗：去路径、去控制字符、限长，防止重命名写入非法文件名
+        String newName = FileNameUtil.sanitize(name);
+        // 扩展名不可修改：始终沿用数据库里该文件原有的后缀
+        String oldSuffix = file.getFileSuffix() == null ? "" : file.getFileSuffix();
+        String inputSuffix = FileNameUtil.suffixOf(newName);
+        // 用户显式输入了不同的扩展名时明确拒绝，避免出现「输入 A 却存成 B」的困惑
+        if (!inputSuffix.isEmpty() && !inputSuffix.equalsIgnoreCase(oldSuffix)) {
+            throw new GlobalException("不允许修改文件扩展名");
+        }
+        // 取主文件名部分（去掉用户可能附带的扩展名）
+        String baseName = inputSuffix.isEmpty()
+                ? newName
+                : newName.substring(0, newName.length() - inputSuffix.length());
+        if (baseName.isBlank()) {
+            throw new GlobalException("文件名不能为空");
+        }
+        // 重组：新主文件名 + 原扩展名；file_suffix 保持原值不动，物理对象 key 也不变
+        SysFile update = new SysFile();
+        update.setId(id);
+        update.setOriginalName(baseName + oldSuffix);
+        sysFileMapper.updateById(update);
+    }
+
+    @Override
     public void deleteFolder(Long id) {
         if (BaseConstant.SYSTEM_FOLDER_ID.equals(id)) {
             throw new GlobalException("系统文件夹不允许删除");

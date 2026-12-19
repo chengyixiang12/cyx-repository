@@ -109,6 +109,9 @@
           <div class="menu-item" @click="menuDetail">
             <el-icon><InfoFilled /></el-icon><span>查看详情</span>
           </div>
+          <div class="menu-item" @click="menuRenameFile">
+            <el-icon><EditPen /></el-icon><span>重命名</span>
+          </div>
           <div class="menu-item" @click="menuMoveFile">
             <el-icon><Position /></el-icon><span>移动到…</span>
           </div>
@@ -171,7 +174,7 @@ import { showMessage } from '@/utils/message'
 import { download } from '@/utils/download'
 import {
   addFolderApi, deleteFileApi, deleteFolderApi, downloadFileApi, getFileListApi,
-  getFileUrlApi, getFolderTreeApi, moveFileApi, renameFolderApi
+  getFileUrlApi, getFolderTreeApi, moveFileApi, renameFolderApi, renameFileApi
 } from '@/api/file'
 import { setUploadFolderId, useUploadTasks } from '@/composables/useUploadTasks'
 import type { FilesVO, FolderTreeNodeVO, FolderVO } from '@/types/file'
@@ -390,7 +393,7 @@ const openFile = (file: FilesVO) => {
 const openMenu = (event: MouseEvent, type: 'folder' | 'file', data: FolderVO | FilesVO) => {
   selectedKey.value = (type === 'folder' ? 'f-' : 'p-') + data.id
   const menuWidth = 160
-  const menuHeight = type === 'folder' ? 130 : 215
+  const menuHeight = type === 'folder' ? 130 : 250
   menu.type = type
   menu.folder = type === 'folder' ? data as FolderVO : null
   menu.file = type === 'file' ? data as FilesVO : null
@@ -446,6 +449,36 @@ const menuDetail = () => {
   if (!file) return
   detail.data = file
   detail.visible = true
+}
+
+const menuRenameFile = async () => {
+  const file = menu.file
+  closeMenu()
+  if (!file) return
+  // 扩展名不可修改：输入框只显示主文件名，用户只改主名
+  const dot = file.originalName.lastIndexOf('.')
+  const baseName = dot > 0 ? file.originalName.slice(0, dot) : file.originalName
+  const suffix = dot > 0 ? file.originalName.slice(dot) : ''
+  const name = await promptText(
+    '重命名文件',
+    suffix ? `请输入新文件名（扩展名「${suffix}」不可修改）` : '请输入新文件名',
+    baseName,
+    (value) => {
+      const vDot = value.lastIndexOf('.')
+      const vSuffix = vDot > 0 ? value.slice(vDot) : ''
+      if (vSuffix && vSuffix.toLowerCase() !== suffix.toLowerCase()) {
+        return `扩展名不可修改，请保持「${suffix || '无扩展名'}」`
+      }
+      return true
+    }
+  )
+  if (!name) return
+  // 去掉用户可能附带的扩展名后与主名比较，没改动则跳过请求
+  const typedDot = name.lastIndexOf('.')
+  const typedBase = typedDot > 0 ? name.slice(0, typedDot) : name
+  if (!typedBase || typedBase === baseName) return
+  await renameFileApi(file.id, name)
+  load()
 }
 
 const menuDeleteFile = async () => {
@@ -533,13 +566,19 @@ const downloadFile = async (file: FilesVO) => {
 
 // ==================== 通用交互工具 ====================
 
-const promptText = (title: string, placeholder: string, inputValue = ''): Promise<string | null> => {
+const promptText = (
+  title: string,
+  placeholder: string,
+  inputValue = '',
+  inputValidator?: (value: string) => boolean | string
+): Promise<string | null> => {
   return ElMessageBox.prompt(placeholder, title, {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     inputValue,
     inputPattern: /\S+/,
-    inputErrorMessage: '名称不能为空'
+    inputErrorMessage: '名称不能为空',
+    ...(inputValidator ? { inputValidator } : {})
   }).then(({ value }) => value).catch(() => null)
 }
 

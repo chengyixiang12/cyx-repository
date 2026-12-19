@@ -349,7 +349,8 @@
             <el-input v-model="selectedEdge.condition" placeholder="如 amount > 5000" @input="dirty = true" />
           </el-form-item>
           <el-form-item label="默认分支（条件都不匹配时走这条）">
-            <el-switch v-model="selectedEdge.defaultBranch" @change="dirty = true" />
+            <el-switch v-model="selectedEdge.defaultBranch" active-text="是" inactive-text="否" inline-prompt
+              @change="dirty = true" />
           </el-form-item>
         </el-form>
 

@@ -32,8 +32,8 @@
         <el-table-column prop="scheduleType" align="center" label="调度类型" show-overflow-tooltip />
         <el-table-column prop="status" label="状态" align="center" min-width="70">
           <template #default="scope">
-            <el-switch v-model="scope.row.status" :active-value="1" :inactive-value="0" active-color="#13ce66"
-              inactive-color="#ff4949" @change="handleStatusChange(scope.row)" />
+            <el-switch v-model="scope.row.status" :active-value="1" :inactive-value="0" active-text="启动"
+              inactive-text="停止" inline-prompt @change="handleStatusChange(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column label="执行记录" align="center" min-width="180">
@@ -108,7 +108,8 @@ import { SaveJobDTO, GetQuartzTasksDTO, GetQuartzTasksVO } from '@/types/quartz'
 import router from '@/router/routers'
 import { showMessage } from '@/utils/message'
 
-const loading = ref(false)
+// 首帧即进入骨架态, 避免空数据先闪出「暂无数据」再切骨架 (骨架条件: loading && count===0)
+const loading = ref(true)
 const jobList = ref<GetQuartzTasksVO[]>([])
 
 const addDialogVisible = ref(false)
@@ -125,9 +126,14 @@ const total = ref(0)
 
 // 加载任务列表
 const loadJobs = async () => {
-  const res = await getQuartzTasksApi(searchForm.value);
-  jobList.value = res.records;
-  total.value = res.total;
+  try {
+    loading.value = true;
+    const res = await getQuartzTasksApi(searchForm.value);
+    jobList.value = res.records;
+    total.value = res.total;
+  } finally {
+    loading.value = false;
+  }
 }
 
 // 新增任务

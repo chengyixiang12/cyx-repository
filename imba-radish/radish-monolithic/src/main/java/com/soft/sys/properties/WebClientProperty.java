@@ -25,6 +25,11 @@ public class WebClientProperty {
      */
     private Integer connectTimeout;
 
+    /**
+     * 响应体最大缓冲大小；单位 MB，默认 10。
+     */
+    private Integer maxInMemorySize = 10;
+
 
     /**
      * 连接池

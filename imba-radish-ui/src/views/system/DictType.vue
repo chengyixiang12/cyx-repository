@@ -36,8 +36,8 @@
         <el-table-column prop="sortOrder" label="排序" align="center" min-width="80" sortable />
         <el-table-column prop="status" label="状态" min-width="80" align="center">
           <template #default="scope">
-            <el-switch v-model="scope.row.status" :active-value="1" :inactive-value="0"
-              @change="changeStatus(scope.row)" />
+            <el-switch v-model="scope.row.status" :active-value="1" :inactive-value="0" active-text="启用"
+              inactive-text="停用" inline-prompt @change="changeStatus(scope.row)" />
           </template>
         </el-table-column>
         <el-table-column label="操作" min-width="200" align="center">

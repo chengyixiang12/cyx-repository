@@ -362,7 +362,6 @@ const handleDeleteClick = async (row: RegionTreeVO | RegionVO) => {
   }
   try {
     await deleteRegionApi(row.id)
-    ElMessage.success('删除成功')
     await refreshCurrentView()
   } catch {
     // 失败提示由拦截器统一弹出
