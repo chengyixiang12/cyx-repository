@@ -26,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -62,6 +63,17 @@ public class WorkflowController {
         // 前端暂不消费实例 id；后续需要时按 String 包 VO 返回（雪花 id 不裸用 Long）
         workflowService.start(request);
         return R.ok("发起成功");
+    }
+
+    @SysLock(name = "workflow")
+    @SysLog(value = "删除流程", module = LogModuleEnum.WORKFLOW)
+    @DeleteMapping(value = "/delete")
+    @Operation(summary = "删除我发起的流程（仅限运行中且无人审核）")
+    @Parameter(name = "id", description = "流程实例id", required = true, in = ParameterIn.QUERY)
+    @PreAuthorize(value = "@cps.hasPermission('sys_workflow_start')")
+    public R<Object> delete(@RequestParam(value = "id", required = false) @NotNull(message = "id不能为空") Long id) {
+        workflowService.deleteInstance(id);
+        return R.ok("删除成功");
     }
 
     @SysLock(name = "workflow")

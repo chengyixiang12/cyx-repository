@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.entity.SysUser;
+import com.soft.sys.entity.WfEngineRuntime;
 import com.soft.sys.entity.WfInstance;
 import com.soft.sys.entity.WfRecord;
 import com.soft.sys.entity.WfTask;
@@ -13,6 +14,7 @@ import com.soft.common.enums.WorkflowRecordActionEnum;
 import com.soft.common.enums.WorkflowTaskActionEnum;
 import com.soft.common.enums.WorkflowTaskStatusEnum;
 import com.soft.sys.event.WorkflowEventPublisher;
+import com.soft.sys.mapper.WfEngineRuntimeMapper;
 import com.soft.sys.mapper.WfInstanceMapper;
 import com.soft.sys.mapper.WfRecordMapper;
 import com.soft.sys.mapper.WfTaskMapper;
@@ -34,6 +36,7 @@ import com.soft.sys.service.SysUsersService;
 import com.soft.sys.service.WorkflowService;
 import com.soft.sys.utils.SecurityUtil;
 import com.soft.sys.workflow.WorkflowEngine;
+import com.soft.sys.workflow.WorkflowEngine.CountersignConfig;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -64,6 +67,8 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     private final WfRecordMapper wfRecordMapper;
 
+    private final WfEngineRuntimeMapper wfEngineRuntimeMapper;
+
     private final WorkflowEngine workflowEngine;
 
     private final WorkflowEventPublisher workflowEventPublisher;
@@ -87,8 +92,9 @@ public class WorkflowServiceImpl implements WorkflowService {
         WorkflowEngine.Resolution firstResolution = workflowEngine.resolveFirstTasks(instance);
         List<WorkflowEngine.NextTask> firstTasks = firstResolution.getTasks();
         String currentNode = null;
+        LocalDateTime batchTime = LocalDateTime.now();
         for (WorkflowEngine.NextTask nextTask : firstTasks) {
-            WfTask task = insertTask(instance, nextTask);
+            WfTask task = insertTask(instance, nextTask, batchTime);
             currentNode = task.getTaskName();
         }
 
@@ -113,6 +119,38 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public void deleteInstance(Long instanceId) {
+        UserDTO currentUser = SecurityUtil.getUserInfo();
+        WfInstance instance = wfInstanceMapper.selectById(instanceId);
+        if (instance == null) {
+            throw new GlobalException("流程不存在");
+        }
+        // 仅发起人本人可删除
+        if (!currentUser.getId().equals(instance.getCreateBy())) {
+            throw new GlobalException("只有发起人可以删除该流程");
+        }
+        // 仅运行中的流程可删除
+        if (!WorkflowInstanceStatusEnum.RUNNING.getCode().equals(instance.getStatus())) {
+            throw new GlobalException("只能删除运行中的流程");
+        }
+        // 一旦有人审核（存在已办任务）则不可删除
+        Long handledCount = wfTaskMapper.selectCount(Wrappers.lambdaQuery(WfTask.class)
+                .eq(WfTask::getInstanceId, instanceId)
+                .eq(WfTask::getStatus, WorkflowTaskStatusEnum.DONE.getCode()));
+        if (handledCount != null && handledCount > 0) {
+            throw new GlobalException("流程已有人审核，不能删除");
+        }
+
+        // 级联清理：任务、留痕、引擎运行时、实例
+        wfTaskMapper.delete(Wrappers.lambdaQuery(WfTask.class).eq(WfTask::getInstanceId, instanceId));
+        wfRecordMapper.delete(Wrappers.lambdaQuery(WfRecord.class).eq(WfRecord::getInstanceId, instanceId));
+        wfEngineRuntimeMapper.delete(Wrappers.lambdaQuery(WfEngineRuntime.class)
+                .eq(WfEngineRuntime::getInstanceId, instanceId));
+        wfInstanceMapper.deleteById(instanceId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void approve(HandleWorkflowDTO request) {
         UserDTO currentUser = SecurityUtil.getUserInfo();
         WfTask task = getValidTodoTask(request.getTaskId(), currentUser.getId());
@@ -126,10 +164,27 @@ public class WorkflowServiceImpl implements WorkflowService {
 
         saveRecord(instance.getId(), task.getTaskName(), currentUser.getId(), WorkflowRecordActionEnum.APPROVE, request.getComment());
 
+        String subject = StringUtils.defaultIfBlank(instance.getTitle(), instance.getProcessName());
+
+        // 会签节点：同一轮次的多名办理人各有一条待办，达到通过比例才推进。
+        CountersignConfig countersign = workflowEngine.getCountersignConfig(instance, task.getTaskKey());
+        if (countersign != null && countersign.isCountersign()) {
+            int[] progress = countersignProgress(instance, task);
+            int done = progress[0];
+            int total = progress[1];
+            if (done * 100 < total * countersign.getApproveRatio()) {
+                // 未达到通过比例：实例保持运行，更新当前节点提示后等待其他人，不推进
+                instance.setCurrentNode(task.getTaskName() + "（会签 " + done + "/" + total + "）");
+                wfInstanceMapper.updateById(instance);
+                return;
+            }
+            // 达标：作废同节点其余待办，避免重复审批后再次推进
+            cancelCountersignPeers(instance, task);
+        }
+
         WorkflowEngine.Resolution resolution = workflowEngine.resolveNextTasks(
                 instance, task, WorkflowTaskActionEnum.APPROVE, null);
         List<WorkflowEngine.NextTask> nextTasks = resolution.getTasks();
-        String subject = StringUtils.defaultIfBlank(instance.getTitle(), instance.getProcessName());
         if (resolution.isFinished()) {
             finishInstance(instance, WorkflowInstanceStatusEnum.FINISHED);
             publishNotify(instance.getCreateBy(), currentUser.getId(), "您发起的流程已完成",
@@ -142,8 +197,9 @@ public class WorkflowServiceImpl implements WorkflowService {
         }
 
         StringBuilder currentNode = new StringBuilder();
+        LocalDateTime batchTime = LocalDateTime.now();
         for (WorkflowEngine.NextTask nextTask : nextTasks) {
-            WfTask newTask = insertTask(instance, nextTask);
+            WfTask newTask = insertTask(instance, nextTask, batchTime);
             if (!currentNode.isEmpty()) {
                 currentNode.append(",");
             }
@@ -154,6 +210,39 @@ public class WorkflowServiceImpl implements WorkflowService {
         }
         instance.setCurrentNode(currentNode.toString());
         wfInstanceMapper.updateById(instance);
+    }
+
+    /**
+     * 统计会签节点当前轮次的通过进度。
+     *
+     * @return int[0] 已通过人数（含本次），int[1] 本轮总办理人数
+     */
+    private int[] countersignProgress(WfInstance instance, WfTask handledTask) {
+        List<WfTask> peers = wfTaskMapper.selectList(Wrappers.lambdaQuery(WfTask.class)
+                .eq(WfTask::getInstanceId, instance.getId())
+                .eq(WfTask::getTaskKey, handledTask.getTaskKey())
+                .eq(WfTask::getArriveTime, handledTask.getArriveTime()));
+        int done = (int) peers.stream()
+                .filter(t -> WorkflowTaskStatusEnum.DONE.getCode().equals(t.getStatus())
+                        && WorkflowTaskActionEnum.APPROVE.getCode().equals(t.getAction()))
+                .count();
+        return new int[]{done, peers.size()};
+    }
+
+    /** 会签达标后作废同节点本轮剩余待办 */
+    private void cancelCountersignPeers(WfInstance instance, WfTask handledTask) {
+        List<WfTask> peers = wfTaskMapper.selectList(Wrappers.lambdaQuery(WfTask.class)
+                .eq(WfTask::getInstanceId, instance.getId())
+                .eq(WfTask::getTaskKey, handledTask.getTaskKey())
+                .eq(WfTask::getArriveTime, handledTask.getArriveTime())
+                .eq(WfTask::getStatus, WorkflowTaskStatusEnum.TODO.getCode())
+                .ne(WfTask::getId, handledTask.getId()));
+        for (WfTask peer : peers) {
+            peer.setStatus(WorkflowTaskStatusEnum.CANCELLED.getCode());
+            peer.setHandleTime(LocalDateTime.now());
+            peer.setComment("会签已按比例通过，任务自动关闭");
+            wfTaskMapper.updateById(peer);
+        }
     }
 
     @Override
@@ -187,8 +276,9 @@ public class WorkflowServiceImpl implements WorkflowService {
         cancelOtherTodos(instance.getId(), task.getId());
 
         StringBuilder currentNode = new StringBuilder();
+        LocalDateTime batchTime = LocalDateTime.now();
         for (WorkflowEngine.NextTask nextTask : resolution.getTasks()) {
-            WfTask backTask = insertTask(instance, nextTask);
+            WfTask backTask = insertTask(instance, nextTask, batchTime);
             if (!currentNode.isEmpty()) {
                 currentNode.append(",");
             }
@@ -437,6 +527,14 @@ public class WorkflowServiceImpl implements WorkflowService {
      * 此时按该节点历史上最近一次的办理人补齐，再兜底到发起人。</p>
      */
     private WfTask insertTask(WfInstance instance, WorkflowEngine.NextTask nextTask) {
+        return insertTask(instance, nextTask, LocalDateTime.now());
+    }
+
+    /**
+     * 同一批派发的任务共享一个到达时间，作为会签"当前轮次"的分组标识。
+     * 节点被驳回后重走会生成新的一批，凭借 arrive_time 区分，避免把历史已通过任务算进当前轮次。
+     */
+    private WfTask insertTask(WfInstance instance, WorkflowEngine.NextTask nextTask, LocalDateTime arriveTime) {
         WfTask task = new WfTask();
         task.setInstanceId(instance.getId());
         task.setNodeOrder(nextTask.getNodeOrder());
@@ -446,7 +544,7 @@ public class WorkflowServiceImpl implements WorkflowService {
                 ? resolveHistoryAssignee(instance, nextTask.getTaskKey())
                 : nextTask.getAssigneeId());
         task.setStatus(WorkflowTaskStatusEnum.TODO.getCode());
-        task.setArriveTime(LocalDateTime.now());
+        task.setArriveTime(arriveTime);
         wfTaskMapper.insert(task);
         return task;
     }

@@ -81,6 +81,8 @@ interface FatherParam {
   regionId?: string | null
   /** 新增下级时的默认上级 id */
   defaultParentId?: string | null
+  /** 默认上级名称（懒加载树未加载该节点时用于回显名称，避免显示 id） */
+  defaultParentName?: string | null
   /** 保存处理函数；提交期间弹窗等待其完成，防止重复点击 */
   onSubmit?: (data: RegionFormModel) => Promise<void> | void
 }
@@ -89,6 +91,7 @@ const props = withDefaults(defineProps<FatherParam>(), {
   isAdd: false,
   regionId: null,
   defaultParentId: null,
+  defaultParentName: null,
   onSubmit: undefined,
 })
 const visible = defineModel<boolean>('visible', { default: false })
@@ -108,6 +111,8 @@ const formData = ref<RegionFormModel>({
 })
 
 const parentOptions = ref<RegionTreeVO[]>([])
+/** 编辑模式下详情返回的父级名称，用于上级节点回显 */
+const editParentName = ref<string | null>(null)
 const treeSelectProps = {
   label: 'name',
   children: 'children',
@@ -142,6 +147,7 @@ const submitForm = async () => {
 const loadRegion = async () => {
   if (props.isAdd || !props.regionId) return
   const res = await getRegionApi(props.regionId)
+  editParentName.value = res.parentName ?? null
   formData.value = {
     id: res.id,
     name: res.name,
@@ -154,6 +160,24 @@ const loadRegion = async () => {
     status: res.status ?? 1,
     remark: res.remark ?? null,
   }
+}
+
+/**
+ * 树是懒加载的，默认上级节点往往还没加载进树，el-tree-select 找不到节点时会把 value
+ * （id）原样显示。这里注入一个同名节点，让选中项回显为名称而不是 id。
+ * 节点标记为 hasChildren=true 且是可懒加载的临时节点，展开时 loadParentNode 会按
+ * node.data.id 正常加载它的下级，不影响继续改选上级。
+ */
+const injectPresetParent = (id: string, name: string | null | undefined) => {
+  if (!id || parentOptions.value.some(item => item.id === id)) return
+  parentOptions.value.unshift({
+    id,
+    code: '',
+    name: name || id,
+    level: 0,
+    status: 1,
+    hasChildren: true,
+  })
 }
 
 // 上级区划懒加载；排除自身，避免误选
@@ -185,6 +209,12 @@ onMounted(async () => {
   }
   await loadRegion()
   await loadRootOptions()
+  // 加载根节点后再注入预设上级，避免被 loadRootOptions 覆盖
+  if (props.isAdd && props.defaultParentId) {
+    injectPresetParent(props.defaultParentId, props.defaultParentName)
+  } else if (!props.isAdd && formData.value.parentId) {
+    injectPresetParent(formData.value.parentId, editParentName.value)
+  }
 })
 </script>
 

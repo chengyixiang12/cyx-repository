@@ -38,6 +38,12 @@
   --radish-bg-card:        #FFFFFF;  /* 卡片底色 */
   --radish-bg-bar:         #FAFBFC;  /* 顶栏/侧边栏底色 (微灰白: 与白色卡片、灰色内容区都拉开一档层次) */
 
+  /* ---------- 排版: 字体族 ----------
+     全站统一使用 Element Plus 自带的系统字体栈, 无需下载任何字体依赖。
+     普通文字(body)与 Element Plus 组件(--el-font-family)都引用本令牌,
+     后续更换字体只需改这一处 (换成系统已安装字体即可, 仍无需下载依赖)。 */
+  --radish-font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+
   /* ---------- 排版: 字号阶梯 ----------
      全站只允许这 8 档, 不再随手写 11/13/17/19px
      页面标题 20 | 区块标题 16 | 卡片标题 15 | 正文/表格 14 | 次要 13 | 辅助 12
@@ -151,6 +157,8 @@
   --el-text-color-primary: var(--radish-text-primary);
   --el-text-color-regular: var(--radish-text-regular);
   --el-text-color-secondary: var(--radish-text-secondary);
+  /* 字体族与全站统一，组件与普通文字用同一套栈 */
+  --el-font-family: var(--radish-font-family);
   --el-border-color: var(--radish-border);
   --el-border-color-light: var(--radish-border-light);
   --el-border-color-lighter: var(--radish-border-light);

@@ -56,6 +56,27 @@ public interface WorkflowEngine {
                                 String targetNodeKey);
 
     /**
+     * 查询任务所在节点是否为会签节点及其通过比例。
+     *
+     * <p>门面层在办理通过时需要知道该节点是否要等其他人一起通过：会签节点必须等
+     * 同一节点下已通过人数达到比例才推进。非会签节点返回 null。</p>
+     *
+     * @param instance 流程实例
+     * @param taskKey  任务节点标识（即节点 id）
+     * @return 会签配置；非会签节点返回 null
+     */
+    CountersignConfig getCountersignConfig(WfInstance instance, String taskKey);
+
+    /**
+     * 会签节点配置：是否会签 + 通过比例（1-100，默认 100 即全员通过）
+     */
+    @Data
+    class CountersignConfig {
+        private boolean countersign;
+        private int approveRatio = 100;
+    }
+
+    /**
      * 引擎产出的下一个待办任务描述
      */
     @Data

@@ -51,10 +51,12 @@
                     {{ scope.row.endTime || '-' }}
                 </template>
             </el-table-column>
-            <el-table-column label="操作" min-width="80" align="center">
+            <el-table-column label="操作" min-width="140" align="center">
                 <template #default="scope">
                     <div class="action-buttons-container">
                         <el-button type="primary" class="action-button" @click="openTrace(scope.row)">跟踪</el-button>
+                        <el-button v-if="scope.row.canDelete === 1" type="danger" class="action-button"
+                            @click="handleDelete(scope.row)">删除</el-button>
                     </div>
                 </template>
             </el-table-column>
@@ -113,7 +115,8 @@
 import ListPage from '@/components/layout/ListPage.vue'
 import TraceDrawer from './components/TraceDrawer.vue'
 import { computed, ref, onMounted } from 'vue'
-import { getMyWorkflowInstancesApi, startWorkflowApi } from '@/api/workflow'
+import { ElMessageBox } from 'element-plus'
+import { deleteWorkflowInstanceApi, getMyWorkflowInstancesApi, startWorkflowApi } from '@/api/workflow'
 import { getProcessOptionsApi } from '@/api/process'
 import type { WfInstancesVO } from '@/types/workflow'
 import type { WfProcessOptionVO } from '@/types/process'
@@ -252,6 +255,30 @@ const submitStart = async () => {
         console.error('发起流程失败:', error)
     } finally {
         submitting.value = false
+    }
+}
+
+// ---------- 删除流程（仅限运行中且无人审核） ----------
+const handleDelete = async (row: WfInstancesVO) => {
+    try {
+        await ElMessageBox.confirm(
+            `确定删除「${row.title || row.processName}」吗？删除后将无法恢复。`,
+            '删除确认',
+            {
+                type: 'warning',
+                confirmButtonText: '确认删除',
+                cancelButtonText: '取消',
+                confirmButtonClass: 'el-button--danger'
+            }
+        )
+    } catch {
+        return
+    }
+    try {
+        await deleteWorkflowInstanceApi(row.id)
+        loadInstances()
+    } catch (error) {
+        console.error('删除流程失败:', error)
     }
 }
 

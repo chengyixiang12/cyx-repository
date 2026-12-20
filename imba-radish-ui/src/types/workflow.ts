@@ -51,6 +51,8 @@ export interface WfInstancesVO {
     currentAssigneeNickname: string;
     createTime: string;
     endTime: string;
+    /** 是否可删除；1：运行中且无人审核；0：不可删除 */
+    canDelete: number;
 }
 
 /**

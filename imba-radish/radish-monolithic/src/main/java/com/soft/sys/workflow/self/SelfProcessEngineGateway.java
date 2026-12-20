@@ -187,6 +187,7 @@ public class SelfProcessEngineGateway implements ProcessEngineGateway {
         // 而不是等线上发起/办理才发现（发起方已不再指定审批人）。
         validateListeners(target);
         validateAssignees(target);
+        validateOutgoingEdges(target);
         List<WfFlowDefinition> all = definitionMapper.selectList(
                 Wrappers.lambdaQuery(WfFlowDefinition.class)
                         .eq(WfFlowDefinition::getFlowCode, target.getFlowCode()));
@@ -282,6 +283,42 @@ public class SelfProcessEngineGateway implements ProcessEngineGateway {
             if (assignee == null || String.valueOf(assignee).isBlank()) {
                 throw new GlobalException("流程[" + definition.getFlowCode() + "]发布失败：审批节点「"
                         + node.getName() + "」（" + node.getId() + "）未配置办理人");
+            }
+        }
+    }
+
+    /**
+     * 发布前校验审批/会签节点最多一条出边。
+     *
+     * <p>自研引擎对任务节点的每条出边都会各自推进一条分支（见 resolveNextTasks），
+     * 普通审批节点连多条出边会被当成并行分叉，与「二选一」的直觉相悖、易画出语义错误的流程。
+     * 分支需求应使用条件节点（排他）或并行网关（并行）。设计器已在连线处拦截，
+     * 这里作为服务端兜底，防止导入 JSON 或历史数据绕过前端校验。</p>
+     */
+    private void validateOutgoingEdges(WfFlowDefinition definition) {
+        FlowDefinition dsl;
+        try {
+            dsl = JSON.parseObject(definition.getDslJson(), FlowDefinition.class);
+        } catch (Exception e) {
+            log.debug("流程[{}]出边校验跳过：DSL 解析失败 {}", definition.getFlowCode(), e.toString());
+            return;
+        }
+        if (dsl == null || dsl.getNodes() == null || dsl.getEdges() == null) {
+            return;
+        }
+        for (FlowNode node : dsl.getNodes()) {
+            boolean taskNode = FlowNode.TYPE_APPROVAL.equals(node.getType())
+                    || FlowNode.TYPE_COUNTERSIGN.equals(node.getType());
+            if (!taskNode) {
+                continue;
+            }
+            long outCount = dsl.getEdges().stream()
+                    .filter(e -> node.getId().equals(e.getFrom()))
+                    .count();
+            if (outCount > 1) {
+                throw new GlobalException("流程[" + definition.getFlowCode() + "]发布失败：审批节点「"
+                        + node.getName() + "」（" + node.getId() + "）有 " + outCount
+                        + " 条出边，审批/会签节点最多只能有一条出边；分支请用条件节点或并行网关");
             }
         }
     }

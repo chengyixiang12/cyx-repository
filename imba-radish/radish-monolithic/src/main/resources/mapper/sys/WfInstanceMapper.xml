@@ -15,7 +15,11 @@
         wi.current_node AS currentNode,
         wi.create_time AS createTime,
         wi.end_time AS endTime,
-        cur.assigneeNicknames AS currentAssigneeNickname
+        cur.assigneeNicknames AS currentAssigneeNickname,
+        CASE WHEN wi.status = 1 AND NOT EXISTS (
+            SELECT 1 FROM wf_task wt_done
+            WHERE wt_done.instance_id = wi.id AND wt_done.status = 2
+        ) THEN 1 ELSE 0 END AS canDelete
         FROM
         wf_instance wi
         LEFT JOIN (

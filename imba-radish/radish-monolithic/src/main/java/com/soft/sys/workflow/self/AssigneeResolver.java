@@ -22,7 +22,7 @@ import java.util.Map;
  *
  * <p>节点 config.assignee 支持四种表达式，与设计器办理人选择组件一一对应：
  * <ul>
- *   <li>{@code user:{id}} —— 指定用户</li>
+ *   <li>{@code user:{id}} —— 指定用户；多个用户用逗号分隔（{@code user:1,user:2}），会签多选时使用</li>
  *   <li>{@code role:{code}} —— 角色下全部启用用户</li>
  *   <li>{@code deptLeader} —— 发起人部门负责人</li>
  *   <li>{@code initiator} —— 发起人本人</li>
@@ -57,7 +57,7 @@ public class AssigneeResolver {
         String expr = String.valueOf(raw).trim();
 
         if (expr.startsWith(USER_PREFIX)) {
-            return parseUser(expr.substring(USER_PREFIX.length()));
+            return parseUsers(expr);
         }
         if (expr.startsWith(ROLE_PREFIX)) {
             return usersOfRole(expr.substring(ROLE_PREFIX.length()));
@@ -69,14 +69,35 @@ public class AssigneeResolver {
         };
     }
 
-    private List<Long> parseUser(String id) {
-        try {
-            Long userId = Long.valueOf(id.trim());
-            return sysUsersService.getById(userId) == null ? Collections.emptyList() : List.of(userId);
-        } catch (NumberFormatException e) {
-            log.warn("非法用户办理人表达式：user:{}", id);
-            return Collections.emptyList();
+    /**
+     * 解析 user: 表达式，支持单个 id 与逗号分隔的多个 id（会签多选）。
+     * 去重并保持顺序；任一 id 非法只跳过该 id，不丢弃整批。
+     */
+    private List<Long> parseUsers(String raw) {
+        List<Long> result = new ArrayList<>();
+        // 兼容 user:1,user:2（每段带前缀）与 user:1,2（仅首段带前缀）两种写法
+        for (String part : raw.split(",")) {
+            String id = part.trim();
+            if (id.startsWith(USER_PREFIX)) {
+                id = id.substring(USER_PREFIX.length()).trim();
+            }
+            if (id.isEmpty()) {
+                continue;
+            }
+            try {
+                Long userId = Long.valueOf(id);
+                if (sysUsersService.getById(userId) == null) {
+                    log.warn("办理人表达式引用了不存在的用户：user:{}", id);
+                    continue;
+                }
+                if (!result.contains(userId)) {
+                    result.add(userId);
+                }
+            } catch (NumberFormatException e) {
+                log.warn("非法用户办理人表达式：user:{}", id);
+            }
         }
+        return result;
     }
 
     private List<Long> usersOfRole(String code) {

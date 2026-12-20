@@ -11,7 +11,7 @@ import {
     WfUserOptionVO,
     WfRejectNodeVO
 } from '@/types/workflow';
-import { get, post } from '@/utils/http';
+import { del, get, post } from '@/utils/http';
 
 /**
  * 获取待办任务列表
@@ -68,6 +68,14 @@ export async function getApproverOptionsApi(): Promise<WfUserOptionVO[]> {
  */
 export async function startWorkflowApi(data: StartWorkflowDTO) {
     await post('/workflow/start', data, { flag: true });
+}
+
+/**
+ * 删除我发起的流程（仅限运行中且无人审核）
+ * @param id 流程实例id
+ */
+export async function deleteWorkflowInstanceApi(id: string) {
+    await del('/workflow/delete', null, { flag: true, params: { id } });
 }
 
 /**

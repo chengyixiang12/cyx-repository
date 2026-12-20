@@ -16,7 +16,7 @@ export async function getGraphicCaptcha(uuid?: string): Promise<{ blob: Blob; uu
  * @param passEncode 加密密码
  */
 export async function login(data: LoginDTO): Promise<LoginVO> {
-  const res = await post<LoginVO>('/auth/login', data, { flag: false, silent: true });
+  const res = await post<LoginVO>('/auth/login', data, { flag: false });
   return res.data;
 }
 

@@ -30,6 +30,13 @@ public interface WorkflowService {
     Long start(StartWorkflowDTO request);
 
     /**
+     * 删除自己发起的流程：仅运行中且无人审核过（无任何已办任务）时允许，级联清理实例、任务、留痕、运行时数据
+     *
+     * @param instanceId 流程实例id
+     */
+    void deleteInstance(Long instanceId);
+
+    /**
      * 通过任务
      */
     void approve(HandleWorkflowDTO request);

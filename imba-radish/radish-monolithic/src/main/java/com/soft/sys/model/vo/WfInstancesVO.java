@@ -45,4 +45,7 @@ public class WfInstancesVO {
 
     @Schema(description = "结束时间")
     private LocalDateTime endTime;
+
+    @Schema(description = "是否可删除；运行中且无人审核过为1，否则为0")
+    private Integer canDelete;
 }

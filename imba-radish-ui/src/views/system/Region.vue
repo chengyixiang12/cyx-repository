@@ -114,7 +114,7 @@
 
   <!-- 新增 / 编辑弹窗 -->
   <region-form-dialog v-if="formVisible" v-model:visible="formVisible" :is-add="formIsAdd" :region-id="formRegionId"
-    :default-parent-id="formDefaultParentId" :on-submit="handleFormSubmit" />
+    :default-parent-id="formDefaultParentId" :default-parent-name="formDefaultParentName" :on-submit="handleFormSubmit" />
 
   <!-- 导入弹窗 -->
   <el-dialog v-model="importVisible" title="导入行政区划" width="640px" :close-on-click-modal="false"
@@ -287,11 +287,13 @@ const formVisible = ref(false)
 const formIsAdd = ref(true)
 const formRegionId = ref<string | null>(null)
 const formDefaultParentId = ref<string | null>(null)
+const formDefaultParentName = ref<string | null>(null)
 
 const handleAdd = () => {
   formIsAdd.value = true
   formRegionId.value = null
   formDefaultParentId.value = null
+  formDefaultParentName.value = null
   formVisible.value = true
 }
 
@@ -299,6 +301,7 @@ const handleAddChild = (row: RegionTreeVO) => {
   formIsAdd.value = true
   formRegionId.value = null
   formDefaultParentId.value = row.id
+  formDefaultParentName.value = row.name
   formVisible.value = true
 }
 
@@ -306,6 +309,7 @@ const handleEdit = (row: RegionTreeVO | RegionVO) => {
   formIsAdd.value = false
   formRegionId.value = row.id
   formDefaultParentId.value = null
+  formDefaultParentName.value = null
   formVisible.value = true
 }
 

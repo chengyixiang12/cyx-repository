@@ -109,6 +109,11 @@
             <el-radio-button value="select">选择</el-radio-button>
             <el-radio-button value="link">连线</el-radio-button>
           </el-radio-group>
+          <el-tooltip :content="edgeStyle === 'curve' ? '将所有连线拉直' : '将所有连线恢复为曲线'" placement="bottom">
+            <el-button size="small" :disabled="!currentKey" @click="toggleEdgeStyle">
+              {{ edgeStyle === 'curve' ? '拉直连线' : '恢复曲线' }}
+            </el-button>
+          </el-tooltip>
           <el-button size="small" :disabled="!currentKey" @click="handleExportFile">导出</el-button>
           <el-button size="small" :disabled="!currentKey" @click="handleImportFile">导入</el-button>
           <el-button size="small" type="primary" :disabled="!currentKey || saving" :loading="saving" @click="handleSave">
@@ -133,11 +138,11 @@
               viewBox="0 0 10 10"
               refX="9"
               refY="5"
-              markerWidth="7"
-              markerHeight="7"
+              markerWidth="10"
+              markerHeight="10"
               orient="auto-start-reverse"
             >
-              <path d="M0 0L10 5L0 10z" class="edge-arrow" />
+              <path d="M0 1L10 5L0 9z" class="edge-arrow" />
             </marker>
           </defs>
 
@@ -148,7 +153,13 @@
               class="edge-path"
               :class="{ 'is-active': selectedType === 'edge' && selectedId === edge.id }"
               marker-end="url(#edge-arrow)"
+            />
+            <!-- 透明粗热区：细线难以点中，用它承载点击与右键 -->
+            <path
+              :d="edgePath(edge)"
+              class="edge-hit"
               @click.stop="selectEdge(edge)"
+              @contextmenu.prevent="openEdgeContextMenu(edge, $event)"
             />
             <text v-if="edge.condition" :x="edgeLabel(edge).x" :y="edgeLabel(edge).y" class="edge-label">
               {{ edge.condition }}
@@ -167,6 +178,7 @@
             :style="{ '--node-color': nodeMeta(node.type).color }"
             @mousedown.stop="startDrag(node, $event)"
             @click.stop="onNodeClick(node)"
+            @contextmenu.prevent="openNodeContextMenu(node, $event)"
           >
             <!-- 开始/结束事件：细圈 / 粗圈 -->
             <template v-if="isEvent(node.type)">
@@ -264,7 +276,7 @@
       <div v-if="selectedType === 'node' && selectedNode" class="props-body">
         <el-form label-position="top" size="small">
           <el-form-item label="节点名称">
-            <el-input v-model="selectedNode.name" @input="dirty = true" />
+            <el-input ref="nodeNameInputRef" v-model="selectedNode.name" @input="dirty = true" />
           </el-form-item>
           <el-form-item label="节点类型">
             <el-input :model-value="typeLabel(selectedNode.type)" disabled />
@@ -284,13 +296,16 @@
                 <el-option v-for="r in roleOptions" :key="r.id" :label="`角色：${r.name}`" :value="r.code" />
               </el-select>
             </el-form-item>
-            <el-form-item :label="isSpecialAssignee ? '办理人' : '办理用户'">
+            <el-form-item :label="isCountersignNode ? '会签用户' : (isSpecialAssignee ? '办理人' : '办理用户')">
               <el-select
-                v-model="selectedNode.config.assignee"
+                v-model="assigneeModel"
+                :multiple="isCountersignNode"
+                collapse-tags
+                collapse-tags-tooltip
                 clearable
                 filterable
                 :loading="roleUsersLoading"
-                :disabled="isSpecialAssignee"
+                :disabled="userSelectDisabled"
                 :placeholder="assigneeUserPlaceholder"
                 @change="dirty = true"
               >
@@ -301,12 +316,19 @@
                   :value="`user:${u.id}`"
                 />
               </el-select>
-              <div v-if="roleFilterValue && !isSpecialAssignee" class="field-hint">
+              <div v-if="isCountersignNode && roleFilterValue && !isSpecialAssignee" class="field-hint">
+                已选角色，将由该角色下全部启用用户共同会签，无需再选用户。
+              </div>
+              <div v-else-if="isCountersignNode" class="field-hint">
+                可多选用户共同会签，达到下方通过比例后流程继续。
+              </div>
+              <div v-else-if="roleFilterValue && !isSpecialAssignee" class="field-hint">
                 已按所选角色过滤，只能单选其中一个用户；不选用户则默认由该角色下全部启用用户办理。
               </div>
             </el-form-item>
             <el-form-item v-if="selectedNode.type === 'countersign'" label="会签通过比例（%）">
               <el-input-number v-model="selectedNode.config.approveRatio" :min="1" :max="100" @change="dirty = true" />
+              <div class="field-hint">达到该比例的会签人通过后流程继续；选 100 表示需全部同意。驳回仍是一人驳回即退回。</div>
             </el-form-item>
           </template>
 
@@ -338,7 +360,7 @@
           </p>
         </div>
 
-        <el-button type="danger" plain size="small" class="props-del" :disabled="selectedNode.type === 'start' || selectedNode.type === 'end'" @click="removeSelectedNode">
+        <el-button type="danger" plain size="small" class="props-del" :disabled="!canDeleteNode(selectedNode)" @click="removeSelectedNode">
           删除该节点
         </el-button>
       </div>
@@ -346,7 +368,7 @@
       <div v-else-if="selectedType === 'edge' && selectedEdge" class="props-body">
         <el-form label-position="top" size="small">
           <el-form-item label="流转条件">
-            <el-input v-model="selectedEdge.condition" placeholder="如 amount > 5000" @input="dirty = true" />
+            <el-input ref="edgeConditionInputRef" v-model="selectedEdge.condition" placeholder="如 amount > 5000" @input="dirty = true" />
           </el-form-item>
           <el-form-item label="默认分支（条件都不匹配时走这条）">
             <el-switch v-model="selectedEdge.defaultBranch" active-text="是" inactive-text="否" inline-prompt
@@ -374,13 +396,81 @@
     </aside>
 
     <input ref="fileInputRef" type="file" accept=".json" class="hidden-file" @change="onFileChange" />
+
+    <!-- 右键菜单：节点 / 连线共用，跟随鼠标定位，点击画布或按 Esc 关闭 -->
+    <div
+      v-if="contextMenu.visible"
+      class="ctx-menu"
+      :style="{ left: contextMenu.x + 'px', top: contextMenu.y + 'px' }"
+      @click.stop
+      @contextmenu.prevent.stop
+    >
+      <!-- 连线菜单 -->
+      <template v-if="contextMenu.edge">
+        <div class="ctx-menu__head">{{ ctxEdgeLabel }}</div>
+        <button type="button" class="ctx-menu__item" @click="ctxEditEdge">
+          <el-icon><EditPen /></el-icon><span>编辑流转条件</span>
+        </button>
+        <button type="button" class="ctx-menu__item" @click="ctxInsertNode">
+          <el-icon><Plus /></el-icon><span>在此处插入节点</span>
+        </button>
+        <button type="button" class="ctx-menu__item" @click="ctxReverseEdge">
+          <el-icon><Switch /></el-icon><span>反转连线方向</span>
+        </button>
+        <div class="ctx-menu__divider" />
+        <button type="button" class="ctx-menu__item is-danger" @click="ctxDeleteEdge">
+          <el-icon><Delete /></el-icon><span>删除连线</span>
+        </button>
+      </template>
+      <!-- 节点菜单 -->
+      <template v-else-if="contextMenu.node">
+        <div class="ctx-menu__head">{{ ctxNodeMeta.label }} · {{ elide(contextMenu.node.name, 10) }}</div>
+        <button type="button" class="ctx-menu__item" @click="ctxEdit">
+          <el-icon><EditPen /></el-icon><span>编辑属性</span>
+        </button>
+        <button type="button" class="ctx-menu__item" @click="ctxRename">
+          <el-icon><Edit /></el-icon><span>重命名</span>
+        </button>
+        <button type="button" class="ctx-menu__item" @click="ctxDuplicate">
+          <el-icon><CopyDocument /></el-icon><span>复制节点</span>
+        </button>
+        <button type="button" class="ctx-menu__item" @click="ctxStartLink">
+          <el-icon><Link /></el-icon><span>从这里连线</span>
+        </button>
+        <div class="ctx-menu__divider" />
+        <button type="button" class="ctx-menu__item" @click="ctxCopyId">
+          <el-icon><Document /></el-icon><span>复制节点 ID</span>
+        </button>
+        <button
+          type="button"
+          class="ctx-menu__item is-danger"
+          :disabled="ctxNodeCannotDelete"
+          @click="ctxDelete"
+        >
+          <el-icon><Delete /></el-icon><span>删除节点</span>
+        </button>
+      </template>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft, ArrowRight, Refresh, Search } from '@element-plus/icons-vue'
+import {
+  ArrowLeft,
+  ArrowRight,
+  CopyDocument,
+  Delete,
+  Document,
+  Edit,
+  EditPen,
+  Link,
+  Plus,
+  Refresh,
+  Search,
+  Switch
+} from '@element-plus/icons-vue'
 import {
   getProcessesApi,
   getDesignerDslApi,
@@ -493,6 +583,8 @@ const scrollRef = ref<HTMLElement | null>(null)
 const fileInputRef = ref<HTMLInputElement | null>(null)
 
 const mode = ref<'select' | 'link'>('select')
+/** 连线样式：curve=贝塞尔曲线，straight=直线（一键拉直） */
+const edgeStyle = ref<'curve' | 'straight'>('curve')
 const selectedType = ref<'node' | 'edge' | null>(null)
 const selectedId = ref('')
 const dirty = ref(false)
@@ -510,6 +602,10 @@ const selectedNode = computed(() =>
 const selectedEdge = computed(() =>
   selectedType.value === 'edge' ? edges.value.find((e) => e.id === selectedId.value) ?? null : null
 )
+/** 属性面板内可聚焦的输入框：右键菜单「编辑属性 / 编辑流转条件」点击后自动聚焦，给出明确反馈 */
+type FocusableInput = { focus: () => void }
+const nodeNameInputRef = ref<FocusableInput | null>(null)
+const edgeConditionInputRef = ref<FocusableInput | null>(null)
 
 /* ---------- 办理人：角色筛选 + 用户单选 ---------- */
 const SPECIAL_ASSIGNEES = ['initiator', 'deptLeader']
@@ -533,6 +629,36 @@ const roleFilterValue = computed(() => {
 
 const isSpecialAssignee = computed(() => SPECIAL_ASSIGNEES.includes(roleFilterValue.value))
 
+/** 会签节点：不选角色时办理用户可多选，选角色时由角色全员会签 */
+const isCountersignNode = computed(() => selectedNode.value?.type === 'countersign')
+
+/**
+ * 办理用户双向绑定：
+ * - 普通审批/选中角色：单值字符串（user:id 或 role:code）
+ * - 会签且未选角色：多选字符串数组，DSL 里以逗号拼接存到 config.assignee（user:1,user:2）
+ */
+const assigneeModel = computed({
+  get(): string | string[] {
+    const node = selectedNode.value
+    const raw = String(node?.config?.assignee ?? '')
+    if (isCountersignNode.value) {
+      // 选角色时由角色全员办理，assignee 为 role:code，这里给空数组（下拉已禁用）
+      if (roleFilterValue.value || raw.startsWith('role:')) return []
+      return raw ? raw.split(',').map((v) => v.trim()).filter(Boolean) : []
+    }
+    return raw
+  },
+  set(value: string | string[]) {
+    const node = selectedNode.value
+    if (!node) return
+    node.config.assignee = Array.isArray(value) ? value.join(',') : value
+    dirty.value = true
+  }
+})
+
+/** 特殊规则禁用；会签节点选角色后由角色全员办理，用户下拉禁用；普通审批选角色仍可单选收窄 */
+const userSelectDisabled = computed(() => isSpecialAssignee.value || (isCountersignNode.value && !!roleFilterValue.value))
+
 /** 角色未选时给全部用户；选了角色只给该角色用户；特殊规则不给用户下拉 */
 const assigneeUserOptions = computed(() => {
   if (isSpecialAssignee.value) return []
@@ -541,7 +667,8 @@ const assigneeUserOptions = computed(() => {
 
 const assigneeUserPlaceholder = computed(() => {
   if (isSpecialAssignee.value) return '已由上方规则指定办理人'
-  return roleFilterValue.value ? '该角色下用户（单选，留空则角色全员办理）' : '全部启用用户（单选）'
+  if (isCountersignNode.value && !roleFilterValue.value) return '可多选用户共同会签'
+  return roleFilterValue.value ? '该角色下用户（由角色全员办理）' : '全部启用用户（单选）'
 })
 
 /** 选角色即写回 DSL：特殊值直接作 assignee；真实角色写 role:{code} + assigneeRole 供回显 */
@@ -685,9 +812,18 @@ function onPaletteDragStart(type: string, e: DragEvent) {
   e.dataTransfer?.setData('node-type', type)
 }
 
+/** 开始节点全局唯一（引擎只认第一个），画布上已存在即不允许再放/复制 */
+function hasStartNode() {
+  return nodes.value.some((n) => n.type === 'start')
+}
+
 function onDrop(e: DragEvent) {
   const type = e.dataTransfer?.getData('node-type')
   if (!type || !currentKey.value) return
+  if (type === 'start' && hasStartNode()) {
+    ElMessage.warning('一个流程只能有一个开始节点')
+    return
+  }
   const p = canvasPoint(e)
   const { w, h } = sizeOfType(type)
   nodes.value.push({
@@ -696,7 +832,7 @@ function onDrop(e: DragEvent) {
     name: defaultNodeName(type),
     // 以鼠标位置为图形中心落点，避免小尺寸的事件/网关偏到右下
     pos: { x: Math.max(0, p.x - w / 2), y: Math.max(0, p.y - h / 2) },
-    config: {},
+    config: type === 'countersign' ? { approveRatio: 100 } : {},
     listeners: []
   })
   dirty.value = true
@@ -721,7 +857,8 @@ function outDegree(nodeId: string) {
 let dragState: { node: FlowNode; offsetX: number; offsetY: number } | null = null
 
 function startDrag(node: FlowNode, e: MouseEvent) {
-  if (mode.value === 'link') return
+  // 只响应左键拖拽，右键交给上下文菜单
+  if (e.button !== 0 || mode.value === 'link') return
   selectNode(node)
   const p = canvasPoint(e)
   dragState = { node, offsetX: p.x - node.pos.x, offsetY: p.y - node.pos.y }
@@ -770,6 +907,237 @@ function clearSelection() {
 
 const pendingFrom = ref<FlowNode | null>(null)
 
+/* ---------- 节点 / 连线右键菜单 ---------- */
+interface ContextMenuState {
+  visible: boolean
+  x: number
+  y: number
+  node: FlowNode | null
+  edge: FlowEdge | null
+}
+const contextMenu = ref<ContextMenuState>({ visible: false, x: 0, y: 0, node: null, edge: null })
+const ctxNodeMeta = computed(() => nodeMeta(contextMenu.value.node?.type ?? ''))
+const ctxNodeCannotDelete = computed(() => {
+  const node = contextMenu.value.node
+  return !node || !canDeleteNode(node)
+})
+/** 连线菜单标题：源节点名 → 目标节点名 */
+const ctxEdgeLabel = computed(() => {
+  const edge = contextMenu.value.edge
+  if (!edge) return '连线'
+  const from = nodes.value.find((n) => n.id === edge.from)
+  const to = nodes.value.find((n) => n.id === edge.to)
+  return `${from ? elide(from.name, 8) : '?'} → ${to ? elide(to.name, 8) : '?'}`
+})
+
+/** 菜单定位：用 clientX/clientY 相对视口，并做边界收敛避免溢出屏幕右/下边缘 */
+function placeContextMenu(e: MouseEvent, menuW: number, menuH: number) {
+  return {
+    x: Math.min(e.clientX, window.innerWidth - menuW - 8),
+    y: Math.min(e.clientY, window.innerHeight - menuH - 8)
+  }
+}
+
+function openNodeContextMenu(node: FlowNode, e: MouseEvent) {
+  e.stopPropagation()
+  selectNode(node)
+  const pos = placeContextMenu(e, 168, 320)
+  contextMenu.value = { visible: true, ...pos, node, edge: null }
+}
+
+function openEdgeContextMenu(edge: FlowEdge, e: MouseEvent) {
+  e.stopPropagation()
+  selectEdge(edge)
+  const pos = placeContextMenu(e, 168, 220)
+  contextMenu.value = { visible: true, ...pos, node: null, edge }
+}
+
+function closeContextMenu() {
+  contextMenu.value.visible = false
+}
+
+function onDocClick() {
+  if (contextMenu.value.visible) closeContextMenu()
+}
+
+function onDocKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && contextMenu.value.visible) closeContextMenu()
+}
+
+function ctxEdit() {
+  const node = contextMenu.value.node
+  closeContextMenu()
+  if (!node) return
+  propsCollapsed.value = false
+  selectNode(node)
+  nextTick(() => nodeNameInputRef.value?.focus())
+}
+
+async function ctxRename() {
+  const node = contextMenu.value.node
+  closeContextMenu()
+  if (!node) return
+  try {
+    const { value } = await ElMessageBox.prompt('请输入新的节点名称', '重命名节点', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      inputValue: node.name,
+      inputPattern: /\S+/,
+      inputErrorMessage: '名称不能为空'
+    })
+    const name = String(value || '').trim()
+    if (name && name !== node.name) {
+      node.name = name
+      dirty.value = true
+    }
+  } catch {
+    // 用户取消
+  }
+}
+
+function ctxDuplicate() {
+  const node = contextMenu.value.node
+  closeContextMenu()
+  if (!node) return
+  if (node.type === 'start' && hasStartNode()) {
+    ElMessage.warning('一个流程只能有一个开始节点，不能复制')
+    return
+  }
+  const copy: FlowNode = {
+    id: genId('n'),
+    type: node.type,
+    name: `${node.name} 副本`,
+    pos: { x: node.pos.x + 40, y: node.pos.y + 40 },
+    config: JSON.parse(JSON.stringify(node.config || {})),
+    listeners: (node.listeners || []).map((l) => ({ ...l }))
+  }
+  nodes.value.push(copy)
+  selectNode(copy)
+  dirty.value = true
+  recalcCanvas()
+}
+
+function ctxStartLink() {
+  const node = contextMenu.value.node
+  closeContextMenu()
+  if (!node) return
+  selectNode(node)
+  mode.value = 'link'
+  pendingFrom.value = node
+  ElMessage.info('已选起点，请点击目标节点完成连线')
+}
+
+async function ctxCopyId() {
+  const node = contextMenu.value.node
+  closeContextMenu()
+  if (!node) return
+  try {
+    await navigator.clipboard.writeText(node.id)
+    ElMessage.success('节点 ID 已复制')
+  } catch {
+    await ElMessageBox.alert(node.id, '节点 ID', { confirmButtonText: '关闭' })
+  }
+}
+
+function ctxDelete() {
+  const node = contextMenu.value.node
+  closeContextMenu()
+  if (node) removeNode(node)
+}
+
+/* ---------- 连线右键菜单 ---------- */
+function ctxEditEdge() {
+  const edge = contextMenu.value.edge
+  closeContextMenu()
+  if (!edge) return
+  propsCollapsed.value = false
+  selectEdge(edge)
+  nextTick(() => edgeConditionInputRef.value?.focus())
+}
+
+/** 在连线中点插入一个审批节点：删除原连线，重建「源→新节点→目标」两条连线 */
+async function ctxInsertNode() {
+  const edge = contextMenu.value.edge
+  closeContextMenu()
+  if (!edge) return
+  const from = nodes.value.find((n) => n.id === edge.from)
+  const to = nodes.value.find((n) => n.id === edge.to)
+  if (!from || !to) return
+  try {
+    const { value } = await ElMessageBox.prompt(
+      '将在该连线中间插入一个审批节点，原连线会替换为「源 → 新节点 → 目标」两条连线，流转条件保留在第一条上。',
+      '插入节点',
+      {
+        confirmButtonText: '插入',
+        cancelButtonText: '取消',
+        inputValue: '新审批节点',
+        inputPattern: /\S+/,
+        inputErrorMessage: '节点名称不能为空'
+      }
+    )
+    const name = String(value || '').trim()
+    if (!name) return
+    const fromCenter = nodeCenter(from)
+    const toCenter = nodeCenter(to)
+    const newNode: FlowNode = {
+      id: genId('n'),
+      type: 'approval',
+      name,
+      pos: {
+        x: (fromCenter.x + toCenter.x) / 2 - NODE_W / 2,
+        y: (fromCenter.y + toCenter.y) / 2 - NODE_H / 2
+      },
+      config: {},
+      listeners: []
+    }
+    // 移除原连线，保留其配置到第一条新连线
+    edges.value = edges.value.filter((e) => e.id !== edge.id)
+    nodes.value.push(newNode)
+    edges.value.push({
+      id: genId('e'), from: edge.from, to: newNode.id,
+      condition: edge.condition, defaultBranch: edge.defaultBranch,
+      listeners: (edge.listeners || []).map((l) => ({ ...l }))
+    })
+    edges.value.push({ id: genId('e'), from: newNode.id, to: edge.to, condition: '', defaultBranch: false, listeners: [] })
+    selectNode(newNode)
+    dirty.value = true
+    recalcCanvas()
+    ElMessage.success('已插入节点，可继续在右侧配置办理人')
+  } catch {
+    // 用户取消
+  }
+}
+
+function ctxReverseEdge() {
+  const edge = contextMenu.value.edge
+  closeContextMenu()
+  if (!edge) return
+  const exists = edges.value.some((e) => e.id !== edge.id && e.from === edge.to && e.to === edge.from)
+  if (exists) {
+    ElMessage.warning('反向连线已存在')
+    return
+  }
+  // 反转后原目标节点成为新的出边起点：若它是任务节点且已有出边，反转会导致两条出边
+  const newFrom = nodes.value.find((n) => n.id === edge.to)
+  if (newFrom && isTaskNode(newFrom.type) && hasOutEdge(edge.to)) {
+    ElMessage.warning('反转后目标审批/会签节点会出现两条出边，已阻止；如需分支请用条件节点或并行网关')
+    return
+  }
+  const oldFrom = edge.from
+  edge.from = edge.to
+  edge.to = oldFrom
+  dirty.value = true
+}
+
+function ctxDeleteEdge() {
+  const edge = contextMenu.value.edge
+  closeContextMenu()
+  if (!edge) return
+  edges.value = edges.value.filter((e) => e.id !== edge.id)
+  if (selectedType.value === 'edge' && selectedId.value === edge.id) clearSelection()
+  dirty.value = true
+}
+
 function onNodeClick(node: FlowNode) {
   if (mode.value === 'link') {
     if (!pendingFrom.value) {
@@ -786,12 +1154,26 @@ function onNodeClick(node: FlowNode) {
   selectNode(node)
 }
 
+/** 审批/会签节点（任务节点）最多一条出边：多出边会被引擎当并行分叉，语义错误 */
+function hasOutEdge(fromId: string) {
+  return edges.value.some((e) => e.from === fromId)
+}
+function canAddOutEdge(fromId: string) {
+  const from = nodes.value.find((n) => n.id === fromId)
+  if (from && isTaskNode(from.type) && hasOutEdge(fromId)) {
+    ElMessage.warning('审批/会签节点只能有一条出边，多出边会作为并行分支处理；如需分支请用条件节点或并行网关')
+    return false
+  }
+  return true
+}
+
 function addEdge(from: string, to: string) {
   const exists = edges.value.some((e) => e.from === from && e.to === to)
   if (exists) {
     ElMessage.warning('连线已存在')
     return
   }
+  if (!canAddOutEdge(from)) return
   edges.value.push({ id: genId('e'), from, to, condition: '', defaultBranch: false, listeners: [] })
   dirty.value = true
 }
@@ -805,13 +1187,32 @@ function onCanvasClick() {
 }
 
 /* ---------- 删除 ---------- */
-function removeSelectedNode() {
-  if (!selectedNode.value) return
-  const id = selectedNode.value.id
+function countEndNodes() {
+  return nodes.value.filter((n) => n.type === 'end').length
+}
+
+/** 开始节点不可删；结束节点可删但至少保留一个 */
+function canDeleteNode(node: FlowNode) {
+  if (node.type === 'start') return false
+  if (node.type === 'end' && countEndNodes() <= 1) return false
+  return true
+}
+
+function removeNode(node: FlowNode) {
+  if (!canDeleteNode(node)) {
+    ElMessage.warning(node.type === 'end' ? '一个流程至少要有一个结束节点' : '开始节点不能删除')
+    return
+  }
+  const id = node.id
   nodes.value = nodes.value.filter((n) => n.id !== id)
   edges.value = edges.value.filter((e) => e.from !== id && e.to !== id)
-  clearSelection()
+  if (selectedType.value === 'node' && selectedId.value === id) clearSelection()
   dirty.value = true
+}
+
+function removeSelectedNode() {
+  if (!selectedNode.value) return
+  removeNode(selectedNode.value)
 }
 
 function removeSelectedEdge() {
@@ -844,15 +1245,42 @@ function nodeCenter(node: FlowNode) {
   const { w, h } = nodeSize(node)
   return { x: node.pos.x + w / 2, y: node.pos.y + h / 2 }
 }
-/** 出边从图形右边界中点出发 */
-function outAnchor(node: FlowNode) {
-  const { w, h } = nodeSize(node)
-  return { x: node.pos.x + w, y: node.pos.y + h / 2 }
+/** 图形实际半宽/半高（事件是圆、网关是菱形，比任务框小） */
+function anchorHalf(node: FlowNode) {
+  if (isEvent(node.type)) return { hx: EVENT_SIZE / 2, hy: EVENT_SIZE / 2 }
+  if (isGateway(node.type)) return { hx: GATEWAY_SIZE / 2, hy: GATEWAY_SIZE / 2 }
+  return { hx: NODE_W / 2, hy: NODE_H / 2 }
 }
-/** 入边落在图形左边界中点 */
-function inAnchor(node: FlowNode) {
-  const { h } = nodeSize(node)
-  return { x: node.pos.x, y: node.pos.y + h / 2 }
+/** 入边锚点沿入方向回退，给箭头留出可见间距，避免被节点边框盖住 */
+const ARROW_GAP = 7
+/**
+ * 智能锚点：按两节点中心的相对方位选择「水平左右」或「垂直上下」出边。
+ * 目标在右侧→右出左入；在左侧→左出右入；在下方→下出上入；在上方→上出下入。
+ */
+function edgeAnchors(edge: FlowEdge) {
+  const from = nodes.value.find((n) => n.id === edge.from)
+  const to = nodes.value.find((n) => n.id === edge.to)
+  if (!from || !to) return null
+  const c1 = nodeCenter(from)
+  const c2 = nodeCenter(to)
+  const dx = c2.x - c1.x
+  const dy = c2.y - c1.y
+  const horizontal = Math.abs(dx) >= Math.abs(dy)
+  const fh = anchorHalf(from)
+  const th = anchorHalf(to)
+  let a: { x: number; y: number }
+  let b: { x: number; y: number }
+  let dir: number
+  if (horizontal) {
+    dir = dx >= 0 ? 1 : -1
+    a = { x: c1.x + dir * fh.hx, y: c1.y }
+    b = { x: c2.x - dir * (th.hx + ARROW_GAP), y: c2.y }
+  } else {
+    dir = dy >= 0 ? 1 : -1
+    a = { x: c1.x, y: c1.y + dir * fh.hy }
+    b = { x: c2.x, y: c2.y - dir * (th.hy + ARROW_GAP) }
+  }
+  return { a, b, horizontal, dir }
 }
 /** 事件/网关的名称写在图形实际底边下方（图形比逻辑框矮，不能用框高算） */
 function captionY(node: FlowNode) {
@@ -886,21 +1314,27 @@ function taskIconTransform(node: FlowNode) {
   return `translate(${node.pos.x + 12}, ${node.pos.y + 10}) scale(${16 / 24})`
 }
 function edgePath(edge: FlowEdge) {
-  const from = nodes.value.find((n) => n.id === edge.from)
-  const to = nodes.value.find((n) => n.id === edge.to)
-  if (!from || !to) return ''
-  const a = outAnchor(from)
-  const b = inAnchor(to)
-  const mx = (a.x + b.x) / 2
-  return `M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`
+  const geo = edgeAnchors(edge)
+  if (!geo) return ''
+  const { a, b, horizontal, dir } = geo
+  if (edgeStyle.value === 'straight') {
+    return `M ${a.x} ${a.y} L ${b.x} ${b.y}`
+  }
+  // 曲线模式：沿主轴方向拉出控制柄，偏移量为两锚点间距的一半，走势自然不打结
+  const gap = horizontal ? Math.abs(b.x - a.x) / 2 : Math.abs(b.y - a.y) / 2
+  if (horizontal) {
+    return `M ${a.x} ${a.y} C ${a.x + dir * gap} ${a.y}, ${b.x - dir * gap} ${b.y}, ${b.x} ${b.y}`
+  }
+  return `M ${a.x} ${a.y} C ${a.x} ${a.y + dir * gap}, ${b.x} ${b.y - dir * gap}, ${b.x} ${b.y}`
 }
 function edgeLabel(edge: FlowEdge) {
-  const from = nodes.value.find((n) => n.id === edge.from)
-  const to = nodes.value.find((n) => n.id === edge.to)
-  if (!from || !to) return { x: 0, y: 0 }
-  const a = outAnchor(from)
-  const b = inAnchor(to)
-  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 12 }
+  const geo = edgeAnchors(edge)
+  if (!geo) return { x: 0, y: 0 }
+  return { x: (geo.a.x + geo.b.x) / 2, y: (geo.a.y + geo.b.y) / 2 - 12 }
+}
+/** 一键在「曲线 / 直线」之间切换所有连线 */
+function toggleEdgeStyle() {
+  edgeStyle.value = edgeStyle.value === 'curve' ? 'straight' : 'curve'
 }
 
 /* ---------- 保存 / 发布 / 导入导出 ---------- */
@@ -1032,6 +1466,15 @@ async function loadOptions() {
 onMounted(() => {
   loadProcesses()
   loadOptions()
+  document.addEventListener('click', onDocClick)
+  document.addEventListener('contextmenu', onDocClick)
+  document.addEventListener('keydown', onDocKeydown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', onDocClick)
+  document.removeEventListener('contextmenu', onDocClick)
+  document.removeEventListener('keydown', onDocKeydown)
 })
 </script>
 
@@ -1433,6 +1876,14 @@ onMounted(() => {
   fill: none;
   stroke: var(--radish-text-secondary);
   stroke-width: 1.5;
+  pointer-events: none;
+}
+
+/* 透明粗热区：细线难以点中，扩大命中范围承载点击与右键 */
+.edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
   cursor: pointer;
 }
 
@@ -1446,7 +1897,7 @@ onMounted(() => {
 }
 
 @media (hover: hover) {
-  .edge-path:hover {
+  .edge-group:hover .edge-path {
     stroke: var(--radish-primary);
     stroke-width: 2;
   }
@@ -1664,6 +2115,8 @@ onMounted(() => {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* 右侧留白，避免表单内容紧贴垂直滚动条 */
+  padding-right: var(--radish-space-2);
 }
 
 .props-section {
@@ -1722,5 +2175,87 @@ onMounted(() => {
 
 .hidden-file {
   display: none;
+}
+
+/* ---------- 节点右键菜单 ---------- */
+.ctx-menu {
+  position: fixed;
+  z-index: 2000;
+  min-width: 160px;
+  padding: var(--radish-space-1);
+  background: var(--radish-bg-card);
+  border: 1px solid var(--radish-border);
+  border-radius: var(--radish-radius);
+  box-shadow: var(--radish-shadow-hover);
+}
+
+.ctx-menu__head {
+  padding: var(--radish-space-1) var(--radish-space-2);
+  margin-bottom: var(--radish-space-1);
+  font-size: var(--radish-font-xs);
+  color: var(--radish-text-secondary);
+  border-bottom: 1px solid var(--radish-border-light);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ctx-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--radish-space-2);
+  width: 100%;
+  padding: var(--radish-space-1) var(--radish-space-2);
+  font-size: var(--radish-font-sm);
+  color: var(--radish-text-regular);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: var(--radish-radius-sm);
+  transition: color var(--radish-transition), background-color var(--radish-transition);
+}
+
+.ctx-menu__item .el-icon {
+  flex: 0 0 auto;
+  font-size: var(--radish-font-base);
+  color: var(--radish-text-secondary);
+}
+
+@media (hover: hover) {
+  .ctx-menu__item:hover:not(:disabled) {
+    color: var(--radish-primary);
+    background: var(--radish-fill);
+  }
+
+  .ctx-menu__item:hover:not(:disabled) .el-icon {
+    color: var(--radish-primary);
+  }
+}
+
+.ctx-menu__item.is-danger {
+  color: var(--radish-danger);
+}
+
+.ctx-menu__item.is-danger .el-icon {
+  color: var(--radish-danger);
+}
+
+@media (hover: hover) {
+  .ctx-menu__item.is-danger:hover:not(:disabled) {
+    color: var(--radish-danger);
+    background: var(--radish-danger-light);
+  }
+}
+
+.ctx-menu__item:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.ctx-menu__divider {
+  height: 1px;
+  margin: var(--radish-space-1) 0;
+  background: var(--radish-border-light);
 }
 </style>

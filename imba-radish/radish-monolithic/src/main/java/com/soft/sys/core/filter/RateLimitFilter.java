@@ -44,11 +44,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
             return;
         }
 
-        try {
-            Thread.sleep(400);
-        } catch (InterruptedException e) {
-            throw new GlobalException(e);
-        }
+//        try {
+//            Thread.sleep(100);
+//        } catch (InterruptedException e) {
+//            throw new GlobalException(e);
+//        }
 
         String requestURI = request.getRequestURI();
 

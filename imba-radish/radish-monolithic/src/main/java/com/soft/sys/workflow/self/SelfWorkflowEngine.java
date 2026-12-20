@@ -187,6 +187,28 @@ public class SelfWorkflowEngine implements WorkflowEngine {
         return resolution;
     }
 
+    @Override
+    public CountersignConfig getCountersignConfig(WfInstance instance, String taskKey) {
+        WfEngineRuntime runtime = requireRuntime(instance);
+        WfFlowDefinition definition = definitionMapper.selectById(runtime.getDefinitionId());
+        if (definition == null) {
+            return null;
+        }
+        FlowDefinition dsl = parseDsl(definition);
+        FlowNode node = dsl.node(taskKey);
+        if (node == null || !FlowNode.TYPE_COUNTERSIGN.equals(node.getType())) {
+            return null;
+        }
+        CountersignConfig config = new CountersignConfig();
+        config.setCountersign(true);
+        Object ratio = node.getConfig() == null ? null : node.getConfig().get("approveRatio");
+        if (ratio instanceof Number number) {
+            int value = number.intValue();
+            config.setApproveRatio(value >= 1 && value <= 100 ? value : 100);
+        }
+        return config;
+    }
+
     /**
      * 驳回：回退到目标节点并重新派发待办。
      *

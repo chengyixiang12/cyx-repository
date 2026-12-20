@@ -40,7 +40,9 @@ instance.interceptors.response.use(
 
 // 响应数据处理
 function parseResponse<T>(response: AxiosResponse<ApiResponse<T>>) {
-  if (response.data && response.data.msg && response.data.msg !== '') {
+  // 静默请求（如背景加载头像）即使 HTTP 成功也不弹全局提示
+  const silent = (response.config as unknown as RequestConfig | undefined)?.silent === true;
+  if (!silent && response.data && response.data.msg && response.data.msg !== '') {
     showCustomMessage(response.data.msg, response.data.code);
   }
   return response;
