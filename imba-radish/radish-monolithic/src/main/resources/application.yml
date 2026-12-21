@@ -39,11 +39,11 @@ spring:
     summary-max-chars: 400
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
-#  config:
+  config:
 #    #指定配置文件
 #    location: classpath:/application.yml
 #    #指定额外配置文件（会覆盖掉相同的配置，额外配置优先级最高）
-#    import: classpath:application-dev.yml
+    import: optional:file:.env[.properties]
   application:
     name: radish
   servlet:
