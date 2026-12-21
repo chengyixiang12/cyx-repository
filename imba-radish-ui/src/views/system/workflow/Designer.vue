@@ -212,7 +212,7 @@
                 :rx="NODE_RADIUS"
               />
               <path class="node-task-icon" :d="USER_TASK_ICON" :transform="taskIconTransform(node)" />
-              <path v-if="node.type === 'countersign'" class="node-mi" :d="multiInstanceMarker(node)" />
+              <path v-if="node.type === 'countersign' || node.type === 'orSign'" class="node-mi" :d="multiInstanceMarker(node)" />
             </template>
 
             <!-- 名称：任务写在框内居中，事件/网关写在图形下方 -->
@@ -282,7 +282,7 @@
             <el-input :model-value="typeLabel(selectedNode.type)" disabled />
           </el-form-item>
 
-          <template v-if="selectedNode.type === 'approval' || selectedNode.type === 'countersign'">
+          <template v-if="selectedNode.type === 'approval' || selectedNode.type === 'countersign' || selectedNode.type === 'orSign'">
             <el-form-item label="办理角色">
               <el-select
                 :model-value="roleFilterValue"
@@ -296,10 +296,10 @@
                 <el-option v-for="r in roleOptions" :key="r.id" :label="`角色：${r.name}`" :value="r.code" />
               </el-select>
             </el-form-item>
-            <el-form-item :label="isCountersignNode ? '会签用户' : (isSpecialAssignee ? '办理人' : '办理用户')">
+            <el-form-item :label="isMultiUserNode ? (isCountersignNode ? '会签用户' : '或签用户') : (isSpecialAssignee ? '办理人' : '办理用户')">
               <el-select
                 v-model="assigneeModel"
-                :multiple="isCountersignNode"
+                :multiple="isMultiUserNode"
                 collapse-tags
                 collapse-tags-tooltip
                 clearable
@@ -322,8 +322,14 @@
               <div v-else-if="isCountersignNode" class="field-hint">
                 可多选用户共同会签，达到下方通过比例后流程继续。
               </div>
+              <div v-else-if="isOrSignNode && roleFilterValue && !isSpecialAssignee" class="field-hint">
+                已选角色，将由该角色下全部启用用户共同或签，任一人通过即可。
+              </div>
+              <div v-else-if="isOrSignNode" class="field-hint">
+                可多选用户共同或签，任一人通过流程即继续，其余待办自动关闭；驳回仍是一人驳回即退回。
+              </div>
               <div v-else-if="roleFilterValue && !isSpecialAssignee" class="field-hint">
-                已按所选角色过滤，只能单选其中一个用户；不选用户则默认由该角色下全部启用用户办理。
+                已按所选角色过滤，请单选一个用户作为唯一办理人；审批节点仅支持单人，多人请改用会签或或签节点。
               </div>
             </el-form-item>
             <el-form-item v-if="selectedNode.type === 'countersign'" label="会签通过比例（%）">
@@ -547,6 +553,10 @@ const NODE_META: Record<string, NodeMeta> = {
     label: '会签',
     color: 'var(--radish-purple)',
   },
+  orSign: {
+    label: '或签',
+    color: 'var(--radish-cyan)',
+  },
   parallel: {
     label: '并行/汇聚',
     color: 'var(--radish-info)',
@@ -631,6 +641,10 @@ const isSpecialAssignee = computed(() => SPECIAL_ASSIGNEES.includes(roleFilterVa
 
 /** 会签节点：不选角色时办理用户可多选，选角色时由角色全员会签 */
 const isCountersignNode = computed(() => selectedNode.value?.type === 'countersign')
+/** 或签节点：多人中任一人通过即推进 */
+const isOrSignNode = computed(() => selectedNode.value?.type === 'orSign')
+/** 多人办理节点（会签/或签）：办理用户可多选，选角色时由角色全员办理 */
+const isMultiUserNode = computed(() => isCountersignNode.value || isOrSignNode.value)
 
 /**
  * 办理用户双向绑定：
@@ -641,11 +655,13 @@ const assigneeModel = computed({
   get(): string | string[] {
     const node = selectedNode.value
     const raw = String(node?.config?.assignee ?? '')
-    if (isCountersignNode.value) {
+    if (isMultiUserNode.value) {
       // 选角色时由角色全员办理，assignee 为 role:code，这里给空数组（下拉已禁用）
       if (roleFilterValue.value || raw.startsWith('role:')) return []
       return raw ? raw.split(',').map((v) => v.trim()).filter(Boolean) : []
     }
+    // 审批节点仅支持单人：历史脏数据（role:code 或逗号多用户）回显为空，强制重新单选
+    if (raw.startsWith('role:') || raw.includes(',')) return ''
     return raw
   },
   set(value: string | string[]) {
@@ -656,8 +672,8 @@ const assigneeModel = computed({
   }
 })
 
-/** 特殊规则禁用；会签节点选角色后由角色全员办理，用户下拉禁用；普通审批选角色仍可单选收窄 */
-const userSelectDisabled = computed(() => isSpecialAssignee.value || (isCountersignNode.value && !!roleFilterValue.value))
+/** 特殊规则禁用；会签/或签节点选角色后由角色全员办理，用户下拉禁用；普通审批选角色仍可单选收窄 */
+const userSelectDisabled = computed(() => isSpecialAssignee.value || (isMultiUserNode.value && !!roleFilterValue.value))
 
 /** 角色未选时给全部用户；选了角色只给该角色用户；特殊规则不给用户下拉 */
 const assigneeUserOptions = computed(() => {
@@ -668,10 +684,19 @@ const assigneeUserOptions = computed(() => {
 const assigneeUserPlaceholder = computed(() => {
   if (isSpecialAssignee.value) return '已由上方规则指定办理人'
   if (isCountersignNode.value && !roleFilterValue.value) return '可多选用户共同会签'
-  return roleFilterValue.value ? '该角色下用户（由角色全员办理）' : '全部启用用户（单选）'
+  if (isCountersignNode.value) return '该角色下用户（由角色全员会签）'
+  if (isOrSignNode.value && !roleFilterValue.value) return '可多选用户共同或签'
+  if (isOrSignNode.value) return '该角色下用户（由角色全员或签）'
+  return roleFilterValue.value ? '从该角色下单选一个用户（审批仅支持单人）' : '全部启用用户（单选）'
 })
 
-/** 选角色即写回 DSL：特殊值直接作 assignee；真实角色写 role:{code} + assigneeRole 供回显 */
+/**
+ * 选角色写回 DSL。
+ * - 特殊规则（发起人本人/部门负责人）：直接作 assignee，单人。
+ * - 真实角色：记入 assigneeRole 仅用于筛选候选用户。
+ *   · 会签/或签节点：assignee 写 role:{code}，由角色下全部启用用户共同办理（多人）。
+ *   · 审批节点：清空 assignee，强制用户从角色下单选一个（user:{id}），因为审批仅支持单人。
+ */
 function onAssigneeRoleChange(value: string) {
   const node = selectedNode.value
   if (!node) return
@@ -680,8 +705,12 @@ function onAssigneeRoleChange(value: string) {
     node.config.assignee = code
     node.config.assigneeRole = ''
   } else if (code) {
-    node.config.assignee = `role:${code}`
     node.config.assigneeRole = code
+    if (isMultiUserNode.value) {
+      node.config.assignee = `role:${code}`
+    } else {
+      node.config.assignee = ''
+    }
   } else {
     node.config.assignee = ''
     node.config.assigneeRole = ''
@@ -711,10 +740,10 @@ watch(roleFilterValue, async (code) => {
 /** 监听器 Bean 下拉选项（实现 FlowListener 的后端 Bean） */
 const listenerOptions = ref<WfListenerOptionVO[]>([])
 
-/** 只有审批/会签节点存在"办理完成"这个时刻，其它节点只能监听到达 */
+/** 只有审批/会签/或签节点存在"办理完成"这个时刻，其它节点只能监听到达 */
 const nodeEvents = computed(() => {
   const type = selectedNode.value?.type
-  if (type === 'approval' || type === 'countersign') {
+  if (type === 'approval' || type === 'countersign' || type === 'orSign') {
     return [
       { label: '到达节点', value: 'node_enter' },
       { label: '办理完成', value: 'node_leave' }
@@ -1120,7 +1149,7 @@ function ctxReverseEdge() {
   // 反转后原目标节点成为新的出边起点：若它是任务节点且已有出边，反转会导致两条出边
   const newFrom = nodes.value.find((n) => n.id === edge.to)
   if (newFrom && isTaskNode(newFrom.type) && hasOutEdge(edge.to)) {
-    ElMessage.warning('反转后目标审批/会签节点会出现两条出边，已阻止；如需分支请用条件节点或并行网关')
+    ElMessage.warning('反转后目标审批/会签/或签节点会出现两条出边，已阻止；如需分支请用条件节点或并行网关')
     return
   }
   const oldFrom = edge.from
@@ -1154,14 +1183,14 @@ function onNodeClick(node: FlowNode) {
   selectNode(node)
 }
 
-/** 审批/会签节点（任务节点）最多一条出边：多出边会被引擎当并行分叉，语义错误 */
+/** 审批/会签/或签节点（任务节点）最多一条出边：多出边会被引擎当并行分叉，语义错误 */
 function hasOutEdge(fromId: string) {
   return edges.value.some((e) => e.from === fromId)
 }
 function canAddOutEdge(fromId: string) {
   const from = nodes.value.find((n) => n.id === fromId)
   if (from && isTaskNode(from.type) && hasOutEdge(fromId)) {
-    ElMessage.warning('审批/会签节点只能有一条出边，多出边会作为并行分支处理；如需分支请用条件节点或并行网关')
+    ElMessage.warning('审批/会签/或签节点只能有一条出边，多出边会作为并行分支处理；如需分支请用条件节点或并行网关')
     return false
   }
   return true
@@ -1348,8 +1377,26 @@ function buildDsl(): FlowDefinition {
   }
 }
 
+/** 审批节点仅支持单人：校验是否残留 role:code 或逗号多用户 */
+function validateApprovalAssignees(): string | null {
+  for (const node of nodes.value) {
+    if (node.type !== 'approval') continue
+    const raw = String(node.config?.assignee ?? '').trim()
+    if (!raw) continue // 空由后端"未配置办理人"校验拦截
+    if (raw.startsWith('role:') || raw.includes(',')) {
+      return `审批节点「${node.name}」只能配置一个办理人；如需多人请改用会签或或签节点。`
+    }
+  }
+  return null
+}
+
 async function handleSave() {
   if (saving.value || !currentKey.value) return
+  const invalid = validateApprovalAssignees()
+  if (invalid) {
+    ElMessage.warning(invalid)
+    return
+  }
   saving.value = true
   try {
     await saveDesignerDslApi({

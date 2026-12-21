@@ -75,7 +75,8 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 **Workflow engine**：`wf_process` 是业务流程目录与流程元数据的唯一来源；发起下拉读取 `/workflow/process/getOptions`，而非字典。引擎完全自研（`workflow/self`，`WorkflowEngine` / `ProcessEngineGateway` 背后的唯一实现），无外部流程引擎依赖、无 `flow_*` 表：
 - 共享契约与 DSL 模型已抽到 `radish-common`：`com.soft.common.workflow.ProcessEngineGateway`、`com.soft.common.workflow.model`（`FlowDefinition` / `FlowNode` / `FlowEdge` / `FlowListenerDef`）、`com.soft.common.workflow.listener`（`FlowEventContext` / `FlowEventType` / `FlowListener`）。引擎实现与调度器留在单体：`com.soft.sys.workflow.WorkflowEngine`、`workflow/self`（`SelfWorkflowEngine` / `SelfProcessEngineGateway` / `AssigneeResolver` / `OrgResolver` / `FlowExpressionEvaluator`）、`workflow/listener/FlowEventListenerInvoker`。
 - 定义存 `wf_flow_definition`（每版本一条，整份 DSL JSON；`publish_status`：0 草稿 / 1 已发布 / 9 失效；发布新版本会把同编码旧版本置 9），运行时游标 + 变量存 `wf_engine_runtime`；默认模板在 `resources/flow/default.json`。
-- 自有 DSL，节点类型 start / approval / condition / countersign / parallel / end。`parallel` 节点入度 > 1 时是汇聚点：到达记录累计在运行时变量 `__joinArrivals`，凑齐所有入边才继续下游，否则返回 `Resolution.waiting()`（实例保持运行）。
+- 自有 DSL，节点类型 start / approval / condition / countersign / orSign / parallel / end。`parallel` 节点入度 > 1 时是汇聚点：到达记录累计在运行时变量 `__joinArrivals`，凑齐所有入边才继续下游，否则返回 `Resolution.waiting()`（实例保持运行）。
+- 多人办理语义：`approval` 强制单人（发布校验禁止 role:/多用户）；`countersign` 会签按 `approveRatio` 达到比例才推进；`orSign` 或签任一人通过即推进并作废同节点其余待办（驳回均为人驳回即退回）。同一批派发任务共享 `arrive_time` 作为轮次分组标识。
 - 条件边由安全的极简表达式求值器 `FlowExpressionEvaluator` 计算（仅「变量 比较符 字面量」+ `&&`/`||`，**绝不用脚本引擎**）；表达式为空视为 true。
 - 办理人由节点 `config.assignee` 表达式解析（`AssigneeResolver`）：`user:{id}`、`role:{code}`、`deptLeader`（发起人部门负责人）、`initiator`（发起人本人）。发起方不再指定审批人；发布时强制校验任务节点均已配置办理人。
 - 驳回回退到 `targetNodeKey`（未指定则回退到已走路径中最近的任务节点），截断已走路径、清空并行到达登记并作废兄弟分支待办；无可回退节点时才终止实例。转办只换办理人不推进节点。

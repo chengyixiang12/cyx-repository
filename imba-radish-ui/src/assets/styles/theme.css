@@ -20,6 +20,7 @@
   --radish-danger:  #F53F3F;
   --radish-info:    #86909C;
   --radish-purple:  #722ED1;  /* 会签/装饰主色（深色，可安全用作图标与文字） */
+  --radish-cyan:    #0FC6C2;  /* 或签主色（与会签紫、条件橙区分） */
 
   /* ---------- 中性色 ---------- */
   --radish-text-primary:   #1F2D3D;  /* 标题 */
@@ -31,6 +32,7 @@
   --radish-warning-light: #FFF3E8;   /* 警告浅底（节点/标签图标底） */
   --radish-info-light:    #F2F3F5;   /* 中性浅底（并行/汇聚图标底） */
   --radish-purple-light:  #F3F0FE;   /* 会签浅底 */
+  --radish-cyan-light:    #E6FAF9;   /* 或签浅底 */
   --radish-border:         #E5E6EB;  /* 分割线 */
   --radish-border-light:   #F0F1F3;  /* 次级分割线 */
   --radish-fill:           #F7F8FA;  /* 填充底色 */
@@ -202,6 +204,7 @@ html.dark {
   --radish-danger: #FF6B6B;
   --radish-info: #9AA6B8;
   --radish-purple: #A78BFA;
+  --radish-cyan: #3DDAD7;
 
   --radish-text-primary: #E5EAF2;
   --radish-text-regular: #C7D0DE;
@@ -212,6 +215,7 @@ html.dark {
   --radish-warning-light: #3A2B18;
   --radish-info-light: #232C3A;
   --radish-purple-light: #2A2347;
+  --radish-cyan-light: #173638;
   --radish-border: #303B4D;
   --radish-border-light: #263041;
   --radish-fill: #1C2533;

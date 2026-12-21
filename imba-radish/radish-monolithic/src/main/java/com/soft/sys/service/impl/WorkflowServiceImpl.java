@@ -36,7 +36,7 @@ import com.soft.sys.service.SysUsersService;
 import com.soft.sys.service.WorkflowService;
 import com.soft.sys.utils.SecurityUtil;
 import com.soft.sys.workflow.WorkflowEngine;
-import com.soft.sys.workflow.WorkflowEngine.CountersignConfig;
+import com.soft.sys.workflow.WorkflowEngine.MultiApproveConfig;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -166,20 +166,23 @@ public class WorkflowServiceImpl implements WorkflowService {
 
         String subject = StringUtils.defaultIfBlank(instance.getTitle(), instance.getProcessName());
 
-        // 会签节点：同一轮次的多名办理人各有一条待办，达到通过比例才推进。
-        CountersignConfig countersign = workflowEngine.getCountersignConfig(instance, task.getTaskKey());
-        if (countersign != null && countersign.isCountersign()) {
+        // 多人办理节点：会签按比例达标才推进；或签任一人通过即推进并作废其余待办。
+        MultiApproveConfig multiApprove = workflowEngine.getMultiApproveConfig(instance, task.getTaskKey());
+        if (multiApprove != null && multiApprove.isCountersign()) {
             int[] progress = countersignProgress(instance, task);
             int done = progress[0];
             int total = progress[1];
-            if (done * 100 < total * countersign.getApproveRatio()) {
+            if (done * 100 < total * multiApprove.getApproveRatio()) {
                 // 未达到通过比例：实例保持运行，更新当前节点提示后等待其他人，不推进
                 instance.setCurrentNode(task.getTaskName() + "（会签 " + done + "/" + total + "）");
                 wfInstanceMapper.updateById(instance);
                 return;
             }
             // 达标：作废同节点其余待办，避免重复审批后再次推进
-            cancelCountersignPeers(instance, task);
+            cancelPeerTodos(instance, task, "会签已按比例通过，任务自动关闭");
+        } else if (multiApprove != null && multiApprove.isOrSign()) {
+            // 或签：任一人通过即作废同节点其余待办，流程继续往下推进
+            cancelPeerTodos(instance, task, "或签已由他人通过，任务自动关闭");
         }
 
         WorkflowEngine.Resolution resolution = workflowEngine.resolveNextTasks(
@@ -229,8 +232,8 @@ public class WorkflowServiceImpl implements WorkflowService {
         return new int[]{done, peers.size()};
     }
 
-    /** 会签达标后作废同节点本轮剩余待办 */
-    private void cancelCountersignPeers(WfInstance instance, WfTask handledTask) {
+    /** 会签达标 / 或签通过后作废同节点本轮剩余待办 */
+    private void cancelPeerTodos(WfInstance instance, WfTask handledTask, String comment) {
         List<WfTask> peers = wfTaskMapper.selectList(Wrappers.lambdaQuery(WfTask.class)
                 .eq(WfTask::getInstanceId, instance.getId())
                 .eq(WfTask::getTaskKey, handledTask.getTaskKey())
@@ -240,7 +243,7 @@ public class WorkflowServiceImpl implements WorkflowService {
         for (WfTask peer : peers) {
             peer.setStatus(WorkflowTaskStatusEnum.CANCELLED.getCode());
             peer.setHandleTime(LocalDateTime.now());
-            peer.setComment("会签已按比例通过，任务自动关闭");
+            peer.setComment(comment);
             wfTaskMapper.updateById(peer);
         }
     }

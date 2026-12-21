@@ -18,12 +18,13 @@ public class FlowNode {
     public static final String TYPE_CONDITION = "condition";
     public static final String TYPE_PARALLEL = "parallel";
     public static final String TYPE_COUNTERSIGN = "countersign";
+    public static final String TYPE_OR_SIGN = "orSign";
     public static final String TYPE_END = "end";
 
     /** 节点唯一标识 */
     private String id;
 
-    /** 节点类型：start/approval/condition/parallel/countersign/end */
+    /** 节点类型：start/approval/condition/parallel/countersign/orSign/end */
     private String type;
 
     /** 节点显示名称 */

@@ -37,7 +37,7 @@ import java.util.Set;
  * 自研工作流执行引擎。
  *
  * <p>按自有 DSL 图推进流程：从 start 节点出发，经 condition 节点按表达式选边，
- * 到达 approval/countersign 节点生成待办，parallel 节点按出边分叉派发。
+ * 到达 approval/countersign/orSign 节点生成待办，parallel 节点按出边分叉派发。
  * 运行时游标、已走路径与并行状态存 wf_engine_runtime，业务事实
  * （wf_instance/wf_task/wf_record）仍由门面层持有。</p>
  *
@@ -188,7 +188,7 @@ public class SelfWorkflowEngine implements WorkflowEngine {
     }
 
     @Override
-    public CountersignConfig getCountersignConfig(WfInstance instance, String taskKey) {
+    public MultiApproveConfig getMultiApproveConfig(WfInstance instance, String taskKey) {
         WfEngineRuntime runtime = requireRuntime(instance);
         WfFlowDefinition definition = definitionMapper.selectById(runtime.getDefinitionId());
         if (definition == null) {
@@ -196,17 +196,24 @@ public class SelfWorkflowEngine implements WorkflowEngine {
         }
         FlowDefinition dsl = parseDsl(definition);
         FlowNode node = dsl.node(taskKey);
-        if (node == null || !FlowNode.TYPE_COUNTERSIGN.equals(node.getType())) {
+        if (node == null) {
             return null;
         }
-        CountersignConfig config = new CountersignConfig();
-        config.setCountersign(true);
-        Object ratio = node.getConfig() == null ? null : node.getConfig().get("approveRatio");
-        if (ratio instanceof Number number) {
-            int value = number.intValue();
-            config.setApproveRatio(value >= 1 && value <= 100 ? value : 100);
+        MultiApproveConfig config = new MultiApproveConfig();
+        if (FlowNode.TYPE_COUNTERSIGN.equals(node.getType())) {
+            config.setCountersign(true);
+            Object ratio = node.getConfig() == null ? null : node.getConfig().get("approveRatio");
+            if (ratio instanceof Number number) {
+                int value = number.intValue();
+                config.setApproveRatio(value >= 1 && value <= 100 ? value : 100);
+            }
+            return config;
         }
-        return config;
+        if (FlowNode.TYPE_OR_SIGN.equals(node.getType())) {
+            config.setOrSign(true);
+            return config;
+        }
+        return null;
     }
 
     /**
@@ -495,7 +502,8 @@ public class SelfWorkflowEngine implements WorkflowEngine {
 
     private boolean isTaskNode(FlowNode node) {
         return FlowNode.TYPE_APPROVAL.equals(node.getType())
-                || FlowNode.TYPE_COUNTERSIGN.equals(node.getType());
+                || FlowNode.TYPE_COUNTERSIGN.equals(node.getType())
+                || FlowNode.TYPE_OR_SIGN.equals(node.getType());
     }
 
     /**

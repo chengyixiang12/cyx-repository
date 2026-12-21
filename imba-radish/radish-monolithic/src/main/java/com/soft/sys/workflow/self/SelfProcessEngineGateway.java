@@ -255,10 +255,14 @@ public class SelfProcessEngineGateway implements ProcessEngineGateway {
     }
 
     /**
-     * 发布前校验所有审批/会签节点都配置了办理人。
+     * 发布前校验所有审批/会签节点都配置了办理人，且审批节点仅支持单人。
      *
      * <p>发起方已不再指定审批人，办理人完全来自节点 config.assignee。若不在此拦截，
      * 缺配置的流程能发布但发起时必然报「未解析到办理人」，问题被推迟到线上且难定位。</p>
+     *
+     * <p>审批节点按单人语义运行：多人办理人（role:{code} 角色全员、逗号分隔多用户）会生成多条
+     * 独立待办、首人通过即推进且其余待办悬空，与「单人审批」直觉相悖。故发布时强制审批节点
+     * 只能是单个用户（user:{id}）或单人规则（initiator/deptLeader）；多人场景应改用会签节点。</p>
      */
     private void validateAssignees(WfFlowDefinition definition) {
         FlowDefinition dsl;
@@ -274,15 +278,24 @@ public class SelfProcessEngineGateway implements ProcessEngineGateway {
         }
         for (FlowNode node : dsl.getNodes()) {
             boolean taskNode = FlowNode.TYPE_APPROVAL.equals(node.getType())
-                    || FlowNode.TYPE_COUNTERSIGN.equals(node.getType());
+                    || FlowNode.TYPE_COUNTERSIGN.equals(node.getType())
+                    || FlowNode.TYPE_OR_SIGN.equals(node.getType());
             if (!taskNode) {
                 continue;
             }
             Map<String, Object> config = node.getConfig();
             Object assignee = config == null ? null : config.get("assignee");
-            if (assignee == null || String.valueOf(assignee).isBlank()) {
+            String expr = assignee == null ? "" : String.valueOf(assignee).trim();
+            if (expr.isBlank()) {
                 throw new GlobalException("流程[" + definition.getFlowCode() + "]发布失败：审批节点「"
                         + node.getName() + "」（" + node.getId() + "）未配置办理人");
+            }
+            // 审批节点仅支持单人：禁止角色全员（role:code）与逗号多用户；会签/或签节点允许多人
+            if (FlowNode.TYPE_APPROVAL.equals(node.getType())
+                    && (expr.startsWith(AssigneeResolver.ROLE_PREFIX) || expr.contains(","))) {
+                throw new GlobalException("流程[" + definition.getFlowCode() + "]发布失败：审批节点「"
+                        + node.getName() + "」（" + node.getId()
+                        + "）只能配置一个办理人，多人场景请改用会签或或签节点");
             }
         }
     }
@@ -308,7 +321,8 @@ public class SelfProcessEngineGateway implements ProcessEngineGateway {
         }
         for (FlowNode node : dsl.getNodes()) {
             boolean taskNode = FlowNode.TYPE_APPROVAL.equals(node.getType())
-                    || FlowNode.TYPE_COUNTERSIGN.equals(node.getType());
+                    || FlowNode.TYPE_COUNTERSIGN.equals(node.getType())
+                    || FlowNode.TYPE_OR_SIGN.equals(node.getType());
             if (!taskNode) {
                 continue;
             }
@@ -318,7 +332,7 @@ public class SelfProcessEngineGateway implements ProcessEngineGateway {
             if (outCount > 1) {
                 throw new GlobalException("流程[" + definition.getFlowCode() + "]发布失败：审批节点「"
                         + node.getName() + "」（" + node.getId() + "）有 " + outCount
-                        + " 条出边，审批/会签节点最多只能有一条出边；分支请用条件节点或并行网关");
+                        + " 条出边，审批/会签/或签节点最多只能有一条出边；分支请用条件节点或并行网关");
             }
         }
     }
