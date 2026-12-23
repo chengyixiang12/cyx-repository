@@ -55,7 +55,7 @@ public class LoginLogFilter extends OncePerRequestFilter {
      * 请求参数中需要脱敏的字段
      */
     private static final Set<String> SENSITIVE_FIELDS = Set.of(
-            "password", "graphicsCaptcha", "emailCaptcha", "verificationCode", "fingerprint");
+            "password", "emailCaptcha", "verificationCode", "fingerprint");
 
     private final SysLogPublisher sysLogProduce;
 

@@ -20,9 +20,6 @@ public class LoginDTO {
     @NotBlank(message = "登录方式不能为空")
     private String loginMethod;
 
-    @Schema(description = "图形验证码")
-    private String graphicsCaptcha;
-
     @Schema(description = "验证码唯一标识")
     private String uuid;
 

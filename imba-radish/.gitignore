@@ -25,3 +25,6 @@ logs/
 
 #临时文件
 tmp/
+
+# 滑块验证码自定义背景图目录（放在 radish-monolithic/src/main/resources/captcha-images，不提交到仓库）
+captcha-images/

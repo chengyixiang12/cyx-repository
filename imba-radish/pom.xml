@@ -34,7 +34,6 @@
         <fastjson.version>2.0.53</fastjson.version>
         <agent.version>1.21</agent.version>
         <tika.version>3.2.3</tika.version>
-        <kaptcha.vesion>2.3.2</kaptcha.vesion>
         <jansi.version>2.4.0</jansi.version>
         <spring.ai.version>2.0.0</spring.ai.version>
         <postgresql.version>42.7.10</postgresql.version>
@@ -133,11 +132,6 @@
                 <groupId>org.apache.tika</groupId>
                 <artifactId>tika-core</artifactId>
                 <version>${tika.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.github.penggle</groupId>
-                <artifactId>kaptcha</artifactId>
-                <version>${kaptcha.vesion}</version>
             </dependency>
             <dependency>
                 <groupId>org.fusesource.jansi</groupId>

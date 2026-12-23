@@ -63,6 +63,12 @@ public class RadishProperty {
          * 图形验证码过期时间（秒）
          */
         private Integer expireTime;
+
+        /**
+         * 滑块验证码自定义背景图位置：支持 classpath 资源（如 classpath:captcha-images）
+         * 或服务器目录路径；为空、不存在或无可用图片时回退代码生成
+         */
+        private String sliderImageDir;
     }
 
     @Data

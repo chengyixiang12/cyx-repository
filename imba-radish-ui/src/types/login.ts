@@ -3,12 +3,31 @@ export interface LoginDTO {
     username?: string;
     password?: string;
     loginMethod: string;
-    graphicsCaptcha?: string; // 图形验证码
     uuid?: string;
     email?: string;
     emailCaptcha?: string;
     fingerprint?: string | null;
     deviceType?: string | null;
+  }
+
+  // 滑块验证码响应
+  export interface SliderCaptchaVO {
+    uuid: string;
+    bgImage: string;
+    pieceImage: string;
+    pieceY: number;
+    piecePadding: number;
+    pieceWidth: number;
+    pieceHeight: number;
+    canvasWidth: number;
+    canvasHeight: number;
+  }
+
+  // 登录页公告
+  export interface LoginAnnouncementVO {
+    title?: string | null;
+    context?: string | null;
+    publishTime?: string | null;
   }
   
   // 登录成功响应

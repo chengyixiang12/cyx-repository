@@ -1,13 +1,27 @@
-import { LoginDTO, LoginVO } from '../types/login';
-import { post, get, getBlob } from '@/utils/http';
-import { generateShortUuid } from '@/utils/uuid';
+import { LoginDTO, LoginVO, SliderCaptchaVO, LoginAnnouncementVO } from '../types/login';
+import { post, get } from '@/utils/http';
 
-export async function getGraphicCaptcha(uuid?: string): Promise<{ blob: Blob; uuid: string }> {
-  const finalUKey = uuid || generateShortUuid();
-  const blob = await getBlob<Blob>(
-    '/auth/getGraphicCaptcha', { flag: false, params: { uuid: finalUKey }}
-  );
-  return { blob, uuid: finalUKey };
+/**
+ * 获取登录页公告（仅已发布，按公布时间倒序最多 5 条）
+ */
+export async function getLoginAnnouncementsApi(): Promise<LoginAnnouncementVO[]> {
+  const res = await get<LoginAnnouncementVO[]>('/auth/loginAnnouncements', { flag: false, silent: true });
+  return res.data || [];
+}
+
+/**
+ * 获取滑块验证码
+ */
+export async function getSliderCaptcha(uuid: string): Promise<SliderCaptchaVO> {
+  const res = await get<SliderCaptchaVO>('/auth/getSliderCaptcha', { flag: false, params: { uuid }, silent: true });
+  return res.data;
+}
+
+/**
+ * 校验滑块验证码（失败时由组件自行提示，不弹全局 toast）
+ */
+export async function verifySliderCaptcha(uuid: string, x: number): Promise<void> {
+  await post('/auth/verifySliderCaptcha', { uuid, x }, { flag: false, silent: true });
 }
 
 /**

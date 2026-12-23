@@ -1,101 +1,143 @@
 <template>
-  <div class="login-container">
-    <div class="login-card">
-      <!-- 登录标题 -->
-      <div class="login-header">
-        <h2>欢迎登录</h2>
-        <p>请选择登录方式并输入信息</p>
-      </div>
-      <!-- 登录方式 Tabs 切换 -->
-      <el-tabs v-model="currentLoginType" stretch class="login-tabs">
-        <el-tab-pane label="密码登录" name="password" />
-        <el-tab-pane label="邮箱验证码登录" name="email" />
-      </el-tabs>
-      <!-- 登录表单 -->
-      <el-form ref="loginFormRef" :model="loginForm" :rules="loginRules" @submit.prevent="handleLogin">
-        <!-- 密码登录表单 -->
-        <template v-if="currentLoginType === 'password'">
-          <el-form-item prop="username">
-            <el-input v-model="loginForm.username" placeholder="用户名/手机号" prefix-icon="User" size="large" />
-          </el-form-item>
+  <div class="login-page">
+    <div class="login-deco login-deco--top"></div>
+    <div class="login-deco login-deco--bottom"></div>
 
-          <el-form-item prop="password">
-            <el-input v-model="loginForm.password" type="password" placeholder="请输入密码" prefix-icon="Lock" size="large"
-              show-password />
-          </el-form-item>
+    <div class="login-content">
+      <!-- 左侧：品牌展示 + 系统公告 -->
+      <aside class="login-aside">
+        <div class="aside-brand">
+          <div class="brand-logo">萝</div>
+          <div class="brand-text">
+            <h1>萝卜系统</h1>
+            <p>高效 · 安全 · 易用的后台管理系统</p>
+          </div>
+        </div>
 
-          <el-form-item prop="graphicsCaptcha">
-            <div class="captcha-wrapper">
-              <el-input v-model="loginForm.graphicsCaptcha" placeholder="验证码" prefix-icon="Picture" size="large" />
-              <div class="captcha-img" @click="refreshCaptcha">
-                <img v-if="captchaUrl" :src="captchaUrl" alt="验证码" />
-                <span v-else class="captcha-loading">加载中…</span>
-              </div>
+        <div class="aside-announce">
+          <div class="announce-head">
+            <span class="announce-head__title">系统公告</span>
+            <span v-if="announcements.length" class="announce-head__badge">{{ announcements.length }} 条</span>
+          </div>
+          <div v-if="announcements.length" class="announce-list">
+            <div v-for="(item, index) in announcements.slice(0, 4)" :key="index" class="announce-item">
+              <div class="announce-item__title">{{ item.title || '公告' }}</div>
+              <p v-if="item.context" class="announce-item__content">{{ item.context }}</p>
+              <span v-if="item.publishTime" class="announce-item__time">{{ formatAnnounceDate(item.publishTime) }}</span>
             </div>
-          </el-form-item>
+          </div>
+          <div v-else class="announce-empty">
+            <p class="announce-empty__title">暂无公告</p>
+            <p class="announce-empty__desc">欢迎登录萝卜系统，开始今天的工作。</p>
+          </div>
+        </div>
 
-          <el-form-item class="remember-item">
-            <el-checkbox v-model="rememberMe">记住用户名</el-checkbox>
-          </el-form-item>
-        </template>
+        <div class="aside-foot">
+          <span class="aside-tag">权限管理</span>
+          <span class="aside-tag">AI 对话</span>
+          <span class="aside-tag">实时监控</span>
+        </div>
+      </aside>
 
-        <!-- 邮箱验证码登录表单 -->
-        <template v-else>
-          <el-form-item prop="email">
-            <el-input v-model="loginForm.email" placeholder="请输入邮箱" prefix-icon="Message" size="large" />
-          </el-form-item>
+      <!-- 右侧：登录表单 -->
+      <div class="login-card">
+        <div class="login-card__inner">
+          <!-- 登录标题 -->
+          <div class="login-header">
+            <h2>欢迎登录</h2>
+            <p>请选择登录方式并输入信息</p>
+          </div>
+          <!-- 登录方式 Tabs 切换 -->
+          <el-tabs v-model="currentLoginType" stretch class="login-tabs">
+            <el-tab-pane label="密码登录" name="password" />
+            <el-tab-pane label="邮箱验证码登录" name="email" />
+          </el-tabs>
+          <!-- 登录表单 -->
+          <el-form ref="loginFormRef" :model="loginForm" :rules="loginRules" @submit.prevent="handleSubmit">
+            <!-- 密码登录表单 -->
+            <template v-if="currentLoginType === 'password'">
+              <el-form-item prop="username">
+                <el-input v-model="loginForm.username" placeholder="用户名/手机号" prefix-icon="User" size="large" />
+              </el-form-item>
 
-          <el-form-item prop="emailCaptcha">
-            <div class="captcha-wrapper">
-              <el-input v-model="loginForm.emailCaptcha" placeholder="请输入验证码" prefix-icon="Key" size="large" />
-              <el-button @click="sendEmailCaptcha" :disabled="countdown > 0" size="large">
-                {{ countdown > 0 ? `${countdown}s 后重试` : '发送验证码' }}
+              <el-form-item prop="password">
+                <el-input v-model="loginForm.password" type="password" placeholder="请输入密码" prefix-icon="Lock" size="large"
+                  show-password />
+              </el-form-item>
+
+              <el-form-item class="remember-item">
+                <el-checkbox v-model="rememberMe">记住用户名</el-checkbox>
+              </el-form-item>
+            </template>
+
+            <!-- 邮箱验证码登录表单 -->
+            <template v-else>
+              <el-form-item prop="email">
+                <el-input v-model="loginForm.email" placeholder="请输入邮箱" prefix-icon="Message" size="large" />
+              </el-form-item>
+
+              <el-form-item prop="emailCaptcha">
+                <div class="captcha-wrapper">
+                  <el-input v-model="loginForm.emailCaptcha" placeholder="请输入验证码" prefix-icon="Key" size="large" />
+                  <el-button @click="sendEmailCaptcha" :disabled="countdown > 0" size="large">
+                    {{ countdown > 0 ? `${countdown}s 后重试` : '发送验证码' }}
+                  </el-button>
+                </div>
+              </el-form-item>
+            </template>
+
+            <!-- 登录按钮 -->
+            <el-form-item>
+              <el-button type="primary" native-type="submit" :loading="loading" size="large" round class="login-btn">
+                {{ loading ? '登录中…' : '立即登录' }}
               </el-button>
+            </el-form-item>
+
+            <!-- 注册引导 / 忘记密码 -->
+            <div class="register-link">
+              <el-link type="primary" @click="goToRegister">没有账号？前往注册</el-link>
+              <el-divider direction="vertical" />
+              <el-link type="info" @click="goToForgotPassword">忘记密码？</el-link>
             </div>
-          </el-form-item>
-        </template>
 
-        <!-- 登录按钮 -->
-        <el-form-item>
-          <el-button type="primary" native-type="submit" :loading="loading" size="large" round class="login-btn">
-            {{ loading ? '登录中…' : '立即登录' }}
-          </el-button>
-        </el-form-item>
-
-        <!-- 注册引导 / 忘记密码 -->
-        <div class="register-link">
-          <el-link type="primary" @click="goToRegister">没有账号？前往注册</el-link>
-          <el-divider direction="vertical" />
-          <el-link type="info" @click="goToForgotPassword">忘记密码？</el-link>
+            <!-- 源码地址 -->
+            <div class="source-link">
+              <el-link href="https://github.com/chengyixiang12/cyx-repository/tree/for-update" target="_blank"
+                :underline="false">
+                <el-icon>
+                  <Star />
+                </el-icon>
+                <span>源码地址</span>
+              </el-link>
+            </div>
+          </el-form>
         </div>
-
-        <!-- 源码地址 -->
-        <div class="source-link">
-          <el-link href="https://github.com/chengyixiang12/cyx-repository/tree/for-update" target="_blank"
-            :underline="false">
-            <el-icon>
-              <Star />
-            </el-icon>
-            <span>源码地址</span>
-          </el-link>
-        </div>
-      </el-form>
+      </div>
     </div>
+
+    <!-- 安全验证弹窗：点击登录校验账号密码通过后才弹出 -->
+    <el-dialog v-model="sliderDialogVisible" title="安全验证" width="360px" align-center :close-on-click-modal="false"
+      destroy-on-close @close="handleSliderDialogClose">
+      <p class="slider-dialog__tip">请完成滑块拼图验证，通过后将自动登录</p>
+      <SliderCaptcha v-if="sliderDialogVisible" v-model:verified="loginForm.sliderVerified"
+        v-model:uuid="loginForm.uuid" @success="handleSliderSuccess" />
+    </el-dialog>
   </div>
 </template>
 
 
 <script lang="ts" setup>
-import { ref, computed, onMounted, nextTick } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { isNavigationFailure, NavigationFailureType } from 'vue-router';
 import { FormInstance, FormRules } from 'element-plus';
 import { Star } from '@element-plus/icons-vue';
-import { getGraphicCaptcha, login, sendCaptchaApi } from '@/api/login';
+import { login, sendCaptchaApi, getLoginAnnouncementsApi } from '@/api/login';
+import SliderCaptcha from '@/components/SliderCaptcha.vue';
 import { getPublicKeyApi } from '@/api/auth';
 import { RSAUtil } from '@/utils/rsa';
 import { showMessage } from '@/utils/message';
 import router, { resetDynamicRoutes, ensureRoutesReady } from '@/router/routers';
-import { LoginDTO } from '@/types/login';
+import { LoginDTO, LoginAnnouncementVO } from '@/types/login';
 import { getUserInfoApi } from '@/api/user';
 import FingerprintJS from '@fingerprintjs/fingerprintjs';
 import { deviceType } from '@/common/global-config';
@@ -104,15 +146,17 @@ import { getRememberedUsername, setRememberedUsername, clearRememberedUsername }
 const currentLoginType = ref<'password' | 'email'>('password');
 const loginFormRef = ref<FormInstance>();
 const loading = ref(false);
-const captchaUrl = ref('');
 const countdown = ref(0);
 const rememberMe = ref(false);
+const sliderDialogVisible = ref(false);
+const announcements = ref<LoginAnnouncementVO[]>([]);
 let timer: number | null = null
+let sliderSuccessTimer: number | null = null
 
 const loginForm = ref({
   username: '',
   password: '',
-  graphicsCaptcha: '',
+  sliderVerified: false,
   email: '',
   emailCaptcha: '',
   loginMethod: 'password',
@@ -123,8 +167,7 @@ const loginRules = computed<FormRules>(() => {
   return currentLoginType.value === 'password'
     ? {
       username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-      password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
-      graphicsCaptcha: [{ required: true, message: '请输入验证码', trigger: 'blur' }]
+      password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
     }
     : {
       email: [
@@ -135,14 +178,48 @@ const loginRules = computed<FormRules>(() => {
     };
 });
 
-const refreshCaptcha = async () => {
+const formatAnnounceDate = (value?: string | null) => {
+  if (!value) return '';
+  return value.slice(0, 10);
+};
+
+const loadAnnouncements = async () => {
   try {
-    const { blob, uuid } = await getGraphicCaptcha(loginForm.value.uuid);
-    loginForm.value.uuid = uuid;
-    captchaUrl.value = URL.createObjectURL(blob);
+    announcements.value = await getLoginAnnouncementsApi();
   } catch (error) {
-    console.error('获取验证码失败:', error);
+    // 公告加载失败不影响登录
+    console.error('获取登录公告失败:', error);
   }
+};
+
+const openSliderDialog = () => {
+  if (sliderDialogVisible.value) return;
+  // 每次打开都重置验证状态并重新拉取题目（滑块通过标记一次性消费）
+  loginForm.value.sliderVerified = false;
+  loginForm.value.uuid = '';
+  sliderDialogVisible.value = true;
+};
+
+const clearSliderSuccessTimer = () => {
+  if (sliderSuccessTimer) {
+    window.clearTimeout(sliderSuccessTimer);
+    sliderSuccessTimer = null;
+  }
+};
+
+// 滑块验证通过：短暂展示“验证通过”后关闭弹窗并自动登录
+const handleSliderSuccess = () => {
+  clearSliderSuccessTimer();
+  sliderSuccessTimer = window.setTimeout(() => {
+    sliderSuccessTimer = null;
+    sliderDialogVisible.value = false;
+    void doLogin();
+  }, 350);
+};
+
+// 弹窗关闭时取消尚未触发的自动登录
+const handleSliderDialogClose = () => {
+  clearSliderSuccessTimer();
 };
 
 const startCountdown = (seconds: number = 300) => {
@@ -180,11 +257,20 @@ const goToForgotPassword = () => {
   router.push('/forgotPassword')
 }
 
-const handleLogin = async () => {
-  try {
-    const valid = await loginFormRef.value?.validate();
-    if (!valid) return;
+// 点击登录：先校验表单，密码登录通过后再弹出滑块弹窗
+const handleSubmit = async () => {
+  const valid = await loginFormRef.value?.validate().catch(() => false);
+  if (!valid) return;
 
+  if (currentLoginType.value === 'password') {
+    openSliderDialog();
+    return;
+  }
+  await doLogin();
+};
+
+const doLogin = async () => {
+  try {
     loading.value = true;
     const loginParam: LoginDTO = {
       loginMethod: currentLoginType.value,
@@ -195,7 +281,6 @@ const handleLogin = async () => {
       const publicKey = await getPublicKeyApi();
       loginParam.username = loginForm.value.username;
       loginParam.password = RSAUtil.encrypt(loginForm.value.password, publicKey);
-      loginParam.graphicsCaptcha = loginForm.value.graphicsCaptcha;
       loginParam.uuid = loginForm.value.uuid;
     } else {
       loginParam.email = loginForm.value.email;
@@ -244,7 +329,10 @@ const handleLogin = async () => {
     }
   } catch (error) {
     console.error('登录失败:', error);
-    if (currentLoginType.value === 'password') refreshCaptcha();
+    if (currentLoginType.value === 'password') {
+      // 滑块通过标记已被后端一次性消费，下次登录需重新验证
+      loginForm.value.sliderVerified = false;
+    }
   } finally {
     loading.value = false;
   }
@@ -257,53 +345,257 @@ onMounted(() => {
     loginForm.value.username = remembered;
     rememberMe.value = true;
   }
-  if (currentLoginType.value === 'password') refreshCaptcha();
+  void loadAnnouncements();
+});
+
+onBeforeUnmount(() => {
+  clearSliderSuccessTimer();
 });
 </script>
 
 <style scoped>
-.login-container {
+/* ---------- 整页：全屏品牌渐变背景 ---------- */
+.login-page {
+  position: relative;
   display: flex;
-  justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, var(--radish-primary-light-9) 0%, var(--radish-primary-light-8) 45%, var(--radish-deco-purple) 100%);
-  padding: 20px;
+  padding: 48px clamp(28px, 6vw, 112px);
+  background: var(--radish-grad-brand);
+  overflow: hidden;
 }
 
-.login-card {
+.login-deco {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.login-deco--top {
+  width: 460px;
+  height: 460px;
+  top: -170px;
+  right: 10%;
+}
+
+.login-deco--bottom {
+  width: 320px;
+  height: 320px;
+  bottom: -130px;
+  left: 6%;
+}
+
+.login-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(40px, 7vw, 120px);
   width: 100%;
-  max-width: 420px;
-  padding: 40px;
-  background: white;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* ---------- 左侧：品牌 + 公告 ---------- */
+.login-aside {
+  flex: 1;
+  min-width: 0;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--radish-space-8);
+  color: #FFFFFF;
+}
+
+.aside-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--radish-space-4);
+}
+
+.brand-logo {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--radish-font-2xl);
+  font-weight: var(--radish-weight-semibold);
+  color: var(--radish-primary);
+  background: #FFFFFF;
+  border-radius: var(--radish-radius-lg);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+}
+
+.brand-text h1 {
+  margin: 0 0 4px;
+  font-size: var(--radish-font-3xl);
+  font-weight: var(--radish-weight-semibold);
+  line-height: var(--radish-leading-tight);
+  letter-spacing: 0.01em;
+}
+
+.brand-text p {
+  margin: 0;
+  font-size: var(--radish-font-base);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.aside-announce {
+  display: flex;
+  flex-direction: column;
+  gap: var(--radish-space-3);
+}
+
+.announce-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.announce-head__title {
+  font-size: var(--radish-font-md);
+  font-weight: var(--radish-weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+.announce-head__badge {
+  font-size: var(--radish-font-xs);
+  padding: 2px 10px;
+  border-radius: var(--radish-radius-round);
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.announce-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--radish-space-3);
+}
+
+.announce-item {
+  padding: 14px 16px;
+  border-radius: var(--radish-radius-lg);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(4px);
+  transition: background var(--radish-transition);
+}
+
+@media (hover: hover) {
+  .announce-item:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+}
+
+.announce-item__title {
+  margin-bottom: 4px;
+  font-size: var(--radish-font-base);
+  font-weight: var(--radish-weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.announce-item__content {
+  margin: 0 0 6px;
+  font-size: var(--radish-font-sm);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.82);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-all;
+}
+
+.announce-item__time {
+  font-size: var(--radish-font-xs);
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.announce-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--radish-space-5);
+  border-radius: var(--radish-radius-lg);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+}
+
+.announce-empty__title {
+  margin: 0;
+  font-size: var(--radish-font-md);
+  font-weight: var(--radish-weight-medium);
+}
+
+.announce-empty__desc {
+  margin: 0;
+  font-size: var(--radish-font-sm);
+  line-height: var(--radish-leading-base);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.aside-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--radish-space-2);
+}
+
+.aside-tag {
+  font-size: var(--radish-font-xs);
+  padding: 5px 12px;
+  border-radius: var(--radish-radius-round);
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ---------- 右侧：登录卡片（垂直居中，靠右） ---------- */
+.login-card {
+  flex: 0 0 400px;
+  width: 400px;
+  margin-left: auto;
+  padding: 40px 36px;
+  background: var(--radish-bg-card);
   border-radius: var(--radish-radius-xl);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.24);
+}
+
+.login-card__inner {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
 }
 
 .login-card .el-form-item {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .login-tabs {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .login-header {
   text-align: center;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 
 .login-header h2 {
-  margin: 10px 0;
+  margin: 6px 0;
   color: var(--radish-text-primary);
-  font-size: var(--radish-font-2xl);
+  font-size: var(--radish-font-xl);
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 .login-header p {
+  margin: 0;
   color: var(--radish-text-secondary);
-  font-size: var(--radish-font-base);
+  font-size: var(--radish-font-sm);
   line-height: var(--radish-leading-base);
   text-wrap: pretty;
 }
@@ -314,42 +606,26 @@ onMounted(() => {
   align-items: center;
 }
 
-.captcha-img {
-  width: 150px;
-  height: 40px;
-  border: 1px solid var(--radish-border);
-  border-radius: var(--radish-radius-sm);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.captcha-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.captcha-loading {
-  color: var(--radish-text-secondary);
-  font-size: var(--radish-font-xs);
-}
-
 .login-card .remember-item {
   margin-bottom: 4px;
 }
 
+.slider-dialog__tip {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: var(--radish-font-sm);
+  color: var(--radish-text-secondary);
+}
+
 .login-btn {
   width: 100%;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .register-link {
-  margin-top: 10px;
+  margin-top: 8px;
   text-align: center;
-  font-size: var(--radish-font-base);
+  font-size: var(--radish-font-sm);
   color: var(--radish-text-regular);
   display: flex;
   justify-content: center;
@@ -358,9 +634,9 @@ onMounted(() => {
 }
 
 .source-link {
-  margin-top: 16px;
+  margin-top: 12px;
   text-align: center;
-  font-size: var(--radish-font-sm);
+  font-size: var(--radish-font-xs);
   opacity: 0.7;
   transition: opacity var(--radish-transition);
 }
@@ -381,6 +657,25 @@ onMounted(() => {
 @media (hover: hover) {
   .source-link .el-link:hover {
     color: var(--radish-primary);
+  }
+}
+
+/* 窄屏：隐藏左侧品牌公告区，登录卡片居中 */
+@media (max-width: 960px) {
+  .login-page {
+    justify-content: center;
+    padding: 32px 20px;
+  }
+
+  .login-aside {
+    display: none;
+  }
+
+  .login-card {
+    flex: 0 0 auto;
+    width: min(400px, 100%);
+    margin: 0 auto;
+    padding: 36px 28px;
   }
 }
 </style>

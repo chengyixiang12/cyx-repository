@@ -172,6 +172,8 @@ radish:
   graphics:
     # 图形验证码过期时间（秒）
     expire-time: 60
+    # 滑块验证码自定义背景图位置（classpath 对应 src/main/resources/captcha-images，支持 jpg/jpeg/png；无图片时自动回退代码生成）
+    slider-image-dir: classpath:captcha-images
   workflow:
     # 工作流通知邮件主题
     topic: 萝卜系统工作流通知

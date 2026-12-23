@@ -32,9 +32,14 @@ public enum RedisKeyPrefix {
     USER_INFO("radish:users::", "用户信息缓存", true),
 
     /**
-     * 登录图形验证码
+     * 登录滑块验证码：值为拼图缺口横向坐标
      */
-    LOGIN_GRAPHICS_CAPTCHA("radish:graphics:captcha:", "登录图形验证码", true),
+    LOGIN_SLIDER_CAPTCHA("radish:slider:captcha:", "登录滑块验证码", true),
+
+    /**
+     * 登录滑块验证通过标记：校验通过后写入，登录时一次性消费
+     */
+    LOGIN_SLIDER_VERIFIED("radish:slider:verified:", "登录滑块验证通过标记", true),
 
     /**
      * 用户登录错误次数
