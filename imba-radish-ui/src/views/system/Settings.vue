@@ -103,67 +103,62 @@
     <!-- 新增 / 编辑配置项弹窗 -->
     <el-dialog v-model="itemDialogVisible" :title="itemDialogMode === 'create' ? '新增配置项' : '编辑配置项'"
       width="640px" destroy-on-close>
-      <el-form ref="itemFormRef" :model="itemForm" :rules="itemFormRules" label-position="top">
-        <div class="dialog-grid">
-          <el-form-item label="配置键" prop="configKey">
-            <el-input v-model="itemForm.configKey" :disabled="itemDialogMode === 'edit'"
-              placeholder="如 app.copyright" />
-          </el-form-item>
-          <el-form-item label="显示名" prop="configLabel">
-            <el-input v-model="itemForm.configLabel" placeholder="如 版权信息" />
-          </el-form-item>
-          <el-form-item label="系统配置分组" prop="configGroup">
-            <el-select v-model="itemForm.configGroup" class="dialog-field" placeholder="请选择分组"
-              @change="handleGroupChange">
-              <el-option v-for="(name, code) in groupDict" :key="code" :label="name" :value="code" />
-            </el-select>
-            <div v-if="!groupOptions.length" class="dialog-group-tip">
-              请先在「字典管理」的 {{ CONFIG_GROUP_DICT_TYPE }} 字典类型中添加分组
-            </div>
-          </el-form-item>
-          <el-form-item label="值类型" prop="valueType">
-            <el-select v-model="itemForm.valueType" class="dialog-field">
-              <el-option label="文本" :value="VALUE_TYPE_STRING" />
-              <el-option label="数字" :value="VALUE_TYPE_NUMBER" />
-              <el-option label="布尔" :value="VALUE_TYPE_BOOLEAN" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="排序号">
-            <el-input-number v-model="itemForm.sortOrder" :min="0" class="dialog-field" />
-          </el-form-item>
-          <el-form-item label="默认值">
-            <el-input v-model="itemForm.defaultValue" placeholder="配置值为空时兜底" />
-          </el-form-item>
-          <el-form-item v-if="itemDialogMode === 'create'" label="初始值">
-            <el-input v-model="itemForm.configValue" placeholder="留空则使用默认值" />
-          </el-form-item>
-          <el-form-item label="最大字符数">
-            <el-input-number v-model="itemForm.maxLength" :min="0" class="dialog-field" />
-          </el-form-item>
-          <el-form-item label="状态">
-            <el-select v-model="itemForm.status" class="dialog-field">
-              <el-option label="启用" :value="STATUS_ENABLED" />
-              <el-option label="停用" :value="STATUS_DISABLED" />
-            </el-select>
-          </el-form-item>
-        </div>
-
-        <div class="dialog-switches">
-          <el-form-item label="是否必填">
-            <el-switch v-model="itemForm.required" />
-          </el-form-item>
-          <el-form-item label="允许匿名读取（仍需代码白名单放行）">
-            <el-switch v-model="itemForm.publicVisible" />
-          </el-form-item>
-        </div>
-
+      <el-form ref="itemFormRef" :model="itemForm" :rules="itemFormRules" label-position="top"
+        class="dialog-form-grid">
+        <el-form-item label="配置键" prop="configKey">
+          <el-input v-model="itemForm.configKey" :disabled="itemDialogMode === 'edit'"
+            placeholder="如 app.copyright" />
+        </el-form-item>
+        <el-form-item label="显示名" prop="configLabel">
+          <el-input v-model="itemForm.configLabel" placeholder="如 版权信息" />
+        </el-form-item>
+        <el-form-item label="系统配置分组" prop="configGroup">
+          <el-select v-model="itemForm.configGroup" class="dialog-field" placeholder="请选择分组"
+            @change="handleGroupChange">
+            <el-option v-for="(name, code) in groupDict" :key="code" :label="name" :value="code" />
+          </el-select>
+          <div v-if="!groupOptions.length" class="dialog-group-tip">
+            请先在「字典管理」的 {{ CONFIG_GROUP_DICT_TYPE }} 字典类型中添加分组
+          </div>
+        </el-form-item>
+        <el-form-item label="值类型" prop="valueType">
+          <el-select v-model="itemForm.valueType" class="dialog-field">
+            <el-option label="文本" :value="VALUE_TYPE_STRING" />
+            <el-option label="数字" :value="VALUE_TYPE_NUMBER" />
+            <el-option label="布尔" :value="VALUE_TYPE_BOOLEAN" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="排序号">
+          <el-input-number v-model="itemForm.sortOrder" :min="0" class="dialog-field" />
+        </el-form-item>
+        <el-form-item label="默认值">
+          <el-input v-model="itemForm.defaultValue" placeholder="配置值为空时兜底" />
+        </el-form-item>
+        <el-form-item v-if="itemDialogMode === 'create'" label="初始值">
+          <el-input v-model="itemForm.configValue" placeholder="留空则使用默认值" />
+        </el-form-item>
+        <el-form-item label="最大字符数">
+          <el-input-number v-model="itemForm.maxLength" :min="0" class="dialog-field" />
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="itemForm.status" class="dialog-field">
+            <el-option label="启用" :value="STATUS_ENABLED" />
+            <el-option label="停用" :value="STATUS_DISABLED" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="是否必填">
+          <el-switch v-model="itemForm.required" />
+        </el-form-item>
+        <el-form-item label="允许匿名读取（仍需代码白名单放行）">
+          <el-switch v-model="itemForm.publicVisible" />
+        </el-form-item>
         <el-form-item label="配置项说明">
           <el-input v-model="itemForm.description" type="textarea" :rows="2" />
         </el-form-item>
         <el-form-item label="输入框占位提示">
           <el-input v-model="itemForm.placeholder" />
         </el-form-item>
-        <p class="dialog-tip">提示：分组选项来自字典 {{ CONFIG_GROUP_DICT_TYPE }}，新增分组请先到「字典管理」添加；新增配置项若要在页面或接口中真正生效，还需有对应代码读取该配置键。</p>
+        <p class="dialog-tip form-field-full">提示：分组选项来自字典 {{ CONFIG_GROUP_DICT_TYPE }}，新增分组请先到「字典管理」添加；新增配置项若要在页面或接口中真正生效，还需有对应代码读取该配置键。</p>
       </el-form>
       <template #footer>
         <el-button @click="itemDialogVisible = false">取消</el-button>
@@ -606,25 +601,13 @@ onMounted(() => {
   margin-left: auto;
 }
 
-/* ---------- 新增/编辑弹窗 ---------- */
-.dialog-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 var(--radish-space-4);
-}
-
-.dialog-grid :deep(.el-form-item) {
+/* ---------- 新增/编辑弹窗(两列栅格见 theme.css .dialog-form-grid) ---------- */
+.dialog-form-grid :deep(.el-form-item) {
   margin-bottom: var(--radish-space-4);
 }
 
 .dialog-field {
   width: 100%;
-}
-
-.dialog-switches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--radish-space-6);
 }
 
 .dialog-group-tip {

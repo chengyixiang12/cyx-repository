@@ -3,7 +3,7 @@
     :before-close="handleClose" class="custom-dialog">
     <div class="dialog-body-wrapper">
       <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
-        class="scrollable-form">
+        class="scrollable-form dialog-form-grid">
         <el-form-item label="角色名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入角色名称" />
         </el-form-item>
@@ -33,7 +33,7 @@
           <el-input v-model="formData.sortOrder" type="number" @input="handleSortInput" placeholder="请填写序号" />
         </el-form-item>
 
-        <el-form-item label="备注" prop="description">
+        <el-form-item label="备注" prop="description" class="form-field-full">
           <el-input v-model="formData.description" type="textarea" placeholder="请输入备注" :rows="3" />
         </el-form-item>
       </el-form>

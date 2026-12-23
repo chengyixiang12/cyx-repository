@@ -3,7 +3,7 @@
     :before-close="handleClose">
     <div class="dialog-body-wrapper">
       <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
-        class="scrollable-form">
+        class="scrollable-form dialog-form-grid">
         <!-- 任务名称 -->
         <el-form-item label="任务名称" prop="jobName">
           <el-input v-model="formData.jobName" placeholder="请输入任务名称" />
@@ -39,7 +39,7 @@
           </el-radio-group>
         </el-form-item>
 
-        <el-form-item label="Cron表达式" prop="cron" v-if="formData.scheduleType === '1'">
+        <el-form-item label="Cron表达式" prop="cron" v-if="formData.scheduleType === '1'" class="form-field-full">
           <div class="cron-wrapper">
             <el-button type="primary" @click="showCronDrawer = true" class="cron-generator-btn">
               <el-icon>
@@ -79,7 +79,7 @@
         </el-form-item>
 
         <!-- 任务参数 -->
-        <el-form-item label="任务参数" prop="jobParam">
+        <el-form-item label="任务参数" prop="jobParam" class="form-field-full">
           <div class="json-input-wrapper">
             <el-input v-model="formData.jobParam" type="textarea" :rows="3" placeholder="请输入任务所需参数（JSON格式）" />
             <el-button type="primary" size="small" @click="formatJson" class="format-btn">
@@ -89,7 +89,7 @@
         </el-form-item>
 
         <!-- 备注 -->
-        <el-form-item label="备注" prop="remark">
+        <el-form-item label="备注" prop="remark" class="form-field-full">
           <el-input v-model="formData.remark" type="textarea" :rows="3" placeholder="请输入备注信息" />
         </el-form-item>
       </el-form>

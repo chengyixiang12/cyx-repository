@@ -101,7 +101,8 @@
   <el-dialog v-model="formVisible" :title="isAdd ? '新增流程定义' : '编辑流程定义'" width="50vw"
     :close-on-click-modal="false" destroy-on-close>
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-position="top" class="scrollable-form">
+      <el-form ref="formRef" :model="formData" :rules="formRules" label-position="top"
+        class="scrollable-form dialog-form-grid">
         <el-form-item label="流程编码" prop="processKey">
           <el-input v-model="formData.processKey" :disabled="!isAdd" placeholder="如 purchase-approval，创建后不可修改" />
         </el-form-item>
@@ -132,16 +133,16 @@
         <el-form-item label="发起权限码">
           <el-input v-model="formData.startPermission" placeholder="默认 sys_workflow_start" />
         </el-form-item>
-        <el-form-item label="流程说明">
+        <el-form-item label="流程说明" class="form-field-full">
           <el-input v-model="formData.description" type="textarea" :rows="2" maxlength="500" show-word-limit />
         </el-form-item>
-        <el-form-item label="备注">
+        <el-form-item label="备注" class="form-field-full">
           <el-input v-model="formData.remark" type="textarea" :rows="2" maxlength="500" show-word-limit />
         </el-form-item>
-        <el-form-item v-if="isAdd" label="默认定义">
+        <el-form-item v-if="isAdd" label="默认定义" class="form-field-full">
           <el-checkbox v-model="formData.createDefaultDefinition">同时创建并发布两级串行默认定义</el-checkbox>
         </el-form-item>
-        <p class="form-tip">编码同时是引擎的 flowCode，已有实例后不可修改。引擎表的版本与发布状态只读展示，请通过「发布」按钮维护。</p>
+        <p class="form-tip form-field-full">编码同时是引擎的 flowCode，已有实例后不可修改。引擎表的版本与发布状态只读展示，请通过「发布」按钮维护。</p>
       </el-form>
     </div>
     <template #footer>

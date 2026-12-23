@@ -3,7 +3,7 @@
         :before-close="handleClose">
         <div class="dialog-body-wrapper">
             <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
-                class="scrollable-form">
+                class="scrollable-form dialog-form-grid">
 
                 <el-form-item label="标签" prop="label">
                     <el-input v-model="formData.label" placeholder="请输入标签" />

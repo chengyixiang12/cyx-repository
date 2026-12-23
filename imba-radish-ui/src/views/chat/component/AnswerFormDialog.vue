@@ -72,20 +72,4 @@ onMounted(() => {
 
 </script>
 <style scoped>
-.dialog-body-wrapper {
-  flex: 1;
-  overflow-y: auto;
-  max-height: 60vh;
-  padding-right: 10px;
-}
-
-.dialog-body-wrapper::-webkit-scrollbar {
-  height: 6px;
-  width: 5px;
-}
-.dialog-body-wrapper::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.2);
-  border-radius: var(--radish-radius-sm);
-}
-
-/* 表单间距与 padding 已收敛到 theme.css 的全局 .scrollable-form, 此处不再重复 */</style>
+/* 弹窗滚动、滚动条与表单间距已收敛到 theme.css / global.css, 此处不再重复 */</style>

@@ -3,7 +3,7 @@
     :before-close="handleClose">
     <div class="dialog-body-wrapper">
       <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
-        class="scrollable-form">
+        class="scrollable-form dialog-form-grid">
         <el-form-item label="名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入菜单名称" />
         </el-form-item>
@@ -76,7 +76,7 @@
           </el-radio-group>
         </el-form-item>
 
-        <el-form-item label="备注" prop="remark">
+        <el-form-item label="备注" prop="remark" class="form-field-full">
           <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" :rows="3" />
         </el-form-item>
       </el-form>

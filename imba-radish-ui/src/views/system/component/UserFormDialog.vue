@@ -2,45 +2,46 @@
   <el-dialog :title="dialogTitle" v-model="dialogVisible" width="50vw" :close-on-click-modal="false"
     @closed="handleClose">
     <div class="dialog-body-wrapper">
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-position="top" class="scrollable-form">
+      <el-form ref="formRef" :model="formData" :rules="formRules" label-position="top"
+        class="scrollable-form dialog-form-grid">
 
-      <el-form-item label="用户名" prop="username" v-if="isAdd">
-        <el-input v-model="formData.username" placeholder="请输入用户名" />
-      </el-form-item>
+        <el-form-item label="用户名" prop="username" v-if="isAdd">
+          <el-input v-model="formData.username" placeholder="请输入用户名" />
+        </el-form-item>
 
-      <el-form-item label="用户名" v-else>
-        <el-input v-model="formData.username" disabled />
-      </el-form-item>
+        <el-form-item label="用户名" v-else>
+          <el-input v-model="formData.username" disabled />
+        </el-form-item>
 
-      <el-form-item label="部门" prop="deptId">
-        <el-tree-select v-model="formData.deptId" :data="deptTree" :props="treeProps" check-strictly placeholder="请选择部门"
-          clearable filterable :filter-node-method="filterNode" style="width: 100%;" />
-      </el-form-item>
+        <el-form-item label="部门" prop="deptId">
+          <el-tree-select v-model="formData.deptId" :data="deptTree" :props="treeProps" check-strictly placeholder="请选择部门"
+            clearable filterable :filter-node-method="filterNode" style="width: 100%;" />
+        </el-form-item>
 
-      <el-form-item label="密码" prop="password" v-if="isAdd">
-        <el-input v-model="formData.password" type="password" placeholder="请输入密码" show-password />
-      </el-form-item>
+        <el-form-item label="密码" prop="password" v-if="isAdd">
+          <el-input v-model="formData.password" type="password" placeholder="请输入密码" show-password />
+        </el-form-item>
 
-      <el-form-item label="昵称" prop="nickname">
-        <el-input v-model="formData.nickname" placeholder="请输入昵称" />
-      </el-form-item>
+        <el-form-item label="昵称" prop="nickname">
+          <el-input v-model="formData.nickname" placeholder="请输入昵称" />
+        </el-form-item>
 
-      <el-form-item label="邮箱" prop="email">
-        <el-input v-model="formData.email" placeholder="请输入邮箱" />
-      </el-form-item>
+        <el-form-item label="邮箱" prop="email">
+          <el-input v-model="formData.email" placeholder="请输入邮箱" />
+        </el-form-item>
 
-      <el-form-item label="手机号">
-        <el-input v-model="formData.phone" placeholder="请输入手机号" />
-      </el-form-item>
+        <el-form-item label="手机号">
+          <el-input v-model="formData.phone" placeholder="请输入手机号" />
+        </el-form-item>
 
-      <el-form-item label="角色">
-        <!-- 不用 collapse-tags: 选中的角色直接平铺显示, 输入框够宽就都能看到;
-             el-select__selection 是 flex-wrap, 真放不下会自动换行而非折叠成 +N -->
-        <el-select v-model="formData.roleIds" multiple placeholder="请选择角色" filterable>
-          <el-option v-for="role in roleOptions" :key="role.id" :label="role.name" :value="role.id" />
-        </el-select>
-      </el-form-item>
-    </el-form>
+        <el-form-item label="角色" :class="{ 'form-field-full': isAdd }">
+          <!-- 不用 collapse-tags: 选中的角色直接平铺显示, 输入框够宽就都能看到;
+               el-select__selection 是 flex-wrap, 真放不下会自动换行而非折叠成 +N -->
+          <el-select v-model="formData.roleIds" multiple placeholder="请选择角色" filterable>
+            <el-option v-for="role in roleOptions" :key="role.id" :label="role.name" :value="role.id" />
+          </el-select>
+        </el-form-item>
+      </el-form>
 
     </div>
     <template #footer>

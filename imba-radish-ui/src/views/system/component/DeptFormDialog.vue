@@ -3,7 +3,7 @@
     :before-close="handleClose">
     <div class="dialog-body-wrapper">
       <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
-        class="scrollable-form">
+        class="scrollable-form dialog-form-grid">
 
         <el-form-item label="父级部门" prop="parentId">
           <el-tree-select v-model="formData.parentId" :data="deptTree" check-strictly placeholder="请选择父级部门" clearable
@@ -18,7 +18,11 @@
           <el-input v-model="formData.code" placeholder="请输入部门编码" />
         </el-form-item>
 
-        <el-form-item label="部门负责人" prop="leaderId">
+        <el-form-item label="排序" prop="osrtOrder">
+          <el-input v-model="formData.sortOrder" type="number" @input="handleSortInput" placeholder="请填写序号" />
+        </el-form-item>
+
+        <el-form-item label="部门负责人" prop="leaderId" class="form-field-full">
           <el-select v-model="formData.leaderId" placeholder="请选择部门负责人" clearable filterable
             :filter-method="filterUser" :loading="userOptionsLoading" style="width: 100%;">
             <el-option v-for="user in filteredUserOptions" :key="user.id" :label="user.nickname" :value="user.id">
@@ -29,10 +33,6 @@
             </el-option>
           </el-select>
           <div class="form-tip">流程按部门负责人解析审批人；本部门未设置时沿上级部门向上查找</div>
-        </el-form-item>
-
-        <el-form-item label="排序" prop="osrtOrder">
-          <el-input v-model="formData.sortOrder" type="number" @input="handleSortInput" placeholder="请填写序号" />
         </el-form-item>
       </el-form>
     </div>

@@ -405,14 +405,31 @@ html.theme-switching *::after {
   font-variant-numeric: tabular-nums;
 }
 
-/* 弹窗: 头部加分割线, 标题加重; body 顶部留出与分割线的间距 */
+/* 弹窗: 头部加分割线, 标题加重; 所有弹窗统一内部滚动(头尾固定, body 超出时滚动) */
+.el-dialog {
+  --el-dialog-margin-top: var(--radish-space-6);
+  display: flex;
+  flex-direction: column;
+  margin: var(--radish-space-6) auto;
+  max-height: calc(100vh - 2 * var(--radish-space-6));
+}
+.el-dialog.is-fullscreen {
+  max-height: none;
+}
 .el-dialog__header {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--radish-border-light);
   margin-right: 0;
+  flex-shrink: 0;
 }
 .el-dialog__body {
   padding-top: var(--radish-space-6);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.el-dialog__footer {
+  flex-shrink: 0;
 }
 .el-dialog__title {
   font-weight: 600;
@@ -579,6 +596,23 @@ html.theme-switching *::after {
    表单弹窗 (紧凑栅格风格, 全站 9 个 FormDialog 共用)
    label 顶置: 各弹窗 el-form 已统一 label-position="top"
    ============================================================ */
+
+/* 弹窗内表单统一收拢宽度并水平居中, 避免宽弹窗中输入框从左到右拉满 */
+.el-dialog .el-form {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+/* 新增/编辑弹窗两列栅格: 字段平铺为两列等宽, 整行项(长文本/说明)加 .form-field-full 跨列 */
+.el-dialog .el-form.dialog-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--radish-space-4);
+}
+.el-dialog .el-form.dialog-form-grid > .form-field-full {
+  grid-column: 1 / -1;
+}
+
 .scrollable-form {
   padding: var(--radish-space-5) var(--radish-space-6);
 }

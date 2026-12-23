@@ -84,8 +84,8 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-gutter: stable;
-  /* 不单独给 width 加过渡: el-menu 的 :collapse 会让文字/图标/子菜单立即切换,
-     若宽度再渐变 0.28s, 两者不同步会导致展开/收起时内容被裁切并抖动 */
+  /* 侧边栏收起/展开的宽度过渡: 与菜单项 padding 过渡使用同一令牌同步收放 */
+  transition: width var(--radish-transition);
 }
 
 /* 仅用 webkit 自定义滚动条: 常驻可见。
@@ -171,11 +171,8 @@ body {
   margin-top: auto;
 }
 
-/* 全局弹窗样式 */
+/* 全局弹窗样式：滚动统一由 .el-dialog__body 承担，此处仅留出滚动条避让 */
 .dialog-body-wrapper {
-  flex: 1;
-  overflow-y: auto;
-  max-height: 60vh;
   padding-right: 10px;
 }
 

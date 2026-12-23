@@ -64,7 +64,8 @@
         <!-- 主体内容区：左侧菜单 + 右侧内容（main + footer） -->
         <el-container class="page-body">
             <!-- 左侧菜单栏 -->
-            <el-aside :width="isCollapsed ? '64px' : '200px'" class="main-left">
+            <el-aside :width="isCollapsed ? '64px' : '200px'" class="main-left"
+                :class="{ 'is-collapsed': isCollapsed }">
                 <el-menu router :default-active="$route.path" :unique-opened="true" background-color="transparent"
                     text-color="var(--radish-text-regular)" active-text-color="var(--radish-primary)" :collapse="isCollapsed"
                     :collapse-transition="false">
@@ -408,6 +409,7 @@ onMounted(() => {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    min-width: 0;
     min-height: 0;
 }
 
@@ -510,11 +512,12 @@ onMounted(() => {
 }
 
 /* ---------- 菜单样式 ---------- */
-/* 尺寸/滚动在 global.css (.main-left > .el-menu), 这里只管视觉 */
-.el-menu {
+/* 只作用于顶层菜单: 若命中子菜单内联 ul, 会干扰 collapse-transition 的高度计算与过渡 */
+.main-left > .el-menu {
     border-right: none;
     width: 100%;
     padding: 8px;
+    transition: padding var(--radish-transition);
 }
 
 :deep(.el-menu-item),
@@ -523,7 +526,37 @@ onMounted(() => {
     margin: 2px 0;
     height: 40px;
     line-height: var(--radish-leading-base);
-    transition: background-color var(--radish-transition), color var(--radish-transition);
+    transition: background-color var(--radish-transition), color var(--radish-transition),
+        padding var(--radish-transition);
+}
+
+:deep(.el-menu-tooltip__trigger) {
+    transition: padding var(--radish-transition);
+}
+
+/* 子菜单项去掉上下 margin, 让 scrollHeight 计算精确, 展开/收起末帧不弹跳 */
+:deep(.el-sub-menu .el-menu-item) {
+    margin: 0;
+}
+
+/* Element Plus 漏了 collapse-transition-leave-active 的 max-height 过渡, 补齐避免收起瞬间跳变 */
+:deep(.el-menu .el-menu.collapse-transition-enter-active),
+:deep(.el-menu .el-menu.collapse-transition-leave-active) {
+    transition: max-height var(--el-transition-duration) ease-in-out,
+        padding-top var(--el-transition-duration) ease-in-out,
+        padding-bottom var(--el-transition-duration) ease-in-out;
+}
+
+/* 折叠态 64px: 收紧左右内边距, 图标居中且不被裁切 */
+.main-left.is-collapsed > .el-menu {
+    padding-inline: 0;
+}
+
+.main-left.is-collapsed :deep(.el-menu-item),
+.main-left.is-collapsed :deep(.el-sub-menu__title),
+.main-left.is-collapsed :deep(.el-menu-tooltip__trigger) {
+    padding-inline: 0 !important;
+    justify-content: center;
 }
 
 @media (hover: hover) {

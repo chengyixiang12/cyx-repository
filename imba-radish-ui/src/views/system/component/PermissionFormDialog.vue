@@ -3,7 +3,7 @@
     :before-close="handleClose" class="custom-dialog">
     <div class="dialog-body-wrapper">
       <el-form ref="formRef" :model="formData" :rules="rules" label-position="top"
-        class="scrollable-form">
+        class="scrollable-form dialog-form-grid">
         <el-form-item label="权限名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入权限名称" />
         </el-form-item>
@@ -26,7 +26,7 @@
           </el-radio-group>
         </el-form-item>
 
-        <el-form-item label="描述" prop="description">
+        <el-form-item label="描述" prop="description" class="form-field-full">
           <el-input v-model="formData.description" type="textarea" placeholder="请输入备注" :rows="3" />
         </el-form-item>
       </el-form>
