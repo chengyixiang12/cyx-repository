@@ -5,7 +5,7 @@ package com.soft.common.constants;
  *  
  * @date 2024/11/21 23:03
  **/
-public class WebSocketConstant {
+public final class WebSocketConstant {
 
     /**
      * 用于存储在websocket中的用户信息

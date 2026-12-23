@@ -59,12 +59,13 @@ const goToLogin = () => {
 <style scoped>
 .next-btn {
   width: 100%;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .login-link {
-  margin-top: 10px;
+  margin-top: 4px;
   text-align: center;
-  font-size: var(--radish-font-base);
+  font-size: var(--radish-font-sm);
+  line-height: var(--radish-leading-base);
 }
 </style>

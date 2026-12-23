@@ -5,7 +5,7 @@ package com.soft.common.constants;
  * @author cyx
  * @date 2026-06-09
  */
-public class DictConstant {
+public final class DictConstant {
 
     /**
      * 调度类型
@@ -26,4 +26,9 @@ public class DictConstant {
      * 密钥用途类型
      */
     public static final String KEY_TYPE = "key_type";
+
+    /**
+     * 系统配置分组字典类型：value 为分组编码，label 为分组显示名
+     */
+    public static final String CONFIG_BRAND = "config_brand";
 }

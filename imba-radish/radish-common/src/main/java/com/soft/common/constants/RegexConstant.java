@@ -3,7 +3,7 @@ package com.soft.common.constants;
 /**
  * 正则常量
  */
-public class RegexConstant {
+public final class RegexConstant {
 
     /**
      * 只包含英文字母和数字的正则

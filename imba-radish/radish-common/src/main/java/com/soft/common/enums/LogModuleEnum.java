@@ -24,6 +24,7 @@ public enum LogModuleEnum {
     ROLE("角色"),
     USER("用户"),
     SECRET_KEY("密钥"),
+    SYSTEM_CONFIG("系统配置"),
     WORKFLOW("工作流"),
     ;
 

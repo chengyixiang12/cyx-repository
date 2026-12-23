@@ -1,6 +1,6 @@
 package com.soft.common.constants;
 
-public class BaseConstant {
+public final class BaseConstant {
 
     /**
      * 状态

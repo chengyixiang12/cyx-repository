@@ -122,7 +122,11 @@ public class SysDictDataServiceImpl extends ServiceImpl<SysDictDataMapper, SysDi
     @Cacheable(key = "#dictType", unless = "#result.size() == 0")
     public Map<String, String> getDictDataMap(String dictType) {
         List<DictDataDTO> sysDictDataList = sysDictDataMapper.getByDictType(dictType);
-        return sysDictDataList.stream().collect(Collectors.toMap(DictDataDTO::getValue, DictDataDTO::getLabel, (a, b) -> a));
+        Map<String, String> result = new java.util.LinkedHashMap<>();
+        for (DictDataDTO dto : sysDictDataList) {
+            result.putIfAbsent(dto.getValue(), dto.getLabel());
+        }
+        return result;
     }
 
     @Override

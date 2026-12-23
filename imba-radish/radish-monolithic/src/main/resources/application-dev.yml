@@ -87,6 +87,7 @@ spring:
         - /error
         - /favicon.ico
         - /user/validUserInfoForRegister
+        - /systemConfig/public
         - /webjars/**
         - /v3/**
         - /test/**

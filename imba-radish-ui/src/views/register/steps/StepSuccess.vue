@@ -1,20 +1,20 @@
 <template>
   <div class="success-container">
-    <el-result 
-      icon="success" 
-      title="注册成功" 
+    <el-result
+      icon="success"
+      title="注册成功"
       :sub-title="subTitle"
     >
       <template #extra>
         <div class="success-extra">
           <p class="user-info-tip">
-            欢迎您，{{ displayName }}！
+            欢迎你，{{ displayName }}
           </p>
           <div class="action-buttons">
-            <el-button type="primary" @click="goToLogin" size="large">
+            <el-button type="primary" round size="large" class="action-btn" @click="goToLogin">
               立即登录
             </el-button>
-            <el-button @click="goToHome" size="large">
+            <el-button round size="large" @click="goToHome">
               返回首页
             </el-button>
           </div>
@@ -84,34 +84,58 @@ onUnmounted(() => {
 <style scoped>
 .success-container {
   text-align: center;
-  padding: 20px;
+}
+
+/* 压缩 el-result 默认留白, 适配卡片尺寸 */
+.success-container :deep(.el-result) {
+  --el-result-padding: 4px 0;
+  --el-result-icon-font-size: 56px;
+  --el-result-title-font-size: var(--radish-font-xl);
+  --el-result-title-margin-top: 10px;
+  --el-result-subtitle-margin-top: 8px;
+  --el-result-extra-margin-top: 16px;
+}
+
+.success-container :deep(.el-result__title p) {
+  font-weight: var(--radish-weight-semibold);
+}
+
+.success-container :deep(.el-result__subtitle p) {
+  font-size: var(--radish-font-sm);
+  line-height: var(--radish-leading-base);
+  color: var(--radish-text-secondary);
 }
 
 .success-extra {
-  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .user-info-tip {
-  font-size: var(--radish-font-lg);
-  color: var(--radish-success);
-  margin: 20px 0;
-  padding: 10px;
-  background-color: var(--radish-success-light);
-  border-radius: var(--radish-radius);
-  display: inline-block;
+  margin: 0 0 var(--radish-space-4);
+  padding: 6px 16px;
+  font-size: var(--radish-font-base);
+  font-weight: var(--radish-weight-medium);
+  color: var(--radish-primary);
+  background: var(--radish-primary-light-9);
+  border-radius: var(--radish-radius-round);
 }
 
 .action-buttons {
   display: flex;
-  gap: 16px;
+  gap: var(--radish-space-3);
   justify-content: center;
-  margin: 24px 0 16px;
+  margin: 0 0 var(--radish-space-3);
+}
+
+.action-btn {
+  min-width: 112px;
 }
 
 .countdown-tip {
-  font-size: var(--radish-font-base);
+  font-size: var(--radish-font-xs);
   color: var(--radish-text-secondary);
-  margin-top: 16px;
 }
 
 .success-container :deep(.el-result__icon) {
@@ -123,9 +147,11 @@ onUnmounted(() => {
     transform: scale(0);
     opacity: 0;
   }
+
   50% {
     transform: scale(1.2);
   }
+
   100% {
     transform: scale(1);
     opacity: 1;

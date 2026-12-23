@@ -7,10 +7,10 @@
       <!-- 左侧：品牌展示 + 系统公告 -->
       <aside class="login-aside">
         <div class="aside-brand">
-          <div class="brand-logo">萝</div>
+          <div class="brand-logo">{{ appConfig.logoText }}</div>
           <div class="brand-text">
-            <h1>萝卜系统</h1>
-            <p>高效 · 安全 · 易用的后台管理系统</p>
+            <h1>{{ appConfig.name }}</h1>
+            <p>{{ appConfig.slogan }}</p>
           </div>
         </div>
 
@@ -28,7 +28,7 @@
           </div>
           <div v-else class="announce-empty">
             <p class="announce-empty__title">暂无公告</p>
-            <p class="announce-empty__desc">欢迎登录萝卜系统，开始今天的工作。</p>
+            <p class="announce-empty__desc">{{ appConfig.welcomeText }}</p>
           </div>
         </div>
 
@@ -142,6 +142,7 @@ import { getUserInfoApi } from '@/api/user';
 import FingerprintJS from '@fingerprintjs/fingerprintjs';
 import { deviceType } from '@/common/global-config';
 import { getRememberedUsername, setRememberedUsername, clearRememberedUsername } from '@/utils/remember';
+import { appConfig } from '@/config/app';
 
 const currentLoginType = ref<'password' | 'email'>('password');
 const loginFormRef = ref<FormInstance>();

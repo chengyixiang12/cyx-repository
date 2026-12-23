@@ -10,7 +10,7 @@
     </el-form-item>
     <el-form-item>
       <div class="btn-group">
-        <el-button size="large" class="btn-half" @click="emit('prev')">上一步</el-button>
+        <el-button size="large" round class="btn-half" @click="emit('prev')">上一步</el-button>
         <el-button type="primary" size="large" round class="btn-half" @click="handleNext">下一步</el-button>
       </div>
     </el-form-item>
@@ -66,9 +66,9 @@ const handleNext = async () => {
 <style scoped>
 .btn-group {
   display: flex;
-  gap: 12px;
+  gap: var(--radish-space-3);
   width: 100%;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .btn-half {

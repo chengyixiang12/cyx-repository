@@ -109,7 +109,24 @@ public enum RedisKeyPrefix {
     /**
      * ping的状态，如果客户端回复，则删除该缓存；如果客户端没有回复，则在下一次心跳时，将其关闭
      */
-    PING_STATUS("radish:ping-status:", "客户端心跳状态", false);
+    PING_STATUS("radish:ping-status:", "客户端心跳状态", false),
+
+    /**
+     * 系统配置缓存，tips：此处的"::"不能改为":"
+     */
+    SYSTEM_CONFIG("radish:sys:config::", "系统配置缓存", false);
+
+    /**
+     * 系统配置 Spring Cache 缓存名（不含 {@code ::}，供 {@code @CacheConfig} 与 {@code CacheManager#getCache} 引用）。
+     * 实际 Redis key 为 {@link #SYSTEM_CONFIG} 的 prefix + 缓存 key。
+     */
+    public static final String SYSTEM_CONFIG_CACHE_NAME = "radish:sys:config";
+
+    static {
+        if (!SYSTEM_CONFIG.getPrefix().equals(SYSTEM_CONFIG_CACHE_NAME + "::")) {
+            throw new IllegalStateException("系统配置缓存名与 RedisKeyPrefix.SYSTEM_CONFIG 前缀不一致");
+        }
+    }
 
     private final String prefix;
     private final String description;

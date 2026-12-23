@@ -1,6 +1,6 @@
 package com.soft.common.constants;
 
-public class TokenConstant {
+public final class TokenConstant {
     /**
      * token前缀
      */

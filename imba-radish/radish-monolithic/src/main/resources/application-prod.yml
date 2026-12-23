@@ -82,6 +82,7 @@ spring:
         - /error
         - /favicon.ico
         - /user/validUserInfoForRegister
+        - /systemConfig/public
 
 # 启用api文档
 springdoc:

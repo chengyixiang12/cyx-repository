@@ -7,7 +7,7 @@
                     <Expand v-if="isCollapsed" />
                     <Fold v-else />
                 </el-icon>
-                <span class="system-name">萝卜系统</span>
+                <span class="system-name">{{ appConfig.name }}</span>
                 <img src="../assets/dashboard.png" class="logo" alt="Logo">
             </div>
             <div class="header-right">
@@ -113,7 +113,7 @@
                 <!-- 底部页脚 -->
                 <el-footer class="page-footer">
                     <div class="footer-content">
-                        <span>© 2024 萝卜系统 - 后台管理系统</span>
+                        <span v-if="appConfig.footerText">{{ appConfig.footerText }}</span>
                     </div>
                 </el-footer>
             </el-container>
@@ -139,6 +139,7 @@ import {
     Moon
 } from '@element-plus/icons-vue'
 import { clearCache } from '../utils/clearCache'
+import { appConfig } from '@/config/app'
 import { resetDynamicRoutes } from '@/router/routers'
 import { UserInfoVO } from '@/types/login'
 import { logouted } from '@/api/login'

@@ -1,18 +1,17 @@
 <template>
   <el-form :model="formData" :rules="rules" ref="formRef">
     <el-form-item prop="verificationCode">
-      <el-input v-model="formData.verificationCode" placeholder="请输入邮箱验证码" prefix-icon="Key" size="large"
-        maxlength="6">
-        <template #append>
-          <el-button @click="sendCode" :disabled="countdown > 0">
-            {{ countdown > 0 ? `${countdown}s 后重试` : '发送验证码' }}
-          </el-button>
-        </template>
-      </el-input>
+      <div class="captcha-wrapper">
+        <el-input v-model="formData.verificationCode" placeholder="请输入邮箱验证码" prefix-icon="Key" size="large"
+          maxlength="6" class="captcha-input" />
+        <el-button class="send-btn" size="large" @click="sendCode" :disabled="countdown > 0">
+          {{ countdown > 0 ? `${countdown}s 后重试` : '发送验证码' }}
+        </el-button>
+      </div>
     </el-form-item>
     <el-form-item>
       <div class="btn-group">
-        <el-button size="large" class="btn-half" @click="emit('prev')">上一步</el-button>
+        <el-button size="large" round class="btn-half" @click="emit('prev')">上一步</el-button>
         <el-button type="primary" size="large" round class="btn-half" :loading="submitting"
           @click="complete">完成注册</el-button>
       </div>
@@ -92,11 +91,27 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.captcha-wrapper {
+  display: flex;
+  gap: var(--radish-space-3);
+  width: 100%;
+}
+
+.captcha-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.send-btn {
+  flex-shrink: 0;
+  min-width: 104px;
+}
+
 .btn-group {
   display: flex;
-  gap: 12px;
+  gap: var(--radish-space-3);
   width: 100%;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .btn-half {
