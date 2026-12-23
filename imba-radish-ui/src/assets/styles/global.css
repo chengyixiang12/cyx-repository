@@ -84,8 +84,8 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-gutter: stable;
-  /* 收起/展开宽度动画: el-aside 的 width 是行内样式直改, 必须在这里补过渡 */
-  transition: width 0.28s var(--radish-ease-out);
+  /* 不单独给 width 加过渡: el-menu 的 :collapse 会让文字/图标/子菜单立即切换,
+     若宽度再渐变 0.28s, 两者不同步会导致展开/收起时内容被裁切并抖动 */
 }
 
 /* 仅用 webkit 自定义滚动条: 常驻可见。

@@ -406,7 +406,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   justify-content: space-between;
   gap: var(--radish-space-8);
-  color: #FFFFFF;
+  color: var(--radish-on-brand);
 }
 
 .aside-brand {
@@ -425,7 +425,7 @@ onBeforeUnmount(() => {
   font-size: var(--radish-font-2xl);
   font-weight: var(--radish-weight-semibold);
   color: var(--radish-primary);
-  background: #FFFFFF;
+  background: var(--radish-on-brand);
   border-radius: var(--radish-radius-lg);
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
 }

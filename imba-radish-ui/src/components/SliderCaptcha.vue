@@ -240,7 +240,7 @@ defineExpose({ refresh })
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: var(--radish-font-md);
   color: var(--radish-text-regular);
   background: color-mix(in srgb, var(--radish-bg-card) 86%, transparent);
   cursor: pointer;
@@ -326,7 +326,7 @@ defineExpose({ refresh })
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: var(--radish-font-xl);
   color: var(--radish-primary);
   background: var(--radish-bg-card);
   border: 1px solid var(--radish-border);

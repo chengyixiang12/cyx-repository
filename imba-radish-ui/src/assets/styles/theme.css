@@ -100,6 +100,7 @@
   --radish-grad-brand: linear-gradient(120deg, var(--radish-primary) 0%, #6A5AE0 55%, #8F5AE0 100%);
   --radish-deco-purple: var(--radish-purple-light);
   --radish-deco-teal: #4ECDC4;   /* 登录/注册页装饰浅紫 */
+  --radish-on-brand: #FFFFFF;    /* 品牌渐变背景上的前景色/反白底 (固定白色, 不随明暗主题变化) */
 
   /* ---------- 开关 (Switch) ---------- */
   --radish-switch-off: #D5DBE6;            /* 关闭态轨道: 中性灰 */
