@@ -157,19 +157,24 @@ public final class BaseConstant {
     public final static String TYPE_ALGORITHM = "SHA-256";
 
     /**
-     * 菜单类型——目录
+     * 菜单类型——模块（对应字典 menu_type：1）
      */
-    public final static String MENU_TYPE_DIRECTORY = "0";
+    public final static String MENU_TYPE_MODULE = "1";
 
     /**
-     * 菜单类型——菜单
+     * 菜单类型——目录（对应字典 menu_type：2）
      */
-    public final static String MENU_TYPE_MENU = "1";
+    public final static String MENU_TYPE_DIRECTORY = "2";
 
     /**
-     * 菜单类型——按钮
+     * 菜单类型——菜单（对应字典 menu_type：3）
      */
-    public final static String MENU_TYPE_BUTTON = "2";
+    public final static String MENU_TYPE_MENU = "3";
+
+    /**
+     * 菜单类型——按钮（对应字典 menu_type：4）
+     */
+    public final static String MENU_TYPE_BUTTON = "4";
 
     /**
      * 对话标识-用户

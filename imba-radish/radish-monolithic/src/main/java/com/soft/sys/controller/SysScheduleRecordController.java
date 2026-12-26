@@ -12,12 +12,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
  * @auther cyx
- * 
+ *
  * @date 2026/04/24
  **/
 @RestController
@@ -30,6 +31,7 @@ public class SysScheduleRecordController {
 
     private final SysScheduleRecordService sysScheduleRecordService;
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_view')")
     @PostMapping(value = "/getQuartzRecordList")
     @Operation(summary = "获取定时任务执行记录列表")
     public R<PageVO<GetQuartzRecordListVO>> getQuartzRecordList(@RequestBody GetQuartzRecordListDTO request) {
@@ -37,6 +39,7 @@ public class SysScheduleRecordController {
         return R.ok(pageVo);
     }
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_view')")
     @GetMapping(value = "/getLogDetail")
     @Operation(summary = "获取定时任务详情")
     public R<GetLogDetailVO> getLogDetail(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id) {
@@ -46,6 +49,7 @@ public class SysScheduleRecordController {
         return R.ok(getLogDetailVO);
     }
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_view')")
     @GetMapping(value = "/getParams")
     @Operation(summary = "获取定时任务参数")
     public R<GetParamsVO> getParams(@RequestParam(value = "id") @NotNull(message = "id不能为空") Long id) {

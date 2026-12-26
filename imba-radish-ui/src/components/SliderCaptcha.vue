@@ -5,7 +5,7 @@
         <img class="slider-bg" :src="bgImage" alt="" draggable="false" />
         <img class="slider-piece" :class="{ 'is-dragging': dragging }" :src="pieceImage" :style="pieceStyle" alt=""
           draggable="false" />
-        <button type="button" class="slider-refresh" title="换一张" :disabled="loading || dragging" @click="refresh">
+        <button type="button" class="slider-refresh" title="换一张" :disabled="loading || dragging || shaking" @click="refresh">
           <el-icon><Refresh /></el-icon>
         </button>
       </template>
@@ -125,14 +125,15 @@ const refresh = async () => {
     pieceImage.value = data.pieceImage
     emit('update:uuid', nextUuid)
   } catch (error) {
-    errorText.value = '验证码加载失败，请点击刷新'
+    // 后端返回 msg 时直接展示，不做二次提示
+    errorText.value = error instanceof Error && error.message ? error.message : '验证码加载失败，请点击刷新'
   } finally {
     loading.value = false
   }
 }
 
 const onPointerDown = (event: PointerEvent) => {
-  if (verified.value || loading.value || shaking.value || !meta.value) return
+  if (verified.value || loading.value || shaking.value || errorText.value || !meta.value) return
   dragging.value = true
   startClientX = event.clientX
   startDragX = dragX.value
@@ -166,10 +167,12 @@ const onPointerUp = async (event: PointerEvent) => {
   } catch (error) {
     errorText.value = error instanceof Error && error.message ? error.message : '验证失败，请重试'
     shaking.value = true
+    // 服务端失败即删除缺口坐标缓存，需要重新拉一张图；
+    // 延时需大于 getSliderCaptcha 的 @AccessControl 1 秒窗口，避免自动刷新被限流
     failTimer = window.setTimeout(() => {
       shaking.value = false
       void refresh()
-    }, 700)
+    }, 1200)
   } finally {
     loading.value = false
   }

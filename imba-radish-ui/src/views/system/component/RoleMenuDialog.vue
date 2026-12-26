@@ -1,7 +1,7 @@
 <template>
   <el-dialog v-model="visible" title="赋予菜单" width="460px" :close-on-click-modal="false" :append-to-body="true">
     <div class="tree-toolbar">
-      <span class="tree-tip">勾选父菜单会自动带上其子菜单</span>
+      <span class="tree-tip">仅勾选实际授予的菜单，父子菜单独立控制</span>
       <div class="tree-actions">
         <el-button link type="primary" @click="selectAll">全选</el-button>
         <el-button link type="primary" @click="clearAll">清空</el-button>
@@ -11,7 +11,8 @@
 
     <div class="tree-wrapper">
       <el-tree ref="menuTreeRef" :data="menuTree" node-key="id" show-checkbox default-expand-all highlight-current
-        :props="{ children: 'children', label: 'name' }" :default-checked-keys="selectedMenuIds" @check="handleCheck" />
+        check-strictly :props="{ children: 'children', label: 'name' }" :default-checked-keys="selectedMenuIds"
+        @check="handleCheck" />
     </div>
 
     <template #footer>
@@ -98,13 +99,10 @@ watch(
 const handleSubmit = async () => {
   if (submitLoading.value) return
   const checkedKeys = menuTreeRef.value.getCheckedKeys() as string[]
-  const halfCheckedKeys = menuTreeRef.value.getHalfCheckedKeys() as string[]
-
-  const allSelected = [...new Set([...checkedKeys, ...halfCheckedKeys])]
 
   const request = {
     roleId: props.roleId,
-    menuIds: allSelected
+    menuIds: checkedKeys
   }
   submitLoading.value = true
   try {

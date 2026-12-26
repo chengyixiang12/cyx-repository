@@ -24,6 +24,9 @@ public class PermissionsVO {
     @Schema(description = "状态；1：启用；0：禁用")
     private String status;
 
+    @Schema(description = "类型")
+    private String type;
+
     @Schema(description = "描述")
     private String description;
 }

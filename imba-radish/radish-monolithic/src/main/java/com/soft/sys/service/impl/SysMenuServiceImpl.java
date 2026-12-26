@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.soft.common.constants.BaseConstant;
+import com.soft.common.constants.DictConstant;
 import com.soft.sys.entity.SysMenu;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.mapper.SysMenuMapper;
@@ -14,6 +15,7 @@ import com.soft.sys.model.request.GetMenuListDTO;
 import com.soft.sys.model.request.PageMenuTreeDTO;
 import com.soft.sys.model.request.SaveMenuDTO;
 import com.soft.sys.model.vo.*;
+import com.soft.sys.service.SysDictDataService;
 import com.soft.sys.service.SysMenuService;
 import com.soft.sys.utils.SecurityUtil;
 import com.soft.common.utils.TreeCascadeUtil;
@@ -23,10 +25,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
 * @author cyq
@@ -40,15 +39,22 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
 
     private final SysMenuMapper sysMenuMapper;
 
+    private final SysDictDataService sysDictDataService;
+
     @Override
     public List<GetSelectMenuVO> getSelectMenu(String type) {
+        List<String> parentTypes;
         switch (type) {
+            case BaseConstant.MENU_TYPE_DIRECTORY: {
+                parentTypes = List.of(BaseConstant.MENU_TYPE_MODULE);
+                break;
+            }
             case BaseConstant.MENU_TYPE_MENU: {
-                type = BaseConstant.MENU_TYPE_DIRECTORY;
+                parentTypes = List.of(BaseConstant.MENU_TYPE_MODULE, BaseConstant.MENU_TYPE_DIRECTORY);
                 break;
             }
             case BaseConstant.MENU_TYPE_BUTTON: {
-                type = BaseConstant.MENU_TYPE_MENU;
+                parentTypes = List.of(BaseConstant.MENU_TYPE_MENU);
                 break;
             }
             default: {
@@ -56,11 +62,12 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             }
         }
 
-        return sysMenuMapper.getSelectMenu(type);
+        return sysMenuMapper.getSelectMenu(parentTypes);
     }
 
     @Override
     public void saveMenu(SaveMenuDTO request) {
+        checkMenuType(request.getType());
         SysMenu sysMenu = new SysMenu();
         BeanUtils.copyProperties(request, sysMenu);
         sysMenuMapper.insert(sysMenu);
@@ -68,9 +75,20 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
 
     @Override
     public void editMenu(EditMenuDTO request) {
+        checkMenuType(request.getType());
         SysMenu sysMenu = new SysMenu();
         BeanUtils.copyProperties(request, sysMenu);
         sysMenuMapper.updateById(sysMenu);
+    }
+
+    /**
+     * 校验菜单类型是否在字典 menu_type 的启用项中
+     */
+    private void checkMenuType(String type) {
+        Map<String, String> menuTypeDict = sysDictDataService.getDictDataMap(DictConstant.MENU_TYPE);
+        if (menuTypeDict == null || !menuTypeDict.containsKey(type)) {
+            throw new GlobalException("菜单类型不在字典 " + DictConstant.MENU_TYPE + " 的启用项中");
+        }
     }
 
     @Override
@@ -171,10 +189,11 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
     private List<MenusVO> getMenusVos(List<MenusVO> menus) {
         if (CollectionUtil.isNotEmpty(menus)) {
             menus = buildTree(menus);
-            // 移除没有子菜单的一级菜单项
+            // 移除没有子菜单的一级菜单项；模块类型作为顶部入口允许无子菜单
             for (int i = 0; i < menus.size();) {
                 MenusVO menusVo = menus.get(i);
-                if (CollectionUtil.isEmpty(menusVo.getChildren())) {
+                if (!BaseConstant.MENU_TYPE_MODULE.equals(menusVo.getType())
+                        && CollectionUtil.isEmpty(menusVo.getChildren())) {
                     menus.remove(i);
                 } else {
                     i++;
@@ -182,7 +201,21 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
             }
         }
 
+        sortMenuTree(menus);
         return menus;
+    }
+
+    /**
+     * 递归按 sortOrder 升序排列菜单树的所有层级
+     */
+    private void sortMenuTree(List<MenusVO> menus) {
+        if (CollectionUtil.isEmpty(menus)) {
+            return;
+        }
+        menus.sort(Comparator.comparing(MenusVO::getSortOrder, Comparator.nullsLast(Integer::compareTo)));
+        for (MenusVO menu : menus) {
+            sortMenuTree(menu.getChildren());
+        }
     }
 
     /**

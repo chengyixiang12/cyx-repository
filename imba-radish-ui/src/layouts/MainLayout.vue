@@ -3,13 +3,15 @@
         <!-- 顶部导航栏 -->
         <el-header class="page-header">
             <div class="header-left">
-                <el-icon class="collapse-icon" @click="toggleCollapse">
+                <el-icon v-if="showLeftMenu" class="collapse-icon" @click="toggleCollapse">
                     <Expand v-if="isCollapsed" />
                     <Fold v-else />
                 </el-icon>
                 <span class="system-name">{{ appConfig.name }}</span>
                 <img src="../assets/dashboard.png" class="logo" alt="Logo">
             </div>
+            <top-module-menu v-if="moduleMenus.length" :menus="moduleMenus" :active-menu-id="activeModuleId"
+                @select="handleModuleSelect" />
             <div class="header-right">
                 <div class="message-icon-wrapper">
                     <el-icon class="message-icon" @click="handleMessageClick">
@@ -63,13 +65,13 @@
 
         <!-- 主体内容区：左侧菜单 + 右侧内容（main + footer） -->
         <el-container class="page-body">
-            <!-- 左侧菜单栏 -->
-            <el-aside :width="isCollapsed ? '64px' : '200px'" class="main-left"
+            <!-- 左侧菜单栏：当前模块下没有目录或菜单时不渲染 -->
+            <el-aside v-if="showLeftMenu" :width="isCollapsed ? '64px' : '200px'" class="main-left"
                 :class="{ 'is-collapsed': isCollapsed }">
                 <el-menu router :default-active="$route.path" :unique-opened="true" background-color="transparent"
                     text-color="var(--radish-text-regular)" active-text-color="var(--radish-primary)" :collapse="isCollapsed"
                     :collapse-transition="false">
-                    <template v-for="menu in menuList" :key="menu.path">
+                    <template v-for="menu in leftMenus" :key="menu.path">
                         <el-sub-menu v-if="menu.children?.length" :index="menu.path">
                             <template #title>
                                 <el-icon v-if="menu.icon">
@@ -149,6 +151,8 @@ import type { MenuItem } from '@/types/menu'
 import { getMessageNumApi } from '@/api/message'
 import { getLeftMenusApi } from '@/api/dashboard'
 import ModuleTabs from './component/ModuleTabs.vue'
+import TopModuleMenu from './component/TopModuleMenu.vue'
+import { MENU_TYPE } from '@/config/systemConfig'
 import { useRoute } from 'vue-router'
 import { CachedTabsType } from '@/types/layout'
 import { getWebSocketInstance } from '@/utils/websocket'
@@ -177,6 +181,91 @@ const unreadCount = ref(5)
 const activePath = ref<string>(route.path)
 // 菜单数据
 const menuList = ref<MenuItem[]>([])
+// 顶部只显示模块；左侧只渲染当前选中模块下的目录与菜单
+const moduleMenus = computed(() => menuList.value.filter(menu => menu.type === MENU_TYPE.MODULE))
+const activeModuleId = ref<string | null>(null)
+
+// 扁平化菜单索引，便于按 parentId 向上追溯所属模块
+const menuIndex = computed(() => {
+  const byId = new Map<string, MenuItem>()
+  const all: MenuItem[] = []
+  const walk = (items: MenuItem[]) => {
+    for (const item of items) {
+      all.push(item)
+      byId.set(item.id, item)
+      if (item.children?.length) walk(item.children)
+    }
+  }
+  walk(menuList.value)
+  return { byId, all }
+})
+
+const getModuleIdOf = (menu: MenuItem, byId: Map<string, MenuItem>): string | null => {
+  let current: MenuItem | undefined = menu
+  const visited = new Set<string>()
+  while (current) {
+    if (current.type === MENU_TYPE.MODULE) return current.id
+    const parentId = current.parentId
+    if (!parentId || visited.has(parentId)) return null
+    visited.add(parentId)
+    current = byId.get(parentId)
+  }
+  return null
+}
+
+const leftMenus = computed<MenuItem[]>(() => {
+  // 没有模块类型菜单时，兼容旧结构直接展示全部菜单
+  if (!moduleMenus.value.length) return menuList.value
+  const moduleId = activeModuleId.value
+  if (!moduleId) return []
+  const { byId, all } = menuIndex.value
+  const items = all.filter(menu =>
+    (menu.type === MENU_TYPE.DIRECTORY || menu.type === MENU_TYPE.MENU)
+    && getModuleIdOf(menu, byId) === moduleId
+  )
+  // 按 parentId 重建两级树；父级未授权时自动提升为顶层，避免菜单丢失
+  const nodeMap = new Map<string, MenuItem>()
+  for (const item of items) nodeMap.set(item.id, { ...item, children: [] })
+  const roots: MenuItem[] = []
+  for (const item of items) {
+    const node = nodeMap.get(item.id)!
+    const parent = item.parentId ? nodeMap.get(item.parentId) : undefined
+    if (parent) parent.children!.push(node)
+    else roots.push(node)
+  }
+  return roots
+})
+
+// 当前模块下没有目录或菜单时，同时隐藏左侧菜单列与顶栏收起/展开图标
+const showLeftMenu = computed(() => leftMenus.value.length > 0)
+
+// 默认选中第一个模块；若当前路由命中某模块下的菜单，则自动切到该模块
+const syncActiveModule = () => {
+  const modules = moduleMenus.value
+  if (!modules.length) {
+    activeModuleId.value = null
+    return
+  }
+  const { byId, all } = menuIndex.value
+  const hit = all.find(menu => menu.path === route.path && menu.type !== MENU_TYPE.MODULE)
+  if (hit) {
+    const moduleId = getModuleIdOf(hit, byId)
+    if (moduleId && modules.some(module => module.id === moduleId)) {
+      activeModuleId.value = moduleId
+      return
+    }
+  }
+  if (!activeModuleId.value || !modules.some(module => module.id === activeModuleId.value)) {
+    activeModuleId.value = modules[0].id
+  }
+}
+
+watch([menuList, () => route.path], syncActiveModule, { immediate: true })
+
+const handleModuleSelect = (menu: MenuItem) => {
+  activeModuleId.value = menu.id
+  if (menu.component) router.push(menu.path)
+}
 
 const cachedTabs = ref<CachedTabsType[]>([
     {
@@ -468,13 +557,19 @@ onMounted(() => {
 .header-left {
     display: flex;
     align-items: center;
+    height: 100%;
+    flex: 1 1 0;
+    min-width: 0;
     padding: 10px 0;
 }
 
-/* 右侧图标组: flex 垂直居中, 替代原来的 margin-top 对齐 hack */
+/* 右侧图标组: 与左侧等宽，使中间的模块菜单在顶栏严格居中 */
 .header-right {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 .logo {

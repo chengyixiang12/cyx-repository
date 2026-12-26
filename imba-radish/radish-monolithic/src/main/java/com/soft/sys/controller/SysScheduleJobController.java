@@ -22,6 +22,7 @@ import org.quartz.JobKey;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.springframework.scheduling.support.CronExpression;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,7 +33,7 @@ import java.util.List;
 
 /**
  * @auther cyx
- *  
+ *
  * @date 2025/7/14 13:44
  **/
 @RestController
@@ -51,6 +52,7 @@ public class SysScheduleJobController {
         this.scheduler = scheduler;
     }
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_add')")
     @PostMapping(value = "/createJob")
     @Operation(summary = "创建定时任务")
     public R<Object> createJob(@RequestBody @Valid CreateJobDTO request) {
@@ -59,6 +61,7 @@ public class SysScheduleJobController {
         return R.ok("创建成功");
     }
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_view')")
     @PostMapping(value = "/getQuartzTasks")
     @Operation(summary = "获取定时任务列表")
     public R<PageVO<GetQuartzTasksVO>> getQuartzTasks(@RequestBody @Valid GetQuartzTasksDTO request) {
@@ -66,6 +69,7 @@ public class SysScheduleJobController {
         return R.ok(pageVo);
     }
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_edit')")
     @GetMapping(value = "/startJob")
     @Operation(summary = "启用任务")
     public R<Object> startJob(@RequestParam(value = "id", required = false) @NotNull(message = "主键不能为空") Long id) {
@@ -73,6 +77,7 @@ public class SysScheduleJobController {
         return R.ok("任务已启动");
     }
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_edit')")
     @GetMapping(value = "/stopJob")
     @Operation(summary = "停止任务")
     public R<Object> stopJob(@RequestParam(value = "id", required = false) @NotNull(message = "主键不能为空") Long id) {
@@ -80,6 +85,7 @@ public class SysScheduleJobController {
         return R.ok("任务已停止");
     }
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_view')")
     @GetMapping(value = "/parseCron")
     @Operation(summary = "解析cron表达式")
     @Parameter(name = "cronExpress", description = "cron表达式", required = true, in = ParameterIn.QUERY)
@@ -103,6 +109,7 @@ public class SysScheduleJobController {
         return R.ok(resultList);
     }
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_view')")
     @GetMapping(value = "/getJob")
     @Operation(summary = "获取job详情")
     public R<GetJobVO> getJob(@RequestParam(value = "id", required = false) @NotNull(message = "id不能为空") Long id) {
@@ -110,6 +117,7 @@ public class SysScheduleJobController {
         return R.ok(getJobVo);
     }
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_edit')")
     @PutMapping(value = "/editJob")
     @Operation(summary = "修改job")
     public R<Object> editJob(@RequestBody @Valid EditJobDTO request) {
@@ -117,6 +125,7 @@ public class SysScheduleJobController {
         return R.ok("修改成功");
     }
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_del')")
     @DeleteMapping(value = "/deleteJob")
     @Operation(summary = "删除job")
     public R<Object> deleteJob(@RequestParam(value = "id", required = false) @NotNull(message = "id不能为空") Long id) {
@@ -124,6 +133,7 @@ public class SysScheduleJobController {
         return R.ok("删除成功");
     }
 
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_exec')")
     @GetMapping(value = "/execImmediately")
     @Operation(summary = "立即执行")
     public R<Object> execImmediately(@RequestParam(value = "id", required = false) @NotNull(message = "id不能为空") Long id) {

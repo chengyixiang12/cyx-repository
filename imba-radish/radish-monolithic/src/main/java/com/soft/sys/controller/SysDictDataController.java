@@ -78,7 +78,7 @@ public class SysDictDataController {
     @Operation(summary = "编辑字典数据")
     public R<Object> editDictData(@RequestBody @Valid EditDictDataDTO request) {
         sysDictDataService.editDictData(request);
-        return R.ok();
+        return R.ok("修改成功");
     }
 
     @SysLog(value = "删除字典数据", module = LogModuleEnum.DICT_DATA)

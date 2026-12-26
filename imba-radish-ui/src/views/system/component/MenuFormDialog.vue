@@ -17,14 +17,12 @@
         </el-form-item>
 
         <el-form-item label="类型" prop="type">
-          <el-radio-group v-model="formData.type" @change="handleTypeChange">
-            <el-radio value="0">目录</el-radio>
-            <el-radio value="1">菜单</el-radio>
-            <el-radio value="2">按钮</el-radio>
-          </el-radio-group>
+          <el-select v-model="formData.type" placeholder="请选择菜单类型" style="width: 100%" @change="handleTypeChange">
+            <el-option v-for="(label, value) in menuTypeMap" :key="value" :label="label" :value="value" />
+          </el-select>
         </el-form-item>
 
-        <el-form-item label="父级菜单" prop="parentId" v-if="formData.type !== '0'">
+        <el-form-item label="父级菜单" prop="parentId" v-if="!isTopLevelType(formData.type)">
           <el-tree-select v-model="formData.parentId" :data="menuParentData" :props="treeProps" check-strictly
             placeholder="请选择父级菜单" style="width: 100%" clearable />
         </el-form-item>
@@ -95,6 +93,8 @@ import type { Component } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import type { GetMenuVO, GetSelectMenuVO } from '@/types/menu'
 import { getMenuApi, getSelectMenu } from '@/api/menu'
+import { getDictMapApi } from '@/api/dictData'
+import { MENU_TYPE, MENU_TYPE_DICT, TOP_LEVEL_MENU_TYPES } from '@/config/systemConfig'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 
@@ -138,6 +138,7 @@ const visible = defineModel<boolean>('visible', { default: false })
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
+const menuTypeMap = ref<Record<string, string>>({})
 const formData = ref<GetMenuVO>({
   id: '',
   parentId: '',
@@ -145,7 +146,7 @@ const formData = ref<GetMenuVO>({
   path: '',
   component: '',
   icon: '',
-  type: '0',  // 默认类型为目录
+  type: MENU_TYPE.DIRECTORY,
   sortOrder: null,
   status: 1,
   visible: 1,
@@ -170,11 +171,30 @@ const treeProps = {
   label: 'name',
 }
 
-const getMenuTree = async (type: string) => {
-  if (type !== '0') {  // 只有类型不是“目录”时才请求菜单数据
-    const res = await getSelectMenu(type)
-    menuParentData.value = res
+const isTopLevelType = (type: string) => TOP_LEVEL_MENU_TYPES.includes(type)
+
+// 加载菜单类型字典（仅展示启用项），默认选中第一个启用类型
+const loadMenuTypeDict = async () => {
+  try {
+    menuTypeMap.value = await getDictMapApi(MENU_TYPE_DICT) || {}
+    if (!props.menuId && !menuTypeMap.value[formData.value.type]) {
+      const firstType = Object.keys(menuTypeMap.value)[0]
+      if (firstType) {
+        formData.value.type = firstType
+      }
+    }
+  } catch (error) {
+    console.error('加载菜单类型字典失败:', error)
   }
+}
+
+const getMenuTree = async (type: string) => {
+  if (isTopLevelType(type)) {
+    menuParentData.value = []
+    return
+  }
+  const res = await getSelectMenu(type)
+  menuParentData.value = res
 }
 
 const getIconComponent = (iconName: string): Component | null => {
@@ -194,16 +214,16 @@ const handleTypeChange = () => {
   formData.value.parentId = ''
 
   // 动态修改验证规则
-  if (formData.value.type === '0') {
-    // 如果是目录类型，不需要校验父级菜单
+  if (isTopLevelType(formData.value.type)) {
+    // 顶级类型不需要校验父级菜单
     delete rules.parentId
     formRef.value?.clearValidate('parentId')
   } else {
-    // 如果是菜单或按钮，设置父级菜单为必填项
+    // 非顶级类型，设置父级菜单为必填项
     rules.parentId = [{ required: true, message: '请选择父级菜单', trigger: 'blur' }]
   }
 
-  // 如果是菜单或按钮，调用菜单树接口，传递相应参数
+  // 非顶级类型，调用菜单树接口，传递相应参数
   getMenuTree(formData.value.type)
 }
 
@@ -244,8 +264,9 @@ const handleSortInput = (value: string) => {
   }
 }
 
-onMounted(() => {
-  getMenu()
+onMounted(async () => {
+  await loadMenuTypeDict()
+  await getMenu()
 })
 </script>
 

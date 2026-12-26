@@ -18,6 +18,12 @@ public class SysAnnouncement extends BaseEntity {
 
 
     /**
+     * 排序
+     */
+    @TableField(value = "sort_order")
+    private Long sortOrder;
+
+    /**
      * 公告标题
      */
     @TableField(value = "title")

@@ -8,6 +8,7 @@ export interface MenuItem {
   icon?: string;
   noAuth?: boolean;  // 是否不需要认证
   parentId?: string;
+  type?: string;  // 菜单类型：对应字典 menu_type（1-模块，2-目录，3-菜单）
   visible: number;
   quickEntryFlag?: number;  // 是否在首页快捷入口展示：1-展示，0-不展示
   children?: MenuItem[];
@@ -39,9 +40,10 @@ export interface GetMenuListDTO {
 }
 
 export enum MenuType {
-  Directory = 0,
-  Menu = 1,
-  Button = 2
+  Module = '1',
+  Directory = '2',
+  Menu = '3',
+  Button = '4'
 }
 
 export interface GetMenuVO {

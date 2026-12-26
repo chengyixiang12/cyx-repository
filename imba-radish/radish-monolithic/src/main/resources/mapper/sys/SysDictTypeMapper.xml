@@ -21,7 +21,7 @@
         <if test="request.status != null">
             AND sdt.status = #{request.status}
         </if>
-        order by sdt.sort_order desc
+        order by sdt.sort_order asc
     </select>
     <select id="getDictType" parameterType="java.lang.Long" resultType="DictTypeVO">
         SELECT

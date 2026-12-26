@@ -31,4 +31,9 @@ public final class DictConstant {
      * 系统配置分组字典类型：value 为分组编码，label 为分组显示名
      */
     public static final String CONFIG_BRAND = "config_brand";
+
+    /**
+     * 菜单类型字典：1-模块，2-目录，3-菜单，4-按钮
+     */
+    public static final String MENU_TYPE = "menu_type";
 }

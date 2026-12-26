@@ -33,7 +33,7 @@ public interface SysMenuMapper extends BaseMapper<SysMenu> {
 
     void disableMenu(@Param("id") Long id);
 
-    List<GetSelectMenuVO> getSelectMenu(@Param("type") String type);
+    List<GetSelectMenuVO> getSelectMenu(@Param("types") List<String> types);
 
     List<GetMenuTreeVO> getMenuTree();
 

@@ -36,7 +36,7 @@ public class EditMenuDTO {
     @Schema(description = "图标")
     private String icon;
 
-    @Schema(description = "菜单类型：0-目录，1-菜单，2-按钮")
+    @Schema(description = "菜单类型：字典 menu_type 的 value（1-模块，2-目录，3-菜单，4-按钮）")
     @NotBlank(message = "菜单类型不能为空")
     private String type;
 

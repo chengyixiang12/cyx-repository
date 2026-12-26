@@ -6,7 +6,6 @@ import com.soft.common.constants.RegexConstant;
 import com.soft.common.annotation.AccessControl;
 import com.soft.common.annotation.SysLock;
 import com.soft.sys.core.captcha.SliderCaptchaGenerator;
-import com.soft.sys.entity.SysAnnouncement;
 import com.soft.sys.entity.SysUser;
 import com.soft.sys.model.request.ForgotPasswordDTO;
 import com.soft.sys.model.request.LoginDTO;
@@ -142,22 +141,7 @@ public class AuthController {
     @GetMapping(value = "/loginAnnouncements")
     @Operation(summary = "获取登录页公告")
     public R<List<LoginAnnouncementVO>> getLoginAnnouncements() {
-        // 仅返回已发布（status=1）的公告，按公布时间倒序取最新 5 条
-        List<LoginAnnouncementVO> announcements = sysAnnouncementService.lambdaQuery()
-                .eq(SysAnnouncement::getStatus, 1)
-                .orderByDesc(SysAnnouncement::getPublishTime)
-                .last("limit 5")
-                .list()
-                .stream()
-                .map(item -> {
-                    LoginAnnouncementVO vo = new LoginAnnouncementVO();
-                    vo.setTitle(item.getTitle());
-                    vo.setContext(item.getContext());
-                    vo.setPublishTime(item.getPublishTime());
-                    return vo;
-                })
-                .toList();
-        return R.ok(announcements);
+        return R.ok(sysAnnouncementService.getLoginAnnouncements());
     }
 
     @GetMapping(value = "/getSliderCaptcha")

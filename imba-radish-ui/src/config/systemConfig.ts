@@ -15,6 +15,20 @@ export const SYSTEM_CONFIG_KEYS = {
 /** 系统配置分组字典类型：value 为分组编码，label 为分组显示名 */
 export const CONFIG_GROUP_DICT_TYPE = 'config_brand'
 
+/** 菜单类型字典类型：value 为菜单类型编码，label 为显示名 */
+export const MENU_TYPE_DICT = 'menu_type'
+
+/** 菜单类型编码（与字典 menu_type 的 value 对应：1-模块，2-目录，3-菜单，4-按钮） */
+export const MENU_TYPE = {
+  MODULE: '1',
+  DIRECTORY: '2',
+  MENU: '3',
+  BUTTON: '4'
+} as const
+
+/** 顶级菜单类型（无父级菜单）：仅模块；目录的父级为模块 */
+export const TOP_LEVEL_MENU_TYPES: readonly string[] = [MENU_TYPE.MODULE]
+
 /** 启停状态 */
 export const STATUS_ENABLED = 1
 export const STATUS_DISABLED = 0

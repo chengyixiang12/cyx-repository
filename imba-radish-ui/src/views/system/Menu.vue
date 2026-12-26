@@ -10,6 +10,11 @@
       <el-form-item label="关键字:">
         <el-input v-model="searchForm.keyword" placeholder="菜单名称/路由" clearable class="keyword-input" />
       </el-form-item>
+      <el-form-item label="菜单类型:">
+        <el-select v-model="searchForm.type" placeholder="请选择" clearable style="width: 100px">
+          <el-option v-for="(label, value) in menuTypeMap" :key="value" :label="label" :value="value" />
+        </el-select>
+      </el-form-item>
       <el-form-item label="菜单状态:">
         <el-select v-model="searchForm.status" placeholder="请选择" clearable style="width: 100px">
           <el-option label="启用" :value="1" />
@@ -24,7 +29,8 @@
 
     <el-table :data="menuList" border size="small" style="width: 100%" v-loading="loading && menuList.length > 0" lazy
         :load="loadChildMenus" :tree-props="{ children: 'children', hasChildren: 'hasChild' }" row-key="id" height="100%">
-        <el-table-column prop="name" align="center" label="菜单名称" show-overflow-tooltip min-width="180" />
+        <el-table-column prop="name" align="left" header-align="center" label="菜单名称" show-overflow-tooltip
+          min-width="180" class-name="menu-name-column" />
         <el-table-column label="菜单图标" min-width="70" align="center">
           <template #default="scope">
             <el-icon v-if="scope.row.icon">
@@ -35,8 +41,11 @@
             </el-icon>
           </template>
         </el-table-column>
-        <el-table-column prop="type" align="center" label="类型" :formatter="formatType" show-overflow-tooltip
-          width="80" />
+        <el-table-column prop="type" align="center" label="类型" show-overflow-tooltip width="80">
+          <template #default="scope">
+            {{ menuTypeMap[scope.row.type || ''] || scope.row.type || '未知' }}
+          </template>
+        </el-table-column>
         <el-table-column prop="path" align="center" label="路由" show-overflow-tooltip min-width="150" />
         <el-table-column prop="component" align="center" label="组件" show-overflow-tooltip min-width="180" />
         <el-table-column prop="sortOrder" align="center" label="排序" min-width="65" sortable />
@@ -108,11 +117,14 @@ import {
   menuHideApi
 } from '@/api/menu'
 import MenuFormDialog from './component/MenuFormDialog.vue'
+import { getDictMapApi } from '@/api/dictData'
+import { MENU_TYPE_DICT } from '@/config/systemConfig'
 import type { SaveMenuDTO, PageMenuTreeDTO, PageMenuTreeVO } from '@/types/menu'
 
 const loading = ref(false)
 const menuList = ref<PageMenuTreeVO[]>([])
 const total = ref(0)
+const menuTypeMap = ref<Record<string, string>>({})
 
 // 弹窗相关状态
 const addDialogVisible = ref(false)
@@ -129,18 +141,14 @@ const searchForm = ref<PageMenuTreeDTO>({
   pageSize: 10,
 })
 
-const formatType = (row: any, column: any, cellValue: string) => {
-  switch (cellValue) {
-    case '0':
-      return '目录';
-    case '1':
-      return '菜单';
-    case '2':
-      return '按钮';
-    default:
-      return '未知';
+// 加载菜单类型字典（搜索选项与列表回显共用）
+const loadMenuTypeDict = async () => {
+  try {
+    menuTypeMap.value = await getDictMapApi(MENU_TYPE_DICT) || {}
+  } catch (error) {
+    console.error('加载菜单类型字典失败:', error)
   }
-};
+}
 
 // 加载菜单列表
 const loadMenus = async () => {
@@ -253,11 +261,20 @@ const resetSearch = () => {
   loadMenus()
 }
 
-onMounted(() => {
+onMounted(async () => {
+  await loadMenuTypeDict()
   loadMenus()
 })
 </script>
 
 <style scoped>
+/* 树形菜单名称列左对齐：各行展开图标从同一位置起始，层级仅通过缩进区分 */
+:deep(.menu-name-column .cell) {
+  padding-left: 12px;
+  text-align: left;
+}
 
+:deep(.menu-name-column .el-table__expand-icon) {
+  margin-right: 4px;
+}
 </style>
