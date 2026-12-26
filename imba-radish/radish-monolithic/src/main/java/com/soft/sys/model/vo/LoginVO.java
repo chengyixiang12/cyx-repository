@@ -13,7 +13,7 @@ public class LoginVO {
     private String token;
 
     @Schema(description = "用户主键")
-    private Long userId;
+    private String userId;
 
     @Schema(description = "用户名")
     private String username;

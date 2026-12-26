@@ -140,7 +140,7 @@ public class AuthServiceImpl implements AuthService {
             redisTemplate.opsForHash().put(devicesKey, deviceType, token);
             redisTemplate.expire(devicesKey, expire, TimeUnit.SECONDS);
             loginVo.setToken(token);
-            loginVo.setUserId(id);
+            loginVo.setUserId(String.valueOf(id));
             loginVo.setUsername(username);
             loginVo.setDeviceType(deviceType);
             return loginVo;

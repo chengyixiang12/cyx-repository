@@ -8,7 +8,7 @@ server:
     # 保持连接时长（毫秒）
     keep-alive-timeout: 30000
     remoteip:
-      # 明确指定解析真实 IP 的头
+      # 解析 Nginx 写入的真实客户端 IP（Nginx 必须覆盖 X-Forwarded-For 为 $remote_addr）
       remote-ip-header: X-Forwarded-For
   forward-headers-strategy: native
 

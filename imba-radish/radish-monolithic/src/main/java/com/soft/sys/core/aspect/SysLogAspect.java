@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import com.soft.common.annotation.LogIgnore;
 import com.soft.common.annotation.SysLog;
 import com.soft.common.resultapi.R;
+import com.soft.common.utils.CommonUtil;
 import com.soft.sys.enums.LogLevelEnum;
 import com.soft.sys.model.dto.LogDTO;
 import com.soft.sys.properties.RadishProperty;
@@ -81,7 +82,7 @@ public class SysLogAspect {
         if (servletRequest != null) {
             logDto.setRequestMethod(servletRequest.getMethod());
             logDto.setRequestUrl(servletRequest.getRequestURI());
-            logDto.setIpAddress(getClientIp(servletRequest));
+            logDto.setIpAddress(CommonUtil.getIp(servletRequest));
 
             if (sysLog.requestParam()) {
                 logDto.setRequestParams(JSON.toJSONString(exclude(joinPoint)));
@@ -148,18 +149,6 @@ public class SysLogAspect {
     private HttpServletRequest getServletRequest() {
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         return attributes != null ? attributes.getRequest() : null;
-    }
-
-    private String getClientIp(HttpServletRequest request) {
-        String header = request.getHeader("X-Forwarded-For");
-        if (header != null && !header.isBlank()) {
-            return header.split(",")[0].trim();
-        }
-        header = request.getHeader("X-Real-IP");
-        if (header != null && !header.isBlank()) {
-            return header;
-        }
-        return request.getRemoteAddr();
     }
 
     private void setBrowserInfo(LogDTO logDto, String userAgentString) {

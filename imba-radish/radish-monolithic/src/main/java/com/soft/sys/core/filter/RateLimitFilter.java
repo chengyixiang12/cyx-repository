@@ -41,6 +41,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain) throws ServletException, IOException {
         if (!rateLimitProperty.getEnable()) {
+            filterChain.doFilter(request, response);
             return;
         }
 

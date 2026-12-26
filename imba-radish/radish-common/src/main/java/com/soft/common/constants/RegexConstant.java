@@ -34,4 +34,14 @@ public final class RegexConstant {
      * 文件hash正则。防止传递路径符
      */
     public final static String FILE_HASH_REGEX = "^[a-fA-F0-9]{32}$";
+
+    /**
+     * IPv4 地址正则
+     */
+    public final static String IPV4 = "^(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}$";
+
+    /**
+     * IPv6 单组十六进制正则
+     */
+    public final static String IPV6_GROUP = "[0-9a-fA-F]{1,4}";
 }
