@@ -1,5 +1,7 @@
 package com.soft.common.enums;
 
+import lombok.Getter;
+
 /**
  * Redis key 前缀枚举
  * <p>统一管理所有业务前缀：中文含义用于缓存监控展示，敏感标记用于值脱敏。
@@ -9,6 +11,7 @@ package com.soft.common.enums;
  *  redis key 前缀枚举（原 RedisConstant 常量类升级）
  * @date 2024/10/25 17:32
  **/
+@Getter
 public enum RedisKeyPrefix {
 
     /**
@@ -136,18 +139,6 @@ public enum RedisKeyPrefix {
         this.prefix = prefix;
         this.description = description;
         this.sensitive = sensitive;
-    }
-
-    public String getPrefix() {
-        return prefix;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public boolean isSensitive() {
-        return sensitive;
     }
 
     /**

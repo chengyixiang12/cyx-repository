@@ -70,14 +70,19 @@ const sendCode = async () => {
 const complete = async () => {
   try {
     const valid = await formRef.value?.validate()
-    if (valid) {
-      submitting.value = true
-      const publicKey = await getPublicKeyApi()
-      formData.value.password = RSAUtil.encrypt(formData.value.password, publicKey)
-      await registerApi(formData.value)
-      emit('next')
+    if (!valid) return
+    submitting.value = true
+    const publicKey = await getPublicKeyApi()
+    // 对副本加密并提交，不覆盖 formData.password：注册失败重试时仍使用明文密码，
+    // 否则密文会被二次加密，超出 RSA-OAEP 可加密长度上限
+    const payload: RegisterDTO = {
+      ...formData.value,
+      password: RSAUtil.encrypt(formData.value.password, publicKey)
     }
+    await registerApi(payload)
+    emit('next')
   } catch (error) {
+    // 后端返回的 msg 已由响应拦截器统一提示，这里不再二次提示
     console.error('注册失败:', error)
   } finally {
     submitting.value = false

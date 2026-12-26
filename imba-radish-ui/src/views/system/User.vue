@@ -229,8 +229,8 @@ const shouldShowTooltip = (label: string) => {
 const handleAddSubmit = async (formData: SaveUserDTO) => {
   try {
     const publicKey = await getPublicKeyApi()
-    formData.password = RSAUtil.encrypt(formData.password, publicKey);
-    await addUser(formData)
+    // 不覆盖表单里的明文密码：新增失败后弹窗保留，可直接重试
+    await addUser({ ...formData, password: RSAUtil.encrypt(formData.password, publicKey) })
     addDialogVisible.value = false
     await loadUsers()
   } catch {
@@ -388,7 +388,6 @@ const confirmForceOffline = async (row: UsersVO, deviceType: ClientType, deviceN
 const forceOffline = async (row: UsersVO, deviceType: ClientType) => {
   // 走 HTTP 管理接口, 由后端鉴权后从服务端下发下线指令(客户端直发 WS 指令存在越权风险)
   await forceOfflineApi({ id: row.id, deviceType })
-  showMessage('已强制下线', 'success')
   await loadUsers()
 }
 
