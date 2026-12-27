@@ -14,6 +14,12 @@
           </el-select>
       </el-form-item>
 
+      <el-form-item label="创建时间:">
+          <el-date-picker v-model="timeRange" type="datetimerange" range-separator="至"
+              start-placeholder="开始时间" end-placeholder="结束时间"
+              value-format="YYYY-MM-DD HH:mm:ss" />
+      </el-form-item>
+
       <el-form-item>
           <el-button type="primary" @click="handleSearch">查询</el-button>
           <el-button type="primary" @click="resetSearch">重置</el-button>
@@ -82,14 +88,26 @@
 <script lang="ts" setup>
 import ListPage from '@/components/layout/ListPage.vue'
 import { ref, onMounted } from 'vue'
+import dayjs from 'dayjs'
 import { getLogsApi, deleteLogApi } from '@/api/log'
 import type { LogDTO, LogsVO } from '@/types/log'
 import { useRouter } from 'vue-router'
+
+// 默认查询当天：[当天 00:00:00, 当天 23:59:59]
+const getTodayRange = (): [string, string] => {
+    const today = dayjs()
+    return [
+        today.startOf('day').format('YYYY-MM-DD HH:mm:ss'),
+        today.endOf('day').format('YYYY-MM-DD HH:mm:ss')
+    ]
+}
 
 const loading = ref(false)
 const logList = ref<LogsVO[]>([])
 const total = ref(0)
 const router = useRouter()
+// 创建时间范围：[开始时间, 结束时间]，默认当天
+const timeRange = ref<[string, string] | null>(getTodayRange())
 
 // 搜索表单
 const searchForm = ref<LogDTO>({
@@ -132,7 +150,12 @@ const logLevelTagType = (level: string) => {
 const loadLogs = async () => {
     try {
         loading.value = true
-        const res = await getLogsApi(searchForm.value)
+        const query: LogDTO = {
+            ...searchForm.value,
+            startTime: timeRange.value?.[0] || '',
+            endTime: timeRange.value?.[1] || ''
+        }
+        const res = await getLogsApi(query)
         logList.value = res.records || []
         total.value = res.total || 0
     } catch (error) {
@@ -175,6 +198,7 @@ const resetSearch = () => {
     searchForm.value.keyword = ''
     searchForm.value.startTime = ''
     searchForm.value.endTime = ''
+    timeRange.value = getTodayRange()
     searchForm.value.logLevel = ''
     loadLogs()
 }

@@ -1,11 +1,7 @@
 <template>
     <ListPage :loading="loading" :count="tableData.length" :columns="9" :model="searchForm">
         <template #prefix>
-            <el-button link class="go-back" @click="goBack">
-                <el-icon>
-                    <ArrowLeft />
-                </el-icon>返回
-            </el-button>
+            <GoBackButton />
         </template>
 
         <template #title>执行记录</template>
@@ -77,15 +73,13 @@
 
 <script setup lang="ts">
 import ListPage from '@/components/layout/ListPage.vue'
+import GoBackButton from '@/components/layout/GoBackButton.vue'
 import { getLogDetailApi, getParamsApi, getQuartzRecordListApi } from '@/api/quartzRecord'
 import { GetQuartzRecordListVO } from '@/types/quartzRecord'
 import { ref, reactive, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft } from '@element-plus/icons-vue'
-
+import { useRoute } from 'vue-router'
 
 const route = useRoute()
-const router = useRouter()
 
 // 搜索表单
 const searchForm = reactive({
@@ -184,11 +178,6 @@ const viewParams = async (id: string) => {
         console.error('获取参数详情失败:', error)
         paramsDialogVisible.value = false
     }
-}
-
-// 返回上一页
-const goBack = () => {
-    router.back()
 }
 
 onMounted(() => {

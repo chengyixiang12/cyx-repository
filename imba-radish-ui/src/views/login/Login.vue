@@ -116,8 +116,8 @@
     </div>
 
     <!-- 安全验证弹窗：点击登录校验账号密码通过后才弹出 -->
-    <el-dialog v-model="sliderDialogVisible" title="安全验证" width="360px" align-center :close-on-click-modal="false"
-      destroy-on-close @close="handleSliderDialogClose">
+    <el-dialog v-model="sliderDialogVisible" title="安全验证" width="360px" align-center class="slider-captcha-dialog"
+      :close-on-click-modal="false" destroy-on-close @close="handleSliderDialogClose">
       <p class="slider-dialog__tip">请完成滑块拼图验证，通过后将自动登录</p>
       <SliderCaptcha v-if="sliderDialogVisible" v-model:verified="loginForm.sliderVerified"
         v-model:uuid="loginForm.uuid" @success="handleSliderSuccess" />

@@ -1,5 +1,6 @@
 package com.soft.sys.core.conf;
 
+import com.soft.common.enums.RedisKeyPrefix;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -59,10 +60,11 @@ public class RedisConfig {
 
     @Bean
     public RedisCacheManager cacheManager(RedisConnectionFactory factory) {
-        // UserDetails专用配置（使用JDK序列化）
+        // 用户鉴权缓存统一使用 JSON 序列化，与 RedisTemplate 保持一致；
+        // JDK 序列化在并发反序列化失败时易引发内存与异常日志雪崩，且跨版本不兼容
         RedisCacheConfiguration userDetailsCacheConfig = RedisCacheConfiguration.defaultCacheConfig()
                 .serializeValuesWith(RedisSerializationContext.SerializationPair
-                        .fromSerializer(new JdkSerializationRedisSerializer()))
+                        .fromSerializer(createJsonSerializer()))
                 .entryTtl(Duration.ofMinutes(30));  // 设置30分钟过期
 
         // 默认配置（使用JSON序列化）
@@ -71,7 +73,7 @@ public class RedisConfig {
                         .fromSerializer(createJsonSerializer()));
 
         return RedisCacheManager.builder(factory)
-                .withCacheConfiguration("radish:users", userDetailsCacheConfig) // 特定缓存配置
+                .withCacheConfiguration(RedisKeyPrefix.USER_INFO_CACHE_NAME, userDetailsCacheConfig) // 特定缓存配置
                 .cacheDefaults(defaultConfig) // 默认配置
                 .transactionAware() // 增加事务
                 .build();

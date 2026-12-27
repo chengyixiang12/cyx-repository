@@ -1,5 +1,6 @@
 package com.soft.sys.service.impl;
 
+import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.sys.entity.SysUser;
 import com.soft.sys.mapper.SysUsersMapper;
 import com.soft.sys.model.dto.UserDTO;
@@ -23,7 +24,7 @@ import java.util.List;
 */
 @Service
 @Slf4j
-@CacheConfig(cacheNames = "radish:users")
+@CacheConfig(cacheNames = RedisKeyPrefix.USER_INFO_CACHE_NAME)
 public class UsersDetailServiceImpl implements UserDetailsService{
 
     private final SysUsersMapper sysUsersMapper;

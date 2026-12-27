@@ -3,9 +3,7 @@
         <!-- 头部: 返回按钮统一在左上角 -->
         <div class="list-header">
             <div class="header-title">
-                <el-button link @click="handleBack" class="go-back">
-                    <el-icon><ArrowLeft /></el-icon>返回
-                </el-button>
+                <GoBackButton />
                 <el-divider direction="vertical" />
                 <span>日志详情</span>
             </div>
@@ -41,13 +39,12 @@
 
 
 <script lang="ts" setup>
+import GoBackButton from '@/components/layout/GoBackButton.vue'
 import { ref, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { useRoute } from 'vue-router'
 import { getLogDetailApi } from '@/api/log'
 
 const route = useRoute()
-const router = useRouter()
 const logId = route.query.id as string
 const displayData = ref<{ label: string, value: string, isLong?: boolean }[]>([])
 
@@ -94,10 +91,6 @@ const logLevelTagType = (level: string) => {
         case '错误': return 'danger'
         default: return 'info'
     }
-}
-
-const handleBack = () => {
-    router.back()
 }
 
 onMounted(() => {

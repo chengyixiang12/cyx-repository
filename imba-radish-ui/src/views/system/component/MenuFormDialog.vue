@@ -12,7 +12,7 @@
           <el-input v-model="formData.path" placeholder="请输入菜单路径" />
         </el-form-item>
 
-        <el-form-item label="组件" prop="component">
+        <el-form-item label="组件" prop="component" v-if="showComponent">
           <el-input v-model="formData.component" placeholder="请输入组件路径" />
         </el-form-item>
 
@@ -23,8 +23,8 @@
         </el-form-item>
 
         <el-form-item label="父级菜单" prop="parentId" v-if="!isTopLevelType(formData.type)">
-          <el-tree-select v-model="formData.parentId" :data="menuParentData" :props="treeProps" check-strictly
-            placeholder="请选择父级菜单" style="width: 100%" clearable />
+          <el-cascader v-model="formData.parentId" :options="menuParentData" :props="cascaderProps"
+            placeholder="请选择父级菜单" style="width: 100%" clearable filterable />
         </el-form-item>
 
         <el-form-item label="排序" prop="sortOrder">
@@ -88,7 +88,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import type { Component } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import type { GetMenuVO, GetSelectMenuVO } from '@/types/menu'
@@ -161,17 +161,27 @@ const rules: FormRules = {
   type: [{ required: true, message: '请选择类型', trigger: 'blur' }],
   status: [{ required: true, message: '请选择状态', trigger: 'blur' }],
   visible: [{ required: true, message: '请选择显示状态', trigger: 'blur' }],
-  parentId: [{ required: true, message: '请选择父级菜单', trigger: 'blur' }],
+  parentId: [{ required: true, message: '请选择父级菜单', trigger: 'change' }],
 }
 
 const menuParentData = ref<GetSelectMenuVO[]>([])
 
-const treeProps = {
+const cascaderProps = {
   value: 'id',
   label: 'name',
+  children: 'children',
+  disabled: 'disabled',
+  expandTrigger: 'hover',
+  checkStrictly: true,
+  emitPath: false,
 }
 
 const isTopLevelType = (type: string) => TOP_LEVEL_MENU_TYPES.includes(type)
+
+// 模块与目录仅作为导航层级，不需要填写页面组件
+const showComponent = computed(
+  () => formData.value.type !== MENU_TYPE.MODULE && formData.value.type !== MENU_TYPE.DIRECTORY
+)
 
 // 加载菜单类型字典（仅展示启用项），默认选中第一个启用类型
 const loadMenuTypeDict = async () => {
@@ -188,13 +198,13 @@ const loadMenuTypeDict = async () => {
   }
 }
 
-const getMenuTree = async (type: string) => {
+// 加载父级菜单级联树（后端已按当前菜单类型剪枝并标记不可选节点）
+const loadParentMenuTree = async (type: string) => {
   if (isTopLevelType(type)) {
     menuParentData.value = []
     return
   }
-  const res = await getSelectMenu(type)
-  menuParentData.value = res
+  menuParentData.value = await getSelectMenu(type)
 }
 
 const getIconComponent = (iconName: string): Component | null => {
@@ -212,6 +222,9 @@ const getIconComponent = (iconName: string): Component | null => {
 // 监听类型变化，处理父级菜单逻辑
 const handleTypeChange = () => {
   formData.value.parentId = ''
+  if (!showComponent.value) {
+    formData.value.component = ''
+  }
 
   // 动态修改验证规则
   if (isTopLevelType(formData.value.type)) {
@@ -220,11 +233,11 @@ const handleTypeChange = () => {
     formRef.value?.clearValidate('parentId')
   } else {
     // 非顶级类型，设置父级菜单为必填项
-    rules.parentId = [{ required: true, message: '请选择父级菜单', trigger: 'blur' }]
+    rules.parentId = [{ required: true, message: '请选择父级菜单', trigger: 'change' }]
   }
 
-  // 非顶级类型，调用菜单树接口，传递相应参数
-  getMenuTree(formData.value.type)
+  // 非顶级类型，按新类型重新加载父级级联树
+  loadParentMenuTree(formData.value.type)
 }
 
 const submitForm = async () => {
@@ -233,6 +246,9 @@ const submitForm = async () => {
   try {
     const valid = await formRef.value?.validate().catch(() => false)
     if (!valid) return
+    if (!showComponent.value) {
+      formData.value.component = ''
+    }
     await props.onSubmit?.(formData.value)
   } finally {
     submitLoading.value = false
@@ -244,7 +260,7 @@ const getMenu = async () => {
     const menuInfo = await getMenuApi(props.menuId)
     formData.value = menuInfo
   }
-  await getMenuTree(formData.value.type)
+  await loadParentMenuTree(formData.value.type)
 }
 
 // 处理关闭事件

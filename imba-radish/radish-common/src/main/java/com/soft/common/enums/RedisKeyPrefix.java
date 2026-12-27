@@ -50,14 +50,19 @@ public enum RedisKeyPrefix {
     USER_LOGIN_ERROR_TIME("radish:login-error-time:", "用户登录错误次数", true),
 
     /**
-     * 公钥
+     * 获取密钥时密码校验失败次数
      */
-    RSA_PUBLIC_KEY("radish:rsa:public:", "RSA 公钥", true),
+    SECRET_KEY_PWD_FAIL("radish:secret-key-pwd-fail:", "密钥获取密码校验失败次数", true),
 
     /**
-     * 私钥
+     * 公钥；tips：此处的"::"不能改为":"，与 Spring Cache 默认 key 分隔符一致
      */
-    RSA_PRIVATE_KEY("radish:rsa:private:", "RSA 私钥", true),
+    RSA_PUBLIC_KEY("radish:rsa:public::", "RSA 公钥", true),
+
+    /**
+     * 私钥；tips：此处的"::"不能改为":"，与 Spring Cache 默认 key 分隔符一致
+     */
+    RSA_PRIVATE_KEY("radish:rsa:private::", "RSA 私钥", true),
 
     /**
      * 限流
@@ -125,9 +130,33 @@ public enum RedisKeyPrefix {
      */
     public static final String SYSTEM_CONFIG_CACHE_NAME = "radish:sys:config";
 
+    /**
+     * RSA 公钥 Spring Cache 缓存名（不含 {@code ::}），实际 Redis key 为 {@link #RSA_PUBLIC_KEY} 的 prefix + 用途类型。
+     */
+    public static final String RSA_PUBLIC_KEY_CACHE_NAME = "radish:rsa:public";
+
+    /**
+     * RSA 私钥 Spring Cache 缓存名（不含 {@code ::}），实际 Redis key 为 {@link #RSA_PRIVATE_KEY} 的 prefix + 用途类型。
+     */
+    public static final String RSA_PRIVATE_KEY_CACHE_NAME = "radish:rsa:private";
+
+    /**
+     * 用户信息 Spring Cache 缓存名（不含 {@code ::}），实际 Redis key 为 {@link #USER_INFO} 的 prefix + 用户名。
+     */
+    public static final String USER_INFO_CACHE_NAME = "radish:users";
+
     static {
         if (!SYSTEM_CONFIG.getPrefix().equals(SYSTEM_CONFIG_CACHE_NAME + "::")) {
             throw new IllegalStateException("系统配置缓存名与 RedisKeyPrefix.SYSTEM_CONFIG 前缀不一致");
+        }
+        if (!USER_INFO.getPrefix().equals(USER_INFO_CACHE_NAME + "::")) {
+            throw new IllegalStateException("用户信息缓存名与 RedisKeyPrefix.USER_INFO 前缀不一致");
+        }
+        if (!RSA_PUBLIC_KEY.getPrefix().equals(RSA_PUBLIC_KEY_CACHE_NAME + "::")) {
+            throw new IllegalStateException("RSA 公钥缓存名与 RedisKeyPrefix.RSA_PUBLIC_KEY 前缀不一致");
+        }
+        if (!RSA_PRIVATE_KEY.getPrefix().equals(RSA_PRIVATE_KEY_CACHE_NAME + "::")) {
+            throw new IllegalStateException("RSA 私钥缓存名与 RedisKeyPrefix.RSA_PRIVATE_KEY 前缀不一致");
         }
     }
 

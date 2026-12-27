@@ -43,26 +43,69 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenu>
 
     @Override
     public List<GetSelectMenuVO> getSelectMenu(String type) {
-        List<String> parentTypes;
-        switch (type) {
-            case BaseConstant.MENU_TYPE_DIRECTORY: {
-                parentTypes = List.of(BaseConstant.MENU_TYPE_MODULE);
-                break;
-            }
-            case BaseConstant.MENU_TYPE_MENU: {
-                parentTypes = List.of(BaseConstant.MENU_TYPE_MODULE, BaseConstant.MENU_TYPE_DIRECTORY);
-                break;
-            }
-            case BaseConstant.MENU_TYPE_BUTTON: {
-                parentTypes = List.of(BaseConstant.MENU_TYPE_MENU);
-                break;
-            }
-            default: {
-                throw new GlobalException("未知的菜单类型");
-            }
+        Set<String> parentTypes = resolveSelectableParentTypes(type);
+        List<GetSelectMenuVO> all = sysMenuMapper.getSelectMenu(List.of(
+                BaseConstant.MENU_TYPE_MODULE, BaseConstant.MENU_TYPE_DIRECTORY, BaseConstant.MENU_TYPE_MENU));
+        if (CollectionUtil.isEmpty(all)) {
+            return Collections.emptyList();
         }
 
-        return sysMenuMapper.getSelectMenu(parentTypes);
+        Map<String, GetSelectMenuVO> nodeMap = new HashMap<>();
+        for (GetSelectMenuVO node : all) {
+            if ("".equals(node.getParentId())) {
+                node.setParentId(null);
+            }
+            // 仅允许父级类型的节点被选中，其余节点只用于展开下级路径
+            node.setDisabled(!parentTypes.contains(node.getType()));
+            nodeMap.put(node.getId(), node);
+        }
+
+        // 只保留自身或后代可作为父级的节点，以及这些节点的祖先链
+        Set<String> keepIds = new HashSet<>();
+        for (GetSelectMenuVO node : all) {
+            if (Boolean.FALSE.equals(node.getDisabled())) {
+                GetSelectMenuVO current = node;
+                while (current != null && keepIds.add(current.getId())) {
+                    current = nodeMap.get(current.getParentId());
+                }
+            }
+        }
+        List<GetSelectMenuVO> kept = all.stream()
+                .filter(node -> keepIds.contains(node.getId()))
+                .toList();
+        List<GetSelectMenuVO> tree = buildTree(kept);
+        sortSelectMenuTree(tree);
+        return tree;
+    }
+
+    /**
+     * 按当前菜单类型解析允许作为父级的菜单类型
+     */
+    private Set<String> resolveSelectableParentTypes(String type) {
+        switch (type) {
+            case BaseConstant.MENU_TYPE_DIRECTORY:
+                return Set.of(BaseConstant.MENU_TYPE_MODULE);
+            case BaseConstant.MENU_TYPE_MENU:
+                return Set.of(BaseConstant.MENU_TYPE_MODULE, BaseConstant.MENU_TYPE_DIRECTORY);
+            case BaseConstant.MENU_TYPE_BUTTON:
+                return Set.of(BaseConstant.MENU_TYPE_MENU);
+            default:
+                throw new GlobalException("未知的菜单类型");
+        }
+    }
+
+    /**
+     * 递归按 sortOrder 升序排列父级级联树
+     */
+    private void sortSelectMenuTree(List<GetSelectMenuVO> nodes) {
+        if (CollectionUtil.isEmpty(nodes)) {
+            return;
+        }
+        nodes.sort(Comparator.comparing(GetSelectMenuVO::getSortOrder,
+                Comparator.nullsLast(Integer::compareTo)));
+        for (GetSelectMenuVO node : nodes) {
+            sortSelectMenuTree(node.getChildren());
+        }
     }
 
     @Override

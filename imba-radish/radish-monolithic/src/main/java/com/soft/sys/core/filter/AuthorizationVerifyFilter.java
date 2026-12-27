@@ -3,7 +3,6 @@ package com.soft.sys.core.filter;
 import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.constants.TokenConstant;
 import com.soft.common.enums.ResultEnum;
-import com.soft.common.exception.GlobalException;
 import com.soft.sys.model.dto.UserDTO;
 import com.soft.common.resultapi.R;
 import com.soft.common.utils.ResponseUtil;
@@ -71,8 +70,9 @@ public class AuthorizationVerifyFilter extends OncePerRequestFilter {
             SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
             filterChain.doFilter(request, response);
         } catch (Exception e) {
-            log.error(e.getMessage(), e);
-            throw new GlobalException(e);
+            // 高并发下不打印完整堆栈：反序列化失败/内存紧张时，百行堆栈会形成日志雪崩并进一步吃光堆内存
+            log.error("鉴权失败: {}", e.getMessage());
+            ResponseUtil.writeMsg(response, HttpStatus.INTERNAL_SERVER_ERROR.value(), R.fail(ResultEnum.FAIL_NORMAL));
         } finally {
             // 清除安全上下文
             SecurityContextHolder.clearContext();

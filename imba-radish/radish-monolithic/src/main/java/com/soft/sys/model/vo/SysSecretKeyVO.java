@@ -2,6 +2,7 @@ package com.soft.sys.model.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import org.apache.ibatis.type.Alias;
 
 import java.time.LocalDateTime;
 
@@ -13,10 +14,11 @@ import java.time.LocalDateTime;
 
 @Data
 @Schema(description = "密钥列表响应参数")
+@Alias(value = "SysSecretKeyVO")
 public class SysSecretKeyVO {
 
     @Schema(description = "主键")
-    private Long id;
+    private String id;
 
     @Schema(description = "类型")
     private Integer type;
@@ -24,14 +26,11 @@ public class SysSecretKeyVO {
     @Schema(description = "密钥类型")
     private String secretType;
 
-    @Schema(description = "公钥（脱敏显示）")
-    private String publicKey;
-
-    @Schema(description = "私钥（脱敏显示）")
-    private String privateKey;
-
     @Schema(description = "描述")
     private String description;
+
+    @Schema(description = "状态；对应字典 status：1-启用，0-停用")
+    private Integer status;
 
     @Schema(description = "更新者")
     private String updateBy;

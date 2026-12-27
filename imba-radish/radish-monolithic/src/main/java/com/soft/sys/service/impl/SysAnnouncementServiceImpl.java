@@ -40,6 +40,8 @@ public class SysAnnouncementServiceImpl extends ServiceImpl<SysAnnouncementMappe
         IPage<SysAnnouncement> page = new Page<>(request.getPageNum(), request.getPageSize());
         page = baseMapper.selectPage(page, Wrappers.lambdaQuery(SysAnnouncement.class)
             .eq(request.getStatus() != null, SysAnnouncement::getStatus, request.getStatus())
+            .ge(request.getPublishStartTime() != null, SysAnnouncement::getPublishTime, request.getPublishStartTime())
+            .le(request.getPublishEndTime() != null, SysAnnouncement::getPublishTime, request.getPublishEndTime())
             .and(hasKeyword, wrapper -> wrapper
                 .like(SysAnnouncement::getTitle, keyword)
                 .or()

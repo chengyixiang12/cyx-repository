@@ -14,6 +14,11 @@
           <el-option label="草稿" :value="ANNOUNCEMENT_STATUS.DRAFT" />
         </el-select>
       </el-form-item>
+      <el-form-item label="公布时间:">
+        <el-date-picker v-model="timeRange" type="datetimerange" range-separator="至"
+          start-placeholder="开始时间" end-placeholder="结束时间"
+          value-format="YYYY-MM-DD HH:mm:ss" />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleSearch">查询</el-button>
         <el-button type="primary" @click="resetSearch">重置</el-button>
@@ -111,11 +116,18 @@ const searchForm = ref<PageAnnouncementDTO>({
   status: null
 })
 const total = ref(0)
+// 公布时间范围：[开始时间, 结束时间]
+const timeRange = ref<[string, string] | null>(null)
 
 const handleSearch = async () => {
   loading.value = true
   try {
-    const res = await getAnnouncementsApi(searchForm.value)
+    const query: PageAnnouncementDTO = {
+      ...searchForm.value,
+      publishStartTime: timeRange.value?.[0] || null,
+      publishEndTime: timeRange.value?.[1] || null
+    }
+    const res = await getAnnouncementsApi(query)
     announcementList.value = res.records
     total.value = res.total
   } finally {
@@ -170,6 +182,7 @@ const resetSearch = () => {
     pageNum: 1,
     pageSize: 10
   }
+  timeRange.value = null
   void handleSearch()
 }
 

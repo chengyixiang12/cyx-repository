@@ -118,7 +118,10 @@
     <select id="getSelectMenu" parameterType="java.util.List" resultType="GetSelectMenuVO">
         SELECT
             sm.id,
-            sm.`name`
+            sm.`name`,
+            sm.parent_id AS "parentId",
+            sm.type,
+            sm.sort_order AS "sortOrder"
         FROM
             sys_menu sm
         WHERE
@@ -127,6 +130,7 @@
         <foreach collection="types" item="item" open="(" separator="," close=")">
             #{item}
         </foreach>
+        ORDER BY sm.sort_order ASC, sm.create_time ASC
     </select>
     <select id="getMenuTree" resultType="GetMenuTreeVO">
         SELECT

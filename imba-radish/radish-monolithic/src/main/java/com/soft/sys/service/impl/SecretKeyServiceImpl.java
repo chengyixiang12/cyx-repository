@@ -1,6 +1,7 @@
 package com.soft.sys.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.soft.common.constants.BaseConstant;
@@ -9,25 +10,31 @@ import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.sys.entity.SysSecretKey;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.mapper.SysSecretKeyMapper;
+import com.soft.sys.model.request.EditSecretKeyDTO;
+import com.soft.sys.model.request.GetSecretKeyDTO;
 import com.soft.sys.model.request.GenerateKeyDTO;
 import com.soft.sys.model.request.GetSecretKeyListDTO;
+import com.soft.sys.model.request.UpdateSecretKeyStatusDTO;
 import com.soft.sys.model.vo.PageVO;
+import com.soft.sys.model.vo.SecretKeyDetailVO;
 import com.soft.sys.model.vo.SysSecretKeyVO;
 import com.soft.sys.service.SecretKeyService;
 import com.soft.sys.service.SysDictDataService;
 import com.soft.common.utils.AESUtil;
 import com.soft.common.utils.RSAUtil;
+import com.soft.sys.utils.SecurityUtil;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanUtils;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.NoSuchAlgorithmException;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.concurrent.TimeUnit;
 
 /**
 * @author cyq
@@ -45,19 +52,24 @@ public class SecretKeyServiceImpl extends ServiceImpl<SysSecretKeyMapper, SysSec
 
     private final SysDictDataService sysDictDataService;
 
-    @Cacheable(cacheNames = "radish:rsa:public", key = "#type")
+    private final PasswordEncoder passwordEncoder;
+
+    private final CacheManager cacheManager;
+
+    @Cacheable(cacheNames = RedisKeyPrefix.RSA_PUBLIC_KEY_CACHE_NAME, key = "#type")
     @Override
     public String getPublicKey(Integer type) {
         return sysSecretKeyMapper.getPublicKey(type);
     }
 
-    @Cacheable(cacheNames = "radish:rsa:private", key = "#type")
+    @Cacheable(cacheNames = RedisKeyPrefix.RSA_PRIVATE_KEY_CACHE_NAME, key = "#type")
     @Override
     public String getPrivateKey(Integer type) {
         return sysSecretKeyMapper.getPrivateKey(type);
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void generateKey(GenerateKeyDTO request) throws NoSuchAlgorithmException {
         // 密钥用途类型从字典校验，防止前端传入非法 value 落库
         if (request.getType() == null
@@ -89,41 +101,137 @@ public class SecretKeyServiceImpl extends ServiceImpl<SysSecretKeyMapper, SysSec
         sysSecretKey.setPublicKey(publicKey);
         sysSecretKey.setType(request.getType());
         sysSecretKey.setDescription(request.getDescription());
+        // 新生成的密钥默认启用
+        sysSecretKey.setStatus(BaseConstant.Status.STATUS_ENABLE);
         sysSecretKeyMapper.insert(sysSecretKey);
 
-        // 清空redis中缓存的密钥
-        Set<String> keys = new HashSet<>();
-        keys.add(RedisKeyPrefix.RSA_PUBLIC_KEY.getPrefix() + type);
-        keys.add(RedisKeyPrefix.RSA_PRIVATE_KEY.getPrefix() + type);
-        redisTemplate.delete(keys);
+        // 同一用途仅保留一个启用密钥：新密钥启用后自动停用同用途旧密钥（密钥轮换）
+        disableOtherEnabledKeys(type, sysSecretKey.getId());
+        clearKeyCache(type);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateStatus(UpdateSecretKeyStatusDTO request) {
+        SysSecretKey update = new SysSecretKey();
+        update.setId(request.getId());
+        update.setStatus(request.getStatus());
+        sysSecretKeyMapper.updateById(update);
+
+        SysSecretKey key = sysSecretKeyMapper.selectById(request.getId());
+        if (key == null) {
+            return;
+        }
+        // 同一用途仅保留一个启用密钥，避免读取公钥/私钥时匹配到多条
+        if (BaseConstant.Status.STATUS_ENABLE.equals(request.getStatus())) {
+            disableOtherEnabledKeys(key.getType(), key.getId());
+        }
+        clearKeyCache(key.getType());
+    }
+
+    @Override
+    public SecretKeyDetailVO getKeyDetail(GetSecretKeyDTO request) {
+        Long userId = SecurityUtil.getUserInfo().getId();
+        String failKey = RedisKeyPrefix.SECRET_KEY_PWD_FAIL.getPrefix() + userId;
+        Object cachedFail = redisTemplate.opsForValue().get(failKey);
+        if (cachedFail != null && Long.parseLong(cachedFail.toString()) >= BaseConstant.MAX_SECRET_KEY_PWD_FAIL) {
+            throw new GlobalException("密码错误次数过多，请10分钟后再试");
+        }
+
+        // 复用登录密码校验：密码由登录公钥 RSA 加密传输，服务端用对应私钥解密后与当前用户密码比对
+        boolean matched;
+        try {
+            String privateKey = getPrivateKey(BaseConstant.KeyType.LOGIN_PASSWORD_ENCRYPT);
+            String plainPassword = RSAUtil.decrypt(request.getPassword(), privateKey);
+            matched = passwordEncoder.matches(plainPassword, SecurityUtil.getUserInfo().getPassword());
+        } catch (Exception e) {
+            matched = false;
+        }
+        if (!matched) {
+            Long failTimes = redisTemplate.opsForValue().increment(failKey);
+            redisTemplate.expire(failKey, 10, TimeUnit.MINUTES);
+            long remaining = BaseConstant.MAX_SECRET_KEY_PWD_FAIL - (failTimes == null ? 1 : failTimes);
+            throw new GlobalException(remaining > 0 ? "密码错误，您还可以尝试" + remaining + "次" : "密码错误次数过多，请10分钟后再试");
+        }
+        redisTemplate.delete(failKey);
+
+        SysSecretKey key = sysSecretKeyMapper.selectById(request.getId());
+        if (key == null) {
+            throw new GlobalException("密钥不存在");
+        }
+        SecretKeyDetailVO vo = new SecretKeyDetailVO();
+        vo.setSecretType(key.getSecretType());
+        vo.setPublicKey(key.getPublicKey());
+        vo.setPrivateKey(key.getPrivateKey());
+        return vo;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void editKey(EditSecretKeyDTO request) {
+        SysSecretKey old = sysSecretKeyMapper.selectById(request.getId());
+
+        SysSecretKey update = new SysSecretKey();
+        update.setId(request.getId());
+        update.setType(request.getType());
+        update.setDescription(request.getDescription());
+        sysSecretKeyMapper.updateById(update);
+
+        // 用途类型可能变更，原用途与新用途的密钥缓存都要清空
+        if (old != null) {
+            clearKeyCache(old.getType());
+        }
+        clearKeyCache(request.getType());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteKey(Long id) {
+        SysSecretKey key = sysSecretKeyMapper.selectById(id);
+        sysSecretKeyMapper.deleteById(id);
+        if (key != null) {
+            clearKeyCache(key.getType());
+        }
+    }
+
+    /**
+     * 停用同用途下除指定主键外的其它启用密钥
+     */
+    private void disableOtherEnabledKeys(Integer type, Long keepId) {
+        sysSecretKeyMapper.update(null, new LambdaUpdateWrapper<SysSecretKey>()
+                .set(SysSecretKey::getStatus, BaseConstant.Status.STATUS_BAN)
+                .eq(SysSecretKey::getType, type)
+                .eq(SysSecretKey::getStatus, BaseConstant.Status.STATUS_ENABLE)
+                .ne(keepId != null, SysSecretKey::getId, keepId));
+    }
+
+    /**
+     * 清空 Redis 中缓存的该用途类型密钥（公钥/私钥）
+     * <p>通过 Spring Cache 的 CacheManager 按缓存名驱逐，避免手工拼接 key 与
+     * {@code @Cacheable} 默认 {@code cacheName::key} 规则不一致导致缓存未清理。</p>
+     */
+    private void clearKeyCache(Integer type) {
+        if (type == null) {
+            return;
+        }
+        Cache publicCache = cacheManager.getCache(RedisKeyPrefix.RSA_PUBLIC_KEY_CACHE_NAME);
+        if (publicCache != null) {
+            publicCache.evict(type);
+        }
+        Cache privateCache = cacheManager.getCache(RedisKeyPrefix.RSA_PRIVATE_KEY_CACHE_NAME);
+        if (privateCache != null) {
+            privateCache.evict(type);
+        }
     }
 
     @Override
     public PageVO<SysSecretKeyVO> getSecretKeyList(GetSecretKeyListDTO request) {
-        Page<SysSecretKey> page = new Page<>(request.getPageNum(), request.getPageSize());
-
-        LambdaQueryWrapper<SysSecretKey> wrapper = new LambdaQueryWrapper<SysSecretKey>()
-            .eq(request.getType() != null, SysSecretKey::getType, request.getType())
-            .orderByAsc(SysSecretKey::getType);
-
-        page = baseMapper.selectPage(page, wrapper);
+        Page<SysSecretKeyVO> page = new Page<>(request.getPageNum(), request.getPageSize());
+        IPage<SysSecretKeyVO> result = sysSecretKeyMapper.getSecretKeyList(page, request);
 
         PageVO<SysSecretKeyVO> pageVo = new PageVO<>();
-        pageVo.setTotal(page.getTotal());
-        pageVo.setRecords(page.getRecords().stream().map(entity -> {
-            SysSecretKeyVO vo = new SysSecretKeyVO();
-            BeanUtils.copyProperties(entity, vo);
-            // 公钥脱敏：只显示前后20个字符
-            if (entity.getPublicKey() != null && entity.getPublicKey().length() > 40) {
-                vo.setPublicKey(entity.getPublicKey().substring(0, 20) + "..." + entity.getPublicKey().substring(entity.getPublicKey().length() - 20));
-            }
-            // 私钥脱敏（AES 密钥存储在私钥字段）
-            if (entity.getPrivateKey() != null && entity.getPrivateKey().length() > 40) {
-                vo.setPrivateKey(entity.getPrivateKey().substring(0, 20) + "..." + entity.getPrivateKey().substring(entity.getPrivateKey().length() - 20));
-            }
-            return vo;
-        }).collect(Collectors.toList()));
-
+        pageVo.setTotal(result.getTotal());
+        pageVo.setRecords(result.getRecords());
         return pageVo;
     }
 }

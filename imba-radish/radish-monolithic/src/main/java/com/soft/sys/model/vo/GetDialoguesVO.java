@@ -25,9 +25,18 @@ public class GetDialoguesVO {
     @Schema(description = "创建时间")
     private LocalDateTime createTime;
 
-    @Schema(description = "内容")
-    private String content;
-
     @Schema(description = "标题")
     private String title;
+
+    @Schema(description = "置顶标识；1：置顶；0：不置顶")
+    private Integer topFlag;
+
+    @Schema(description = "最后消息时间")
+    private LocalDateTime lastMessageTime;
+
+    @Schema(description = "最后消息摘要")
+    private String lastMessagePreview;
+
+    @Schema(description = "消息条数")
+    private Integer messageCount;
 }

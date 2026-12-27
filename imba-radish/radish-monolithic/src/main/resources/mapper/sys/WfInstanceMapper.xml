@@ -43,6 +43,12 @@
         <if test="request.status != null">
             AND wi.status = #{request.status}
         </if>
+        <if test="request.createStartTime != null">
+            AND wi.create_time &gt;= #{request.createStartTime}
+        </if>
+        <if test="request.createEndTime != null">
+            AND wi.create_time &lt;= #{request.createEndTime}
+        </if>
         ORDER BY wi.create_time DESC
     </select>
 </mapper>

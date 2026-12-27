@@ -10,11 +10,6 @@
       <el-form-item label="关键字:">
         <el-input v-model="searchForm.keyword" placeholder="菜单名称/路由" clearable class="keyword-input" />
       </el-form-item>
-      <el-form-item label="菜单类型:">
-        <el-select v-model="searchForm.type" placeholder="请选择" clearable style="width: 100px">
-          <el-option v-for="(label, value) in menuTypeMap" :key="value" :label="label" :value="value" />
-        </el-select>
-      </el-form-item>
       <el-form-item label="菜单状态:">
         <el-select v-model="searchForm.status" placeholder="请选择" clearable style="width: 100px">
           <el-option label="启用" :value="1" />
@@ -27,7 +22,7 @@
       </el-form-item>
     </template>
 
-    <el-table :data="menuList" border size="small" style="width: 100%" v-loading="loading && menuList.length > 0" lazy
+    <el-table :key="tableKey" :data="menuList" border size="small" style="width: 100%" v-loading="loading && menuList.length > 0" lazy
         :load="loadChildMenus" :tree-props="{ children: 'children', hasChildren: 'hasChild' }" row-key="id" height="100%">
         <el-table-column prop="name" align="left" header-align="center" label="菜单名称" show-overflow-tooltip
           min-width="180" class-name="menu-name-column" />
@@ -125,6 +120,8 @@ const loading = ref(false)
 const menuList = ref<PageMenuTreeVO[]>([])
 const total = ref(0)
 const menuTypeMap = ref<Record<string, string>>({})
+// 树形懒加载会在行缓存中保留已展开的子节点，变更后通过重建表格强制重新拉取
+const tableKey = ref(0)
 
 // 弹窗相关状态
 const addDialogVisible = ref(false)
@@ -135,13 +132,12 @@ const menuId = ref<string>('')
 const searchForm = ref<PageMenuTreeDTO>({
   keyword: null,
   status: null,
-  type: null,
   parentId: null,
   pageNum: 1,
   pageSize: 10,
 })
 
-// 加载菜单类型字典（搜索选项与列表回显共用）
+// 加载菜单类型字典（列表类型列回显）
 const loadMenuTypeDict = async () => {
   try {
     menuTypeMap.value = await getDictMapApi(MENU_TYPE_DICT) || {}
@@ -187,12 +183,18 @@ const handleEdit = (row: PageMenuTreeVO) => {
   editDialogVisible.value = true
 }
 
+// 重新加载列表并重置树形懒加载缓存（仅刷新顶层数据不会更新已展开的子节点）
+const reloadMenus = async () => {
+  await loadMenus()
+  tableKey.value++
+}
+
 // 提交新增菜单
 const handleAddSubmit = async (formData: SaveMenuDTO) => {
   try {
     await addMenuStatusApi(formData)
     addDialogVisible.value = false
-    await loadMenus()
+    await reloadMenus()
   } catch {
     // 失败时不关闭弹窗
   }
@@ -203,7 +205,7 @@ const handleEditSubmit = async (formData: SaveMenuDTO) => {
   try {
     await updateMenuStatusApi(formData)
     editDialogVisible.value = false
-    await loadMenus()
+    await reloadMenus()
   } catch {
     // 失败时不关闭弹窗
   }
@@ -212,7 +214,7 @@ const handleEditSubmit = async (formData: SaveMenuDTO) => {
 // 删除菜单
 const handleDelete = async (id: string) => {
   await deleteMenuApi(id)
-  await loadMenus()
+  await reloadMenus()
 }
 
 // 状态变更
@@ -256,7 +258,6 @@ const handleSearch = () => {
 
 const resetSearch = () => {
   searchForm.value.status = null
-  searchForm.value.type = null
   searchForm.value.keyword = null
   loadMenus()
 }

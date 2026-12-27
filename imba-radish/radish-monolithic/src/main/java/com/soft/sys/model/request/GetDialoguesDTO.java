@@ -4,6 +4,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.apache.ibatis.type.Alias;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDateTime;
 
 /**
  * @auther cyx
@@ -18,4 +21,12 @@ public class GetDialoguesDTO extends PageDTO {
 
     @Schema(description = "关键字")
     private String keyword;
+
+    @Schema(description = "最后消息开始时间")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime lastMessageStartTime;
+
+    @Schema(description = "最后消息结束时间")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime lastMessageEndTime;
 }

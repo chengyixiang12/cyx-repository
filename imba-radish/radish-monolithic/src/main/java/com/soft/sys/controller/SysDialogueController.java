@@ -3,6 +3,7 @@ package com.soft.sys.controller;
 import com.soft.sys.model.request.GetDialoguesDTO;
 import com.soft.sys.model.request.RenameDTO;
 import com.soft.sys.model.request.SaveDialogueDTO;
+import com.soft.sys.model.request.TopDialogueDTO;
 import com.soft.sys.model.vo.GetDialoguesVO;
 import com.soft.sys.model.vo.GetTitleVO;
 import com.soft.sys.model.vo.PageVO;
@@ -68,6 +69,13 @@ public class SysDialogueController {
     public R<Object> rename(@RequestBody @Valid RenameDTO request) {
         sysDialogueService.rename(request);
         return R.ok("重命名成功");
+    }
+
+    @PutMapping(value = "/top")
+    @Operation(summary = "置顶/取消置顶")
+    public R<Object> updateTop(@RequestBody @Valid TopDialogueDTO request) {
+        sysDialogueService.updateTop(request);
+        return R.ok(Integer.valueOf(1).equals(request.getTopFlag()) ? "置顶成功" : "已取消置顶");
     }
 
     @GetMapping(value = "/getTitle")

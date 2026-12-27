@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.time.LocalDateTime;
+
 /**
  * 智能对话表
  * @TableName sys_dialogue
@@ -49,4 +51,22 @@ public class SysDialogue extends BaseEntity {
      */
     @TableField(value = "summary_version")
     private Integer summaryVersion;
+
+    /**
+     * 最后消息时间（列表排序与展示用冗余字段）
+     */
+    @TableField(value = "last_message_time")
+    private LocalDateTime lastMessageTime;
+
+    /**
+     * 最后消息摘要（清洗后的纯文本，列表预览用冗余字段）
+     */
+    @TableField(value = "last_message_preview")
+    private String lastMessagePreview;
+
+    /**
+     * 消息条数（列表展示用冗余字段）
+     */
+    @TableField(value = "message_count")
+    private Integer messageCount;
 }

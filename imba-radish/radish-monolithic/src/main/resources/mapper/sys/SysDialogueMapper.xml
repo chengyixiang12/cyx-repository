@@ -11,30 +11,36 @@
         sd.create_time,
         sd.title,
         sd.top_flag,
-        t3.content
+        sd.last_message_time,
+        sd.last_message_preview,
+        sd.message_count
         from
         sys_dialogue sd
-        join (
-        select
-        t4.parent_id,
-        t4.content,
-        (row_number() over (partition by t4.parent_id
-        order by
-        t4.create_time desc)) as row_num
-        from
-        sys_dialogue_details t4) t3 on
-        sd.id = t3.parent_id and t3.row_num = 1
-        join sys_user su on
+        left join sys_user su on
         sd.create_by = su.id
         where
         sd.del_flag = '0'
-        <if test="userId != null and userId != ''">
+        <if test="userId != null">
             and sd.create_by = #{userId}
         </if>
-        <if test="keyword != null and keyword != ''">
-          <bind name="keyword" value="'%' + keyword + '%'"/>
-            and sd.title like #{keyword}
+        <if test="request.keyword != null and request.keyword != ''">
+            <bind name="keywordPattern" value="'%' + request.keyword + '%'"/>
+            and sd.title like #{keywordPattern}
         </if>
-        order by sd.create_time desc
+        <if test="request.lastMessageStartTime != null">
+            and sd.last_message_time &gt;= #{request.lastMessageStartTime}
+        </if>
+        <if test="request.lastMessageEndTime != null">
+            and sd.last_message_time &lt;= #{request.lastMessageEndTime}
+        </if>
+        order by sd.top_flag desc, sd.last_message_time desc, sd.create_time desc
     </select>
+
+    <update id="recordMessage">
+        update sys_dialogue
+        set message_count = coalesce(message_count, 0) + 1,
+            last_message_time = #{messageTime},
+            last_message_preview = #{preview}
+        where id = #{dialogueId}
+    </update>
 </mapper>

@@ -44,4 +44,10 @@ public class SysSecretKey extends BaseEntity {
      */
     @TableField(value = "secret_type")
     private String secretType;
+
+    /**
+     * 状态；对应字典 status：1-启用；0-停用
+     */
+    @TableField(value = "status")
+    private Integer status;
 }

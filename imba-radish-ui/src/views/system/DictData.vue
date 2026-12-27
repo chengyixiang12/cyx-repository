@@ -1,9 +1,7 @@
 <template>
   <ListPage :loading="loading" :count="dictDataList.length" :columns="7" :model="searchForm">
     <template #prefix>
-      <el-button link class="go-back" @click="goBack">
-        <el-icon><ArrowLeft /></el-icon>返回
-      </el-button>
+      <GoBackButton :to="{ name: 'dict' }" />
     </template>
 
     <template #title>{{ route.query.dictName }}</template>
@@ -86,16 +84,15 @@
 
 <script lang="ts" setup>
 import ListPage from '@/components/layout/ListPage.vue'
+import GoBackButton from '@/components/layout/GoBackButton.vue'
 import { ref, onMounted } from 'vue'
-import { ArrowLeft } from '@element-plus/icons-vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import type { DictDatasDTO, DictDatasVO, SaveDictDataDTO } from '@/types/dictData'
 import DictDataFormDialog from './component/DictDataFormDialog.vue'
 import { deleteDictDataApi, editDictDataApi, enableDictDataApi, forbiddenDictDataApi, getDictDatasApi, saveDictDataApi, setDefaultRoleApi } from '@/api/dictData'
 import { showMessage } from '@/utils/message'
 
-const router = useRouter()
 const route = useRoute()
 const loading = ref(false)
 const total = ref<number>(0)
@@ -112,11 +109,6 @@ const searchForm = ref<DictDatasDTO>({
   pageSize: 10,
   dictTypeId: dictTypeId.value
 })
-
-// 返回字典类型模块
-const goBack = () => {
-  router.push({ name: 'dict' })
-}
 
 // 新增
 const handleAddData = async () => {

@@ -28,7 +28,8 @@ ENV JAVA_OPTS="-Xms256m \
  -Xss256k \
  -XX:+UseG1GC \
  -XX:+HeapDumpOnOutOfMemoryError \
- -XX:HeapDumpPath=/app/heapdump.hprof"
+ -XX:HeapDumpPath=/app/heapdump.hprof \
+ -XX:+ExitOnOutOfMemoryError"
 
 ENTRYPOINT exec java $JAVA_OPTS -Dfile.encoding=utf-8 -jar /app/app.jar --spring.profiles.active=prod
 

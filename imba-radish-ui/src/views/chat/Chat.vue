@@ -65,6 +65,7 @@ import { WarningFilled, MagicStick, User, Promotion, Loading } from '@element-pl
 import { getWebSocketInstance } from '@/utils/websocket'
 import VueMarkdownIt from 'vue3-markdown-it'
 import { saveDialogueApi, getDialogueDetailsApi } from '@/api/dialogueHistory'
+import { DIALOGUE_DEFAULT_TITLE } from '@/config/systemConfig'
 import { SaveDialogueDTO, DialogueDetailsVO } from '@/types/dialogueHistory'
 import MessageSkeleton from '@/components/skeleton/MessageSkeleton.vue'
 import { WebsocketMessage } from '@/utils/websocketManager'
@@ -167,7 +168,7 @@ const sendMessage = async () => {
 
 // 新增对话
 const saveDialogue = async () => {
-  dialogue.value.title = '新对话'
+  dialogue.value.title = DIALOGUE_DEFAULT_TITLE
   const vo = await saveDialogueApi(dialogue.value)
   dialogueId.value = vo?.id ?? null
 }

@@ -15,6 +15,9 @@ export const SYSTEM_CONFIG_KEYS = {
 /** 系统配置分组字典类型：value 为分组编码，label 为分组显示名 */
 export const CONFIG_GROUP_DICT_TYPE = 'config_brand'
 
+/** 智能问答默认标题（新建对话时使用，首条提问后后端自动替换为问题摘要） */
+export const DIALOGUE_DEFAULT_TITLE = '新对话'
+
 /** 菜单类型字典类型：value 为菜单类型编码，label 为显示名 */
 export const MENU_TYPE_DICT = 'menu_type'
 

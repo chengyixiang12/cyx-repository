@@ -1,5 +1,5 @@
 import { PaginatedData } from '@/types/api';
-import { DialogueDetailsVO, GetDialogueDetailsDTO, GetDialoguesDTO, GetDialoguesVO, GetTitleVO, RenameDTO, SaveDialogueDTO, SaveDialogueVO } from '@/types/dialogueHistory';
+import { DialogueDetailsVO, GetDialogueDetailsDTO, GetDialoguesDTO, GetDialoguesVO, GetTitleVO, RenameDTO, SaveDialogueDTO, SaveDialogueVO, TopDialogueDTO } from '@/types/dialogueHistory';
 import { get, post, del, put } from '@/utils/http'
 
 /**
@@ -36,6 +36,14 @@ export async function deleteDialogueApi(id: string) {
  */
 export async function renameApi(data: RenameDTO) {
     put('/dialogue/rename', data, { flag: true })
+}
+
+/**
+ * 置顶/取消置顶
+ * @param data 
+ */
+export async function updateDialogueTopApi(data: TopDialogueDTO) {
+    await put('/dialogue/top', data, { flag: true })
 }
 
 export async function getTitleApi(id: string | null): Promise<GetTitleVO> {

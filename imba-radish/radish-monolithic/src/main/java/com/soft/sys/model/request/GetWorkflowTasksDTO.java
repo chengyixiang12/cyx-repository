@@ -3,6 +3,9 @@ package com.soft.sys.model.request;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDateTime;
 
 /**
  * @auther cyx
@@ -16,4 +19,12 @@ public class GetWorkflowTasksDTO extends PageDTO {
 
     @Schema(description = "关键字检索（流程名称/标题）")
     private String keyword;
+
+    @Schema(description = "办理开始时间（已办任务）")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime handleStartTime;
+
+    @Schema(description = "办理结束时间（已办任务）")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime handleEndTime;
 }

@@ -2,14 +2,25 @@ export interface GetDialoguesDTO {
     pageNum: number;
     pageSize: number;
     keyword: string | null;
+    /** 最后消息开始时间（yyyy-MM-dd HH:mm:ss） */
+    lastMessageStartTime?: string | null;
+    /** 最后消息结束时间（yyyy-MM-dd HH:mm:ss） */
+    lastMessageEndTime?: string | null;
 }
 
 export interface GetDialoguesVO {
     id: string;
     createBy: string;
     createTime: string;
-    content: string;
     title: string;
+    /** 置顶标识；1：置顶；0：不置顶 */
+    topFlag: number | null;
+    /** 最后消息时间 */
+    lastMessageTime: string | null;
+    /** 最后消息摘要 */
+    lastMessagePreview: string | null;
+    /** 消息条数 */
+    messageCount: number | null;
 }
 
 export interface SaveDialogueDTO {
@@ -24,6 +35,13 @@ export interface SaveDialogueVO {
 export interface RenameDTO {
     id: string | null;
     title: string;
+}
+
+export interface TopDialogueDTO {
+    /** 主键 */
+    id: string;
+    /** 置顶标识；1：置顶；0：不置顶 */
+    topFlag: number;
 }
 
 export interface GetTitleVO {

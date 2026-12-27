@@ -28,6 +28,11 @@ public final class DictConstant {
     public static final String KEY_TYPE = "key_type";
 
     /**
+     * 通用启停状态字典：1-启用，0-停用
+     */
+    public static final String STATUS = "status";
+
+    /**
      * 系统配置分组字典类型：value 为分组编码，label 为分组显示名
      */
     public static final String CONFIG_BRAND = "config_brand";

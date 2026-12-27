@@ -20,6 +20,10 @@ export interface AnnouncementVO {
 export interface PageAnnouncementDTO extends PageRequest {
   keyword?: string | null;
   status?: number | null;
+  /** 公布开始时间（格式 yyyy-MM-dd HH:mm:ss） */
+  publishStartTime?: string | null;
+  /** 公布结束时间（格式 yyyy-MM-dd HH:mm:ss） */
+  publishEndTime?: string | null;
 }
 
 export interface SaveAnnouncementDTO {

@@ -79,6 +79,12 @@ export interface SaveMenuDTO {
 export interface GetSelectMenuVO {
   id: string;
   name: string;
+  parentId?: string | null;
+  type?: string;
+  sortOrder?: number | null;
+  /** 是否不可选为父级（仅用于展开下级路径） */
+  disabled?: boolean;
+  children?: GetSelectMenuVO[];
 }
 
 export interface GetMenuTreeVO {

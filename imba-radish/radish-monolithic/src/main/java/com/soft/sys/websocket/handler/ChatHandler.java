@@ -10,6 +10,7 @@ import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.model.dto.UserDTO;
 import com.soft.sys.service.DialogueContextService;
 import com.soft.sys.service.SysDialogueDetailsService;
+import com.soft.sys.service.SysDialogueService;
 import com.soft.sys.websocket.api.WebSocketConcreteHandler;
 import com.soft.sys.websocket.receive.ChatRequest;
 import com.soft.sys.websocket.send.ChatResponse;
@@ -43,6 +44,8 @@ public class ChatHandler implements WebSocketConcreteHandler<String> {
 
     private final SysDialogueDetailsService sysDialogueDetailsService;
 
+    private final SysDialogueService sysDialogueService;
+
     private final DialogueContextService dialogueContextService;
 
     private final ThirdInterface thirdInterface;
@@ -60,6 +63,20 @@ public class ChatHandler implements WebSocketConcreteHandler<String> {
         question.setTag(BaseConstant.CHAT_TAG_USER);
         question.setParentId(chatRecParam.getDialogueId());
         sysDialogueDetailsService.save(question);
+
+        // 首条提问自动把默认标题「新对话」替换为问题摘要，便于历史列表区分
+        try {
+            sysDialogueService.initTitleFromQuestion(chatRecParam.getDialogueId(), chatRecParam.getQuestion());
+        } catch (Exception e) {
+            log.warn("自动生成对话标题失败, dialogueId={}", chatRecParam.getDialogueId(), e);
+        }
+
+        // 刷新会话冗余统计（最后消息时间/摘要/条数），失败不影响正常问答
+        try {
+            sysDialogueService.recordMessage(chatRecParam.getDialogueId(), chatRecParam.getQuestion());
+        } catch (Exception e) {
+            log.warn("更新对话消息统计失败, dialogueId={}", chatRecParam.getDialogueId(), e);
+        }
 
         ChatResponse chatSendParams = new ChatResponse();
         chatSendParams.setOrder(WebSocketOrderEnum.AI.toString());
@@ -142,6 +159,11 @@ public class ChatHandler implements WebSocketConcreteHandler<String> {
         answerEntity.setCreateBy(user.getId());
         answerEntity.setUpdateBy(user.getId());
         sysDialogueDetailsService.save(answerEntity);
+        try {
+            sysDialogueService.recordMessage(chatRecParam.getDialogueId(), answer);
+        } catch (Exception e) {
+            log.warn("更新对话消息统计失败, dialogueId={}", chatRecParam.getDialogueId(), e);
+        }
         // 回答落库后异步检查是否需要压缩历史上下文，不阻塞当前响应
         dialogueContextService.compressIfNeeded(chatRecParam.getDialogueId());
     }

@@ -137,6 +137,11 @@ public final class BaseConstant {
     public final static Long MAX_LOGIN_ERROR_TIME = 4L;
 
     /**
+     * 获取密钥时密码校验最大错误次数：5次
+     */
+    public final static Long MAX_SECRET_KEY_PWD_FAIL = 5L;
+
+    /**
      * 部门层级加1
      */
     public final static Integer DEPT_LEVEL_ADD_ONE = 1;
@@ -185,6 +190,21 @@ public final class BaseConstant {
      * 对话标识-AI
      */
     public static final Integer CHAT_TAG_AI = 0;
+
+    /**
+     * 对话默认标题（新建时使用，首条提问后替换为问题摘要）
+     */
+    public static final String DIALOGUE_DEFAULT_TITLE = "新对话";
+
+    /**
+     * 对话自动生成标题的最大长度
+     */
+    public static final int DIALOGUE_TITLE_MAX_LENGTH = 30;
+
+    /**
+     * 对话最后消息摘要的最大长度（列表预览用）
+     */
+    public static final int DIALOGUE_PREVIEW_MAX_LENGTH = 200;
 
     /**
      * 定时任务的默认分组

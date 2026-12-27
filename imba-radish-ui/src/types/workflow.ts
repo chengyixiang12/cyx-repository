@@ -5,6 +5,10 @@ import { PageRequest } from './api';
  */
 export interface GetWorkflowTasksDTO extends PageRequest {
     keyword: string;
+    /** 办理开始时间（已办任务，格式 yyyy-MM-dd HH:mm:ss） */
+    handleStartTime?: string | null;
+    /** 办理结束时间（已办任务，格式 yyyy-MM-dd HH:mm:ss） */
+    handleEndTime?: string | null;
 }
 
 /**
@@ -13,6 +17,10 @@ export interface GetWorkflowTasksDTO extends PageRequest {
 export interface GetMyInstancesDTO extends PageRequest {
     keyword: string;
     status: number | null;
+    /** 发起开始时间（格式 yyyy-MM-dd HH:mm:ss） */
+    createStartTime?: string | null;
+    /** 发起结束时间（格式 yyyy-MM-dd HH:mm:ss） */
+    createEndTime?: string | null;
 }
 
 /**

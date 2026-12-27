@@ -3,6 +3,7 @@ package com.soft.sys.core.handle;
 import com.soft.common.enums.ResultEnum;
 import com.soft.common.resultapi.R;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -95,6 +96,6 @@ public class SecurityExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(R.fail("用户名或密码错误"));
+                .body(R.fail(StringUtils.isBlank(e.getMessage()) ? "用户名或密码错误" : e.getMessage()));
     }
 }

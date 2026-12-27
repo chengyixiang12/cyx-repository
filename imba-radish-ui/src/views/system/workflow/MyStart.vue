@@ -14,6 +14,11 @@
                     <el-option label="已终止" :value="3" />
                 </el-select>
             </el-form-item>
+            <el-form-item label="发起时间:">
+                <el-date-picker v-model="timeRange" type="datetimerange" range-separator="至"
+                    start-placeholder="开始时间" end-placeholder="结束时间"
+                    value-format="YYYY-MM-DD HH:mm:ss" />
+            </el-form-item>
             <el-form-item>
                 <el-button type="primary" @click="handleSearch">查询</el-button>
                 <el-button type="primary" @click="resetSearch">重置</el-button>
@@ -115,17 +120,29 @@
 import ListPage from '@/components/layout/ListPage.vue'
 import TraceDrawer from './components/TraceDrawer.vue'
 import { computed, ref, onMounted } from 'vue'
+import dayjs from 'dayjs'
 import { ElMessageBox } from 'element-plus'
 import { deleteWorkflowInstanceApi, getMyWorkflowInstancesApi, startWorkflowApi } from '@/api/workflow'
 import { getProcessOptionsApi } from '@/api/process'
-import type { WfInstancesVO } from '@/types/workflow'
+import type { WfInstancesVO, GetMyInstancesDTO } from '@/types/workflow'
 import type { WfProcessOptionVO } from '@/types/process'
 import { showMessage } from '@/utils/message'
+
+// 默认查询当月：[当月 1 日 00:00:00, 当月最后一天 23:59:59]
+const getMonthRange = (): [string, string] => {
+    const now = dayjs()
+    return [
+        now.startOf('month').format('YYYY-MM-DD HH:mm:ss'),
+        now.endOf('month').format('YYYY-MM-DD HH:mm:ss')
+    ]
+}
 
 const loading = ref(false)
 const submitting = ref(false)
 const instanceList = ref<WfInstancesVO[]>([])
 const total = ref(0)
+// 发起时间范围：[开始时间, 结束时间]，默认当月
+const timeRange = ref<[string, string] | null>(getMonthRange())
 
 // 搜索表单
 const searchForm = ref({
@@ -157,7 +174,12 @@ const statusTagType = (status: number) => {
 const loadInstances = async () => {
     try {
         loading.value = true
-        const res = await getMyWorkflowInstancesApi(searchForm.value)
+        const query: GetMyInstancesDTO = {
+            ...searchForm.value,
+            createStartTime: timeRange.value?.[0] || null,
+            createEndTime: timeRange.value?.[1] || null
+        }
+        const res = await getMyWorkflowInstancesApi(query)
         instanceList.value = res.records || []
         total.value = res.total || 0
     } catch (error) {
@@ -309,6 +331,7 @@ const handleSearch = () => {
 const resetSearch = () => {
     searchForm.value.keyword = ''
     searchForm.value.status = null
+    timeRange.value = getMonthRange()
     loadInstances()
 }
 

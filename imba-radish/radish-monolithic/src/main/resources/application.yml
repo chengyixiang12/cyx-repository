@@ -4,9 +4,9 @@ server:
     context-path: /
   tomcat:
     # 连接超时（毫秒）
-    connection-timeout: 60000
+    connection-timeout: 20000
     # 保持连接时长（毫秒）
-    keep-alive-timeout: 30000
+    keep-alive-timeout: 10000
     remoteip:
       # 解析 Nginx 写入的真实客户端 IP（Nginx 必须覆盖 X-Forwarded-For 为 $remote_addr）
       remote-ip-header: X-Forwarded-For

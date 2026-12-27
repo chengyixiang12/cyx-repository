@@ -583,8 +583,11 @@ const promptText = (
 }
 
 const confirmDanger = async (message: string, tip: string): Promise<void> => {
-  const content = h('div', [
-    h('div', message),
+  const content = h('div', { style: 'min-width: 0; max-width: 100%;' }, [
+    h('div', {
+      title: message,
+      style: 'word-break: break-all; overflow-wrap: anywhere; line-height: var(--radish-leading-base); max-height: 180px; overflow-y: auto;'
+    }, message),
     h('div', {
       style: 'margin-top: 4px; color: var(--radish-text-secondary); font-size: var(--radish-font-xs);'
     }, tip)

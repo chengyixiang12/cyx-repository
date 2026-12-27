@@ -201,11 +201,14 @@ defineExpose({ refresh })
 <style scoped>
 .slider-captcha {
   width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
   user-select: none;
 }
 
 .slider-stage {
   position: relative;
+  box-sizing: border-box;
   width: 100%;
   aspect-ratio: 2 / 1;
   border-radius: var(--radish-radius-sm);
@@ -273,6 +276,7 @@ defineExpose({ refresh })
 
 .slider-track {
   position: relative;
+  box-sizing: border-box;
   height: 40px;
   margin-top: 10px;
   border-radius: var(--radish-radius-sm);
@@ -304,10 +308,14 @@ defineExpose({ refresh })
 .slider-track__text {
   position: relative;
   z-index: 1;
+  min-width: 0;
+  max-width: 100%;
   padding: 0 8px;
   font-size: var(--radish-font-sm);
   color: var(--radish-text-secondary);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .slider-track.is-success .slider-track__text {
@@ -321,6 +329,7 @@ defineExpose({ refresh })
 
 .slider-handle {
   position: absolute;
+  box-sizing: border-box;
   left: 0;
   top: 0;
   z-index: 2;

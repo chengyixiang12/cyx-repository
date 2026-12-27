@@ -12,6 +12,7 @@ JVM_OPTS="-Xms256m \
           -XX:+UseG1GC \
           -XX:+HeapDumpOnOutOfMemoryError \
           -XX:HeapDumpPath=./heapdump.hprof \
+          -XX:+ExitOnOutOfMemoryError \
           -Dspring.profiles.active=prod"
 
 [ $# -eq 0 ] && { echo "请传入 Jar 包文件名"; exit 1; }

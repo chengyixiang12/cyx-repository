@@ -3,8 +3,11 @@ package com.soft.sys.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.soft.sys.entity.SysDialogue;
+import com.soft.sys.model.request.GetDialoguesDTO;
 import com.soft.sys.model.vo.GetDialoguesVO;
 import org.apache.ibatis.annotations.Param;
+
+import java.time.LocalDateTime;
 
 /**
 * @author cyq
@@ -15,10 +18,13 @@ import org.apache.ibatis.annotations.Param;
 public interface SysDialogueMapper extends BaseMapper<SysDialogue> {
 
     IPage<GetDialoguesVO> getDialogues(@Param("page") IPage<GetDialoguesVO> page,
-                                       @Param("keyword") String keyword,
+                                       @Param("request") GetDialoguesDTO request,
                                        @Param("userId") Long userId);
+
+    /**
+     * 记录一条新消息：消息条数 +1，并刷新最后消息时间与摘要
+     */
+    int recordMessage(@Param("dialogueId") Long dialogueId,
+                      @Param("preview") String preview,
+                      @Param("messageTime") LocalDateTime messageTime);
 }
-
-
-
-

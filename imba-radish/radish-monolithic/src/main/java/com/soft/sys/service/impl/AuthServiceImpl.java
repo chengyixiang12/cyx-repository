@@ -181,6 +181,7 @@ public class AuthServiceImpl implements AuthService {
         String errorKey = RedisKeyPrefix.USER_LOGIN_ERROR_TIME.getPrefix() + request.getUsername();
         Object cached = redisTemplate.opsForValue().get(errorKey);
         Long remaining;
+        String tipMsg = "";
 
         if (cached == null) {
             // 首次错误，初始化计数器
@@ -190,10 +191,18 @@ public class AuthServiceImpl implements AuthService {
             long current = Long.parseLong(cached.toString());
             if (BaseConstant.LONG_INIT_VAL.equals(current)) {
                 sysUsersService.lockUser(request.getUsername());
+                redisTemplate.delete(errorKey);
                 throw new LockedException("账号已锁定");
             }
             remaining = redisTemplate.opsForValue().decrement(errorKey);
         }
-        return new BadCredentialsException(e.getMessage() + "，您还有" + remaining + "次登录次数");
+
+        if (remaining == 0) {
+            tipMsg += "，您的账号已锁定，请联系管理员";
+        } else {
+            tipMsg += "，您还可以登录 " + remaining + " 次";
+        }
+
+        return new BadCredentialsException(e.getMessage() + tipMsg);
     }
 }

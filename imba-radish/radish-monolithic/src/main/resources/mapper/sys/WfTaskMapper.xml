@@ -62,6 +62,12 @@
             AND ( wi.title LIKE #{request.keyword}
             OR wi.process_name LIKE #{request.keyword} )
         </if>
+        <if test="request.handleStartTime != null">
+            AND wt.handle_time &gt;= #{request.handleStartTime}
+        </if>
+        <if test="request.handleEndTime != null">
+            AND wt.handle_time &lt;= #{request.handleEndTime}
+        </if>
         ORDER BY wt.handle_time DESC
     </select>
 </mapper>
