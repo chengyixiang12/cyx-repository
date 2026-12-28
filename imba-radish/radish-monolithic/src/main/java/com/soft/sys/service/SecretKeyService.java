@@ -27,6 +27,11 @@ public interface SecretKeyService extends IService<SysSecretKey> {
     void generateKey(GenerateKeyDTO request) throws NoSuchAlgorithmException;
 
     /**
+     * 启动兜底：确保存在一枚可用的登录密码 RSA 密钥，不存在时自动生成
+     */
+    void ensureLoginKeyExists();
+
+    /**
      * 修改密钥状态（启用/停用），取值对应字典 status
      */
     void updateStatus(UpdateSecretKeyStatusDTO request);

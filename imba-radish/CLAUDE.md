@@ -123,7 +123,7 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 | `com.soft.sys.core.aspect` | AOP：`SysLogAspect`（`@SysLog` 审计日志，经 `SysLogPublisher` 发布事件）、`SysLockAspect`（`@SysLock` 分布式锁）、`AccessControlAspect`。 |
 | `com.soft.sys.core.handle` | `AuthenticationHandler`、`CustomAccessDeniedHandler`、`LogoutAfterSuccessHandler`、`ScheduleJobLoadHandler`（启动时从 `sys_schedule_job` 加载已启用任务并注册 Quartz）、`SecurityExceptionHandler`。`EnvLoaderHandler` 与 `GlobalExceptionHandler` 在 `com.soft.common.handle`。 |
 | `com.soft.common.annotation` | `AccessControl`、`LogIgnore`、`SysLock`、`SysLog`。 |
-| `com.soft.sys.core.listener` | `ApplicationShutdownListener`（`ContextClosedEvent` 最高优先级优雅关闭全部 WebSocket 会话）。 |
+| `com.soft.sys.core.listener` | `ApplicationShutdownListener`（`ContextClosedEvent` 最高优先级优雅关闭全部 WebSocket 会话）、`SystemConfigInitializer`（启动补齐品牌配置数据）、`LoginSecretKeyInitializer`（启动兜底生成登录 RSA 密钥）。 |
 | `com.soft.sys.core.permission` | `CustomPermissionService`（Bean 名 `cps`，权限表达式 `@PreAuthorize("@cps.hasPermission('...')")`；权限禁用或不存在时放行，否则按角色权限码匹配）。 |
 | `com.soft.sys.websocket` | WebSocket 子系统，注册表模式（见下）。子包：`api/`、`decorator/`、`handler/`、`interceptor/`、`receive/`、`registry/`、`send/`、`service/`、`session/`。 |
 | `com.soft.sys.event` | Spring Event 事件驱动：`EmailPublisher`、`SysLogPublisher`、`WorkflowEventPublisher`、`MessageEventListener`、`WorkflowEventListener`。 |
@@ -173,7 +173,8 @@ WebSocketInterceptor (handshake: token → Redis → UserDTO, 读取 deviceType)
 
 ### Secret Key Management
 
-- `sys_secret_key` 表存储 RSA 密钥对，由 `SecretKeyService` / `SecretKeyServiceImpl` 提供 `getPublicKey` / `getPrivateKey` / `generateKey` / `getSecretKeyList`。
+- `sys_secret_key` 表存储 RSA 密钥对，由 `SecretKeyService` / `SecretKeyServiceImpl` 提供 `getPublicKey` / `getPrivateKey` / `generateKey` / `ensureLoginKeyExists` / `getSecretKeyList`。
+- 快照不内置密钥数据；`LoginSecretKeyInitializer`（`ApplicationRunner`）每次启动检查是否存在可用的登录密码 RSA 密钥（`type=0`、`status=1`、`secret_type='1'`、`del_flag=0`、公私钥非空），缺失时自动生成并停用同用途其它启用密钥、清空缓存。
 - `KeyTypeEnum` 区分密钥用途（当前仅 `USER_PASSWORD_KEY`），已迁至 `com.soft.common.enums`；登录/用户模块按类型取出私钥解密前端 RSA 加密的密码。
 - 列表接口（`SysSecretKeyVO`）对公钥/私钥做脱敏显示。
 
@@ -189,7 +190,7 @@ WebSocketInterceptor (handshake: token → Redis → UserDTO, 读取 deviceType)
 ### Database
 
 - **MySQL**（master，主库）+ **PostgreSQL**（slave，仅 dev 配置）经 `dynamic-datasource` 动态数据源切换；prod 仅 master。
-- **Flyway** 迁移位于 `radish-monolithic/src/main/resources/db/migration/`，当前只有单个基线快照 `V1__init_database.sql`（779 行，含全部表结构与种子数据，共 29 张表：`sys_*`、`wf_*`，包括 `sys_folder`、`sys_dialogue`、`sys_metric_sample/rollup`、`sys_component_status/health_log`、`wf_flow_definition`、`wf_engine_runtime` 等）。后续 schema 变更追加新版本号文件即可。
+- **Flyway** 迁移位于 `radish-monolithic/src/main/resources/db/migration/`，当前只有单个基线快照 `V1__init_database.sql`，以线上库导出、幂等可重复执行（`CREATE TABLE IF NOT EXISTS` + `INSERT IGNORE`）：31 张业务表 DDL（含 `sys_config`、`sys_region`，`sys_menu.type` 为 `char(1)`），15 张表共 325 行种子数据；行政区、监控、日志、文件、对话、工作流运行态、`sys_announcement`、`sys_secret_key` 仅导出 DDL。后续 schema 变更追加新版本号文件即可。
 - 注意：**dev 与 prod 配置里 `spring.flyway.enabled: false`**，当前不会在启动时自动执行迁移，schema 需另行同步。
 - MyBatis Plus：全局 `id-type: assign_id`、`map-underscore-to-camel-case`，自动填充时间/操作人；`delFlag` 字段保留但逻辑删除已停用。
 

@@ -1,5 +1,6 @@
 package com.soft.sys.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -24,6 +25,7 @@ import com.soft.common.utils.AESUtil;
 import com.soft.common.utils.RSAUtil;
 import com.soft.sys.utils.SecurityUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
@@ -42,6 +44,7 @@ import java.util.concurrent.TimeUnit;
 * @createDate 2024-11-26 16:19:51
 */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class SecretKeyServiceImpl extends ServiceImpl<SysSecretKeyMapper, SysSecretKey>
     implements SecretKeyService{
@@ -108,6 +111,42 @@ public class SecretKeyServiceImpl extends ServiceImpl<SysSecretKeyMapper, SysSec
         // 同一用途仅保留一个启用密钥：新密钥启用后自动停用同用途旧密钥（密钥轮换）
         disableOtherEnabledKeys(type, sysSecretKey.getId());
         clearKeyCache(type);
+    }
+
+    /**
+     * 启动兜底：按登录取密钥的同等条件（del_flag=0、status=1、type=登录密码用途、RSA 类型、
+     * 公私钥均非空）检查现有数据，缺失时自动生成一枚 RSA 登录密钥。
+     * <p>不依赖字典数据，避免字典被误删导致初始化失败；生成后停用同用途其它启用密钥并清空缓存，
+     * 保证「同一用途仅保留一个启用密钥」的既有语义。</p>
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void ensureLoginKeyExists() {
+        Integer type = BaseConstant.KeyType.LOGIN_PASSWORD_ENCRYPT;
+        Long count = sysSecretKeyMapper.selectCount(new LambdaQueryWrapper<SysSecretKey>()
+                .eq(SysSecretKey::getType, type)
+                .eq(SysSecretKey::getSecretType, BaseConstant.SecretType.SECRET_TYPE_RSA)
+                .eq(SysSecretKey::getStatus, BaseConstant.Status.STATUS_ENABLE)
+                .eq(SysSecretKey::getDelFlag, BaseConstant.LogicDelete.EXIST)
+                .isNotNull(SysSecretKey::getPublicKey)
+                .isNotNull(SysSecretKey::getPrivateKey));
+        if (count != null && count > 0) {
+            return;
+        }
+
+        Map<String, String> generated = RSAUtil.generate();
+        SysSecretKey key = new SysSecretKey();
+        key.setType(type);
+        key.setSecretType(BaseConstant.SecretType.SECRET_TYPE_RSA);
+        key.setStatus(BaseConstant.Status.STATUS_ENABLE);
+        key.setPublicKey(generated.get("publicKey"));
+        key.setPrivateKey(generated.get("privateKey"));
+        key.setDescription(BaseConstant.KeyType.LOGIN_KEY_DESCRIPTION);
+        sysSecretKeyMapper.insert(key);
+
+        disableOtherEnabledKeys(type, key.getId());
+        clearKeyCache(type);
+        log.info("登录密码 RSA 密钥初始化完成：type={}, id={}", type, key.getId());
     }
 
     @Override

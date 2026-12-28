@@ -253,6 +253,11 @@ public final class BaseConstant {
          * 加密登录密码的密钥
          */
         public static final Integer LOGIN_PASSWORD_ENCRYPT = 0;
+
+        /**
+         * 启动初始化自动生成的登录密码密钥描述
+         */
+        public static final String LOGIN_KEY_DESCRIPTION = "系统初始化自动生成的登录密码 RSA 密钥";
     }
 
     /**
