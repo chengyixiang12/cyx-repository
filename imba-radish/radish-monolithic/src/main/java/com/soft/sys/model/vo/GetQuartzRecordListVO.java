@@ -17,9 +17,6 @@ public class GetQuartzRecordListVO {
     @Schema(description = "任务名称")
     private String jobName;
 
-    @Schema(description = "任务类型")
-    private String jobType;
-
     @Schema(description = "任务组")
     private String jobGroup;
 

@@ -14,13 +14,14 @@
           <el-input v-model="formData.jobGroup" placeholder="请输入任务组名称" />
         </el-form-item>
 
-        <!-- 任务类型 -->
-        <el-form-item label="任务类型" prop="jobType">
-          <el-input v-model="formData.jobType" placeholder="请输入任务类型" />
-        </el-form-item>
-
+        <!-- 作业执行类：来自后端 @QuartzJob 注解注册表，同时作为 Quartz JobKey 的 name -->
         <el-form-item label="作业执行类" prop="jobClass">
-          <el-input v-model="formData.jobClass" placeholder="请输入作业执行类" />
+          <el-select v-model="formData.jobClass" placeholder="请选择作业执行类" style="width: 100%">
+            <el-option v-for="item in jobClasses" :key="item.code" :label="item.name" :value="item.code">
+              <span>{{ item.name }}</span>
+              <span v-if="item.description" class="job-class-desc">{{ item.description }}</span>
+            </el-option>
+          </el-select>
         </el-form-item>
 
         <!-- 任务状态 -->
@@ -114,14 +115,15 @@ import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import CronGenerate from './CronGenerate.vue'
 import { Calendar } from '@element-plus/icons-vue'
-import { getJobApi } from '@/api/quartz'
-import { GetJobVO } from '@/types/quartz'
+import { getJobApi, getJobClassesApi } from '@/api/quartz'
+import { GetJobVO, JobClassVO } from '@/types/quartz'
 
 // 表单引用
 const formRef = ref<FormInstance>()
 
 const submitLoading = ref(false)
 const showCronDrawer = ref(false)
+const jobClasses = ref<JobClassVO[]>([])
 
 // 表单数据
 const formData = ref<GetJobVO>({
@@ -130,7 +132,6 @@ const formData = ref<GetJobVO>({
   jobGroup: 'default',
   cron: '0 0 0 * * ?',
   jobClass: '',
-  jobType: '',
   scheduleType: '1',
   status: 1,
   jobParam: '',
@@ -145,7 +146,7 @@ const formData = ref<GetJobVO>({
 const rules = {
   jobName: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
   jobGroup: [{ required: true, message: '请输入任务组名称', trigger: 'blur' }],
-  jobClass: [{ required: true, message: '请输入作业执行类', trigger: 'blur' }],
+  jobClass: [{ required: true, message: '请选择作业执行类', trigger: 'change' }],
   // 仅在Cron调度时验证cron表达式
   cron: formData.value.scheduleType === '1'
     ? [
@@ -153,7 +154,6 @@ const rules = {
       { pattern: /^(\S+\s+){4,6}\S+$/, message: 'Cron表达式格式不正确', trigger: 'blur' }
     ]
     : [],
-  jobType: [{ required: true, message: '请输入任务类型', trigger: 'blur' }],
   scheduleType: [{ required: true, message: '请选择调度类型', trigger: 'change' }],
   status: [{ required: true, message: '请选择任务状态', trigger: 'change' }],
   // 仅在简单调度时验证间隔时间
@@ -240,8 +240,13 @@ const fetchJobDetail = async () => {
   }
 }
 
-onMounted(() => {
-  fetchJobDetail()
+onMounted(async () => {
+  try {
+    jobClasses.value = await getJobClassesApi()
+  } catch {
+    // 加载失败时下拉为空，由后端创建/编辑接口兜底校验
+  }
+  await fetchJobDetail()
 })
 </script>
 
@@ -271,5 +276,11 @@ onMounted(() => {
   position: absolute;
   right: 8px;
   bottom: 8px;
+}
+
+.job-class-desc {
+  margin-left: 12px;
+  font-size: var(--radish-font-sm);
+  color: var(--radish-text-secondary);
 }
 </style>

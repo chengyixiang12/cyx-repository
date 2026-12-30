@@ -7,8 +7,10 @@ import com.soft.sys.model.request.EditJobDTO;
 import com.soft.sys.model.request.GetQuartzTasksDTO;
 import com.soft.sys.model.vo.GetJobVO;
 import com.soft.sys.model.vo.GetQuartzTasksVO;
+import com.soft.sys.model.vo.JobClassVO;
 import com.soft.sys.model.vo.PageVO;
 import com.soft.common.resultapi.R;
+import com.soft.sys.quartz.registry.QuartzJobRegistry;
 import com.soft.sys.service.SysScheduleJobService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -47,16 +49,27 @@ public class SysScheduleJobController {
 
     private final Scheduler scheduler;
 
-    public SysScheduleJobController(SysScheduleJobService sysScheduleJobService, Scheduler scheduler) {
+    private final QuartzJobRegistry quartzJobRegistry;
+
+    public SysScheduleJobController(SysScheduleJobService sysScheduleJobService, Scheduler scheduler,
+                                    QuartzJobRegistry quartzJobRegistry) {
         this.sysScheduleJobService = sysScheduleJobService;
         this.scheduler = scheduler;
+        this.quartzJobRegistry = quartzJobRegistry;
+    }
+
+    @PreAuthorize(value = "@cps.hasPermission('sys_quartz_view')")
+    @GetMapping(value = "/jobClasses")
+    @Operation(summary = "获取定时任务执行类下拉选项")
+    public R<List<JobClassVO>> getJobClasses() {
+        return R.ok(quartzJobRegistry.listOptions());
     }
 
     @PreAuthorize(value = "@cps.hasPermission('sys_quartz_add')")
     @PostMapping(value = "/createJob")
     @Operation(summary = "创建定时任务")
     public R<Object> createJob(@RequestBody @Valid CreateJobDTO request) {
-        // 同任务组下的任务类型是否重复由唯一索引兜底，冲突时全局异常处理器返回具体提示
+        // 同任务组下的作业执行类是否重复由唯一索引兜底，冲突时全局异常处理器返回具体提示
         sysScheduleJobService.createJob(request);
         return R.ok("创建成功");
     }
@@ -142,11 +155,11 @@ public class SysScheduleJobController {
             return R.fail("任务还未启动");
         }
 
-        String jobType = sysScheduleJob.getJobType();
+        String jobClass = sysScheduleJob.getJobClass();
         String jobGroup = sysScheduleJob.getJobGroup();
 
         try {
-            JobKey jobKey = new JobKey(jobType, jobGroup);
+            JobKey jobKey = new JobKey(jobClass, jobGroup);
 
             // 检查任务是否存在
             if (scheduler.checkExists(jobKey)) {
@@ -154,11 +167,11 @@ public class SysScheduleJobController {
                 scheduler.triggerJob(jobKey);
                 return R.ok("任务执行成功");
             } else {
-                log.warn("任务不存在: {}.{}", jobGroup, jobType);
+                log.warn("任务不存在: {}.{}", jobGroup, jobClass);
                 return R.fail("任务还未启动");
             }
         } catch (SchedulerException e) {
-            log.error("立即执行任务失败: {}.{}", jobGroup, jobType, e);
+            log.error("立即执行任务失败: {}.{}", jobGroup, jobClass, e);
             return R.fail("立即执行任务失败");
         }
     }

@@ -1,16 +1,14 @@
 package com.soft.sys.service.impl;
 
-import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.soft.common.constants.BaseConstant;
 import com.soft.common.constants.DictConstant;
+import com.soft.common.exception.GlobalException;
 import com.soft.sys.entity.SysScheduleJob;
 import com.soft.sys.entity.SysScheduleRecord;
-import com.soft.common.enums.QuartzIntervalEnum;
-import com.soft.common.exception.GlobalException;
 import com.soft.sys.mapper.SysScheduleJobMapper;
 import com.soft.sys.mapper.SysScheduleRecordMapper;
 import com.soft.sys.model.dto.DictDataDTO;
@@ -20,20 +18,17 @@ import com.soft.sys.model.request.GetQuartzTasksDTO;
 import com.soft.sys.model.vo.GetJobVO;
 import com.soft.sys.model.vo.GetQuartzTasksVO;
 import com.soft.sys.model.vo.PageVO;
+import com.soft.sys.quartz.core.QuartzJobConfigurer;
+import com.soft.sys.quartz.registry.QuartzJobRegistry;
 import com.soft.sys.service.SysDictDataService;
 import com.soft.sys.service.SysScheduleJobService;
-import org.apache.commons.lang3.StringUtils;
-import org.quartz.*;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.Serializable;
-import java.time.ZoneId;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -47,29 +42,50 @@ public class SysScheduleJobServiceImpl extends ServiceImpl<SysScheduleJobMapper,
 
     private final SysScheduleJobMapper sysScheduleJobMapper;
 
-    private final Scheduler scheduler;
+    private final SysScheduleRecordMapper sysScheduleRecordMapper;
 
     private final SysDictDataService sysDictDataService;
 
-    private final SysScheduleRecordMapper sysScheduleRecordMapper;
+    private final QuartzJobConfigurer quartzJobConfigurer;
+
+    private final QuartzJobRegistry quartzJobRegistry;
 
     public SysScheduleJobServiceImpl(SysScheduleJobMapper sysScheduleJobMapper,
-                                     Scheduler scheduler,
+                                     SysScheduleRecordMapper sysScheduleRecordMapper,
                                      SysDictDataService sysDictDataService,
-                                     SysScheduleRecordMapper sysScheduleRecordMapper) {
+                                     QuartzJobConfigurer quartzJobConfigurer,
+                                     QuartzJobRegistry quartzJobRegistry) {
         this.sysScheduleJobMapper = sysScheduleJobMapper;
-        this.scheduler = scheduler;
-        this.sysDictDataService = sysDictDataService;
         this.sysScheduleRecordMapper = sysScheduleRecordMapper;
+        this.sysDictDataService = sysDictDataService;
+        this.quartzJobConfigurer = quartzJobConfigurer;
+        this.quartzJobRegistry = quartzJobRegistry;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void createJob(CreateJobDTO request) {
-        SysScheduleJob sysScheduleJob = new SysScheduleJob();
-        BeanUtils.copyProperties(request, sysScheduleJob);
-        sysScheduleJobMapper.insert(sysScheduleJob);
-        configJob(sysScheduleJob);
+        checkJobKeyNotExists(request.getJobGroup(), request.getJobClass());
+
+        SysScheduleJob job = new SysScheduleJob();
+        BeanUtils.copyProperties(request, job);
+        quartzJobRegistry.validateCode(job.getJobClass());
+        if (job.getStatus() == null) {
+            job.setStatus(BaseConstant.Status.STATUS_BAN);
+        }
+
+        boolean enable = BaseConstant.Status.STATUS_ENABLE.equals(job.getStatus());
+        if (enable) {
+            quartzJobConfigurer.schedule(job);
+        }
+        try {
+            sysScheduleJobMapper.insert(job);
+        } catch (Exception e) {
+            if (enable) {
+                quartzJobConfigurer.unschedule(job.getJobClass(), job.getJobGroup());
+            }
+            throw e;
+        }
     }
 
     @Override
@@ -81,45 +97,46 @@ public class SysScheduleJobServiceImpl extends ServiceImpl<SysScheduleJobMapper,
         pageVo.setTotal(page.getTotal());
 
         List<DictDataDTO> sysDictDataList = sysDictDataService.getByDictType(DictConstant.SCHEDULE_TYPE);
-        Map<String, String> scheduleTypeMap = sysDictDataList.stream().collect(Collectors.toMap(DictDataDTO::getValue, DictDataDTO::getLabel));
+        Map<String, String> scheduleTypeMap = sysDictDataList.stream()
+                .collect(Collectors.toMap(DictDataDTO::getValue, DictDataDTO::getLabel));
 
-        pageVo.getRecords().forEach(item -> item.setScheduleType(scheduleTypeMap.get(item.getScheduleType())));
+        pageVo.getRecords().forEach(item -> {
+            item.setScheduleType(scheduleTypeMap.get(item.getScheduleType()));
+            item.setJobClassName(quartzJobRegistry.getJobClassName(item.getJobClass()));
+        });
         return pageVo;
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void startJob(Long id) {
-        boolean started = sysScheduleJobMapper.isStarted(id);
-
-        if (started) {
+        if (sysScheduleJobMapper.isStarted(id)) {
             throw new GlobalException("该任务已启动");
         }
-
-        SysScheduleJob sysScheduleJob = sysScheduleJobMapper.selectById(id);
-
-        configJob(sysScheduleJob);
-
-        sysScheduleJobMapper.startJob(id);
+        SysScheduleJob job = sysScheduleJobMapper.selectById(id);
+        quartzJobConfigurer.schedule(job);
+        try {
+            sysScheduleJobMapper.startJob(id);
+        } catch (Exception e) {
+            quartzJobConfigurer.unschedule(job.getJobClass(), job.getJobGroup());
+            throw e;
+        }
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void stopJob(Long id) {
-        boolean started = sysScheduleJobMapper.isStarted(id);
-
-        if (!started) {
+        if (!sysScheduleJobMapper.isStarted(id)) {
             throw new GlobalException("该任务未启动");
         }
-
+        SysScheduleJob job = sysScheduleJobMapper.selectById(id);
+        quartzJobConfigurer.unschedule(job.getJobClass(), job.getJobGroup());
         try {
-            SysScheduleJob sysScheduleJob = sysScheduleJobMapper.selectById(id);
-            JobKey jobKey = new JobKey(sysScheduleJob.getJobType(), sysScheduleJob.getJobGroup());
-            scheduler.deleteJob(jobKey);
-        } catch (SchedulerException e) {
-            log.error(e.getMessage(), e);
-            throw new GlobalException("任务停止失败");
+            sysScheduleJobMapper.stopJob(id);
+        } catch (Exception e) {
+            quartzJobConfigurer.schedule(job);
+            throw e;
         }
-
-        sysScheduleJobMapper.stopJob(id);
     }
 
     @Override
@@ -128,144 +145,92 @@ public class SysScheduleJobServiceImpl extends ServiceImpl<SysScheduleJobMapper,
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void editJob(EditJobDTO request) {
-        SysScheduleJob sysScheduleJob = new SysScheduleJob();
-        BeanUtils.copyProperties(request, sysScheduleJob);
-        sysScheduleJobMapper.updateById(sysScheduleJob);
+        SysScheduleJob oldJob = sysScheduleJobMapper.selectById(request.getId());
+        if (oldJob == null) {
+            throw new GlobalException("任务不存在");
+        }
 
-        if (BaseConstant.Status.STATUS_ENABLE.equals(sysScheduleJob.getStatus())) {
-            configJob(sysScheduleJob);
+        SysScheduleJob newJob = new SysScheduleJob();
+        BeanUtils.copyProperties(request, newJob);
+        quartzJobRegistry.validateCode(newJob.getJobClass());
+        if (newJob.getStatus() == null) {
+            newJob.setStatus(BaseConstant.Status.STATUS_BAN);
+        }
+        checkJobKeyNotExists(request.getId(), newJob.getJobGroup(), newJob.getJobClass());
+
+        boolean oldEnable = BaseConstant.Status.STATUS_ENABLE.equals(oldJob.getStatus());
+        boolean newEnable = BaseConstant.Status.STATUS_ENABLE.equals(newJob.getStatus());
+        boolean keyChanged = !Objects.equals(oldJob.getJobGroup(), newJob.getJobGroup())
+                || !Objects.equals(oldJob.getJobClass(), newJob.getJobClass());
+
+        // 先同步内存调度器（幂等），再更新数据库；数据库失败时回滚调度器
+        if (oldEnable && (!newEnable || keyChanged)) {
+            quartzJobConfigurer.unschedule(oldJob.getJobClass(), oldJob.getJobGroup());
+        }
+        if (newEnable) {
+            quartzJobConfigurer.schedule(newJob);
+        }
+        try {
+            sysScheduleJobMapper.update(new SysScheduleJob(), Wrappers.<SysScheduleJob>lambdaUpdate()
+                    .eq(SysScheduleJob::getId, request.getId())
+                    .set(SysScheduleJob::getJobName, newJob.getJobName())
+                    .set(SysScheduleJob::getJobGroup, newJob.getJobGroup())
+                    .set(SysScheduleJob::getStatus, newJob.getStatus())
+                    .set(SysScheduleJob::getCron, newJob.getCron())
+                    .set(SysScheduleJob::getJobParam, newJob.getJobParam())
+                    .set(SysScheduleJob::getStartTime, newJob.getStartTime())
+                    .set(SysScheduleJob::getEndTime, newJob.getEndTime())
+                    .set(SysScheduleJob::getJobInterval, newJob.getJobInterval())
+                    .set(SysScheduleJob::getIntervalType, newJob.getIntervalType())
+                    .set(SysScheduleJob::getScheduleType, newJob.getScheduleType())
+                    .set(SysScheduleJob::getRemark, newJob.getRemark())
+                    .set(SysScheduleJob::getJobClass, newJob.getJobClass()));
+        } catch (Exception e) {
+            quartzJobConfigurer.unschedule(newJob.getJobClass(), newJob.getJobGroup());
+            if (oldEnable) {
+                quartzJobConfigurer.schedule(oldJob);
+            }
+            throw e;
         }
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteJob(Long id) {
-        SysScheduleJob sysScheduleJob = sysScheduleJobMapper.selectById(id);
-
-        if (BaseConstant.Status.STATUS_ENABLE.equals(sysScheduleJob.getStatus())) {
-            try {
-                JobKey jobKey = new JobKey(sysScheduleJob.getJobType(), sysScheduleJob.getJobGroup());
-                scheduler.deleteJob(jobKey);
-            } catch (SchedulerException e) {
-                log.error(e.getMessage(), e);
-                throw new GlobalException("任务停止失败");
-            }
+        SysScheduleJob job = sysScheduleJobMapper.selectById(id);
+        if (job == null) {
+            return;
         }
-
-        sysScheduleJobMapper.deleteById(id);
-
-        // 级联删除该任务的执行记录
-        sysScheduleRecordMapper.delete(
-                Wrappers.lambdaQuery(SysScheduleRecord.class).eq(SysScheduleRecord::getJobId, id));
-    }
-
-    /**
-     * 配置job
-     * @param sysScheduleJob
-     */
-    private void configJob(SysScheduleJob sysScheduleJob) {
+        boolean enable = BaseConstant.Status.STATUS_ENABLE.equals(job.getStatus());
+        if (enable) {
+            quartzJobConfigurer.unschedule(job.getJobClass(), job.getJobGroup());
+        }
         try {
-            @SuppressWarnings("unchecked")
-            Class<? extends Job> jobClass = (Class<? extends Job>) Class.forName(sysScheduleJob.getJobClass());
-
-            Date startTime = Optional.ofNullable(sysScheduleJob.getStartTime()).map(item -> Date.from(item.atZone(ZoneId.systemDefault()).toInstant())).orElse(new Date());
-            Date endTime = Optional.ofNullable(sysScheduleJob.getEndTime()).map(item -> Date.from(item.atZone(ZoneId.systemDefault()).toInstant())).orElse(null);
-
-            JobKey jobKey = JobKey.jobKey(sysScheduleJob.getJobType(), sysScheduleJob.getJobGroup());
-            TriggerKey triggerKey = TriggerKey.triggerKey(sysScheduleJob.getJobType(), sysScheduleJob.getJobGroup());
-
-            JobDetail jobDetail = JobBuilder
-                    .newJob(jobClass)
-                    .withIdentity(jobKey)
-                    .storeDurably()
-                    .build();
-
-            // 导入job所需参数
-            JobDataMap jobDataMap = jobDetail.getJobDataMap();
-
-            if (StringUtils.isNotBlank(sysScheduleJob.getJobParam())) {
-                Map<String, Object> paramMap = JSON.parseObject(sysScheduleJob.getJobParam());
-                paramMap.forEach((k, v) -> {
-                    if (v != null && !(v instanceof Serializable)) {
-                        throw new GlobalException("任务参数必须可序列化");
-                    }
-                    jobDataMap.put(k, v);
-                });
+            sysScheduleJobMapper.deleteById(id);
+            // 级联删除该任务的执行记录
+            sysScheduleRecordMapper.delete(
+                    Wrappers.lambdaQuery(SysScheduleRecord.class).eq(SysScheduleRecord::getJobId, id));
+        } catch (Exception e) {
+            if (enable) {
+                quartzJobConfigurer.schedule(job);
             }
-
-            Trigger trigger;
-            if (BaseConstant.QuartzType.QUARTZ_SIMPLE_SCHEDULE.equals(sysScheduleJob.getScheduleType())) {
-
-                // 根据不同的间隔类型选择不同的定时逻辑
-                trigger = getTrigger(startTime, endTime, sysScheduleJob, triggerKey);
-
-            } else {
-                // 使用Cron触发器
-                trigger = TriggerBuilder.newTrigger()
-                        .withIdentity(triggerKey)
-                        .withSchedule(CronScheduleBuilder.cronSchedule(sysScheduleJob.getCron()))
-                        .startAt(startTime)
-                        .endAt(endTime)
-                        .build();
-                sysScheduleJob.setCron(sysScheduleJob.getCron());
-            }
-
-            scheduler.scheduleJob(jobDetail, trigger);
-            scheduler.start();
-        } catch (SchedulerException e) {
-            log.error(e.getMessage(), e);
-            throw new GlobalException("定时任务启动失败");
-        } catch (ClassNotFoundException e) {
-            log.error(e.getMessage(), e);
-            throw new GlobalException(e.getMessage(), e);
+            throw e;
         }
     }
 
-    public Trigger getTrigger(Date startTime, Date endTime, SysScheduleJob sysScheduleJob, TriggerKey triggerKey) {
-        Trigger trigger;
-        switch (QuartzIntervalEnum.map.get(sysScheduleJob.getIntervalType())) {
-            case MILLISECONDS -> trigger = TriggerBuilder.newTrigger()
-                    .withIdentity(triggerKey)
-                    .withSchedule(SimpleScheduleBuilder
-                            .simpleSchedule()
-                            .withIntervalInMilliseconds(sysScheduleJob.getJobInterval())
-                            .repeatForever())
-                    .startAt(startTime)
-                    .endAt(endTime)
-                    .build();
-            case SECONDS -> trigger = TriggerBuilder.newTrigger()
-                    .withIdentity(triggerKey)
-                    .withSchedule(SimpleScheduleBuilder
-                            .simpleSchedule()
-                            .withIntervalInSeconds(sysScheduleJob.getJobInterval())
-                            .repeatForever())
-                    .startAt(startTime)
-                    .endAt(endTime)
-                    .build();
-            case MINUTES -> trigger = TriggerBuilder.newTrigger()
-                    .withIdentity(triggerKey)
-                    .withSchedule(SimpleScheduleBuilder
-                            .simpleSchedule()
-                            .withIntervalInMinutes(sysScheduleJob.getJobInterval())
-                            .repeatForever())
-                    .startAt(startTime)
-                    .endAt(endTime)
-                    .build();
-            case HOURS -> trigger = TriggerBuilder.newTrigger()
-                    .withIdentity(triggerKey)
-                    .withSchedule(SimpleScheduleBuilder
-                            .simpleSchedule()
-                            .withIntervalInHours(sysScheduleJob.getJobInterval())
-                            .repeatForever())
-                    .startAt(startTime)
-                    .endAt(endTime)
-                    .build();
-            default -> throw new GlobalException("未知的间隔类型");
+    private void checkJobKeyNotExists(String jobGroup, String jobClass) {
+        checkJobKeyNotExists(null, jobGroup, jobClass);
+    }
+
+    private void checkJobKeyNotExists(Long excludeId, String jobGroup, String jobClass) {
+        LambdaQueryWrapper<SysScheduleJob> wrapper = Wrappers.<SysScheduleJob>lambdaQuery()
+                .eq(SysScheduleJob::getJobGroup, jobGroup)
+                .eq(SysScheduleJob::getJobClass, jobClass)
+                .ne(excludeId != null, SysScheduleJob::getId, excludeId);
+        if (sysScheduleJobMapper.exists(wrapper)) {
+            throw new GlobalException("同任务组下作业执行类已存在");
         }
-        return trigger;
     }
 }
-
-
-
-

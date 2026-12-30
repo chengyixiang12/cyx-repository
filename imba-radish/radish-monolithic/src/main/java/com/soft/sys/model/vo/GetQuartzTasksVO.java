@@ -26,8 +26,11 @@ public class GetQuartzTasksVO {
     @Schema(description = "cron表达式")
     private String cron;
 
-    @Schema(description = "任务类型")
-    private String jobType;
+    @Schema(description = "作业执行类标识")
+    private String jobClass;
+
+    @Schema(description = "作业执行类名称")
+    private String jobClassName;
 
     @Schema(description = "任务状态；1：启用；0：暂停")
     private Integer status;

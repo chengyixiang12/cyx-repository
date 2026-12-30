@@ -30,10 +30,6 @@ public class GetJobVO {
     @Schema(description = "cron表达式")
     private String cron;
 
-    @Schema(description = "任务类型")
-    @NotBlank(message = "任务类型不能为空")
-    private String jobType;
-
     @Schema(description = "任务状态；1：启用；0：暂停")
     private Integer status;
 
@@ -58,6 +54,6 @@ public class GetJobVO {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "作业执行类")
+    @Schema(description = "作业执行类标识（对应 @QuartzJob.code）")
     private String jobClass;
 }

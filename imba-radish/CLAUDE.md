@@ -127,7 +127,7 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 | `com.soft.sys.core.permission` | `CustomPermissionService`（Bean 名 `cps`，权限表达式 `@PreAuthorize("@cps.hasPermission('...')")`；权限禁用或不存在时放行，否则按角色权限码匹配）。 |
 | `com.soft.sys.websocket` | WebSocket 子系统，注册表模式（见下）。子包：`api/`、`decorator/`、`handler/`、`interceptor/`、`receive/`、`registry/`、`send/`、`service/`、`session/`。 |
 | `com.soft.sys.event` | Spring Event 事件驱动：`EmailPublisher`、`SysLogPublisher`、`WorkflowEventPublisher`、`MessageEventListener`、`WorkflowEventListener`。 |
-| `com.soft.sys.quartz` | `job/`：`NmapScanScheduler`、`UpdatePrimaryKey`；`listener/`：`LoggingJobListener`；`log/`：`QuartzAppender`。Quartz 为内存 JobStore，线程数 5。 |
+| `com.soft.sys.quartz` | `annotation/`：`@QuartzJob`（含 `@Component` 元注解，code→类的白名单）；`registry/`：`QuartzJobRegistry`（启动时扫描内存注册表，供下拉框与反射解析）；`core/`：`QuartzJobConfigurer`（校验、Trigger 构建与幂等同步）；`job/`：`NmapScanScheduler`、`UpdatePrimaryKey`（`@QuartzJob` + `@DisallowConcurrentExecution`）；`listener/`：`LoggingJobListener`；`log/`：`QuartzAppender`。Quartz 为内存 JobStore，线程数 5，`sys_schedule_job.job_class` 存 `@QuartzJob.code`，同时作为 Quartz `JobKey`/`TriggerKey` 的 name，唯一键 `(job_group, job_class)`；原 `job_type` 字段及字典已移除。 |
 | `com.soft.sys.async` | 异步操作：`FileDeleteAsync`（后台 MinIO 对象清理）、`SendPingAsync`（虚拟线程发送 WebSocket PING，40 秒无 PONG 则移除会话）。 |
 | `com.soft.sys.schedule` | 调度任务：`WebSocketHeardHeatTimer`（每 15 秒向在线会话发 PING）、`ChunkCleanupJob`（按 `radish.upload.*` 周期回收超时分片目录）。 |
 | `com.soft.sys.monitor` | 指标与健康监控：`MetricCollector`、`MetricSnapshotHolder`、`MetricRollupJob`、`HealthProbe`、`MonitorAggregateService`。 |

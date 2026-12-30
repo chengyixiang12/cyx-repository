@@ -2,6 +2,7 @@ package com.soft.sys.model.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import org.apache.ibatis.type.Alias;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -19,6 +20,7 @@ import java.time.LocalDateTime;
 public class EditJobDTO {
 
     @Schema(description = "id")
+    @NotNull(message = "主键不能为空")
     private Long id;
 
     @Schema(description = "任务名称")
@@ -30,10 +32,6 @@ public class EditJobDTO {
 
     @Schema(description = "cron表达式")
     private String cron;
-
-    @Schema(description = "任务类型")
-    @NotBlank(message = "任务类型不能为空")
-    private String jobType;
 
     @Schema(description = "任务状态；1：启用；0：暂停")
     private Integer status;
@@ -61,7 +59,7 @@ public class EditJobDTO {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "作业执行类")
+    @Schema(description = "作业执行类标识（对应 @QuartzJob.code）")
     @NotBlank(message = "作业执行类不能为空")
     private String jobClass;
 }

@@ -1,5 +1,6 @@
 package com.soft.sys.core.conf;
 
+import com.soft.sys.quartz.listener.LoggingJobListener;
 import org.jspecify.annotations.NonNull;
 import org.quartz.spi.TriggerFiredBundle;
 import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
@@ -28,12 +29,18 @@ public class QuartzConfig {
 
     @Bean
     @DependsOnDatabaseInitialization
-    public SchedulerFactoryBean schedulerFactoryBean(SpringBeanJobFactory jobFactory) {
+    public SchedulerFactoryBean schedulerFactoryBean(SpringBeanJobFactory jobFactory,
+                                                     LoggingJobListener loggingJobListener) {
         SchedulerFactoryBean factory = new SchedulerFactoryBean();
         factory.setJobFactory(jobFactory);
+        // 全局注册一次，运行时动态创建的任务同样会被监听
+        factory.setGlobalJobListeners(loggingJobListener);
         return factory;
     }
 
+    /**
+     * 所有受信任的 Job 类均为 Spring Bean，直接复用容器单例，避免反射新建与 Spring 托管两套实例并存。
+     */
     static class AutowiringSpringBeanJobFactory extends SpringBeanJobFactory implements ApplicationContextAware {
         private transient AutowireCapableBeanFactory beanFactory;
 
@@ -44,9 +51,7 @@ public class QuartzConfig {
 
         @Override
         protected @NonNull Object createJobInstance(@NonNull TriggerFiredBundle bundle) throws Exception {
-            Object job = super.createJobInstance(bundle);
-            beanFactory.autowireBean(job); // 注入 Spring Bean
-            return job;
+            return beanFactory.getBean(bundle.getJobDetail().getJobClass());
         }
     }
 }

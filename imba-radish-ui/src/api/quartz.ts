@@ -1,6 +1,14 @@
 import { PaginatedData } from '@/types/api';
-import { SaveJobDTO, GetJobVO, GetQuartzTasksDTO, GetQuartzTasksVO } from '@/types/quartz';
+import { SaveJobDTO, GetJobVO, GetQuartzTasksDTO, GetQuartzTasksVO, JobClassVO } from '@/types/quartz';
 import { get, put, post, del } from '@/utils/http'
+
+/**
+ * 获取定时任务执行类下拉选项
+ */
+export async function getJobClassesApi(): Promise<JobClassVO[]> {
+  const res = await get<JobClassVO[]>('/scheduleJob/jobClasses', { flag: true });
+  return res.data;
+}
 
 /**
  * 获取定时任务列表

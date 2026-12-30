@@ -6,7 +6,6 @@
     <select id="getQuartzRecordList" resultType="GetQuartzRecordListVO">
         select t1.id,
                t1.job_name,
-               t1.job_type,
                t1.job_group,
                t1.execution_time,
                t1.start_time,

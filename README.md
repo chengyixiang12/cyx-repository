@@ -347,13 +347,13 @@ npm run format     # Prettier 格式化
 - **数据源**：MySQL 主库（master）+ `dynamic-datasource`；PostgreSQL 从库仅在 dev 配置中预留且当前注释，prod 仅 master。
 - **Flyway**：迁移目录 `radish-monolithic/src/main/resources/db/migration/` 当前仅保留单一基线快照 `V1__init_database.sql`，以线上库为准导出，可重复执行（`CREATE TABLE IF NOT EXISTS` + `INSERT IGNORE`）：
   - **DDL**：31 张业务表（25 张 `sys_*` + 6 张 `wf_*`），含 `sys_config`（系统配置）、`sys_region`（行政区划）与 `sys_menu.type`（`char(1)`，与前端 `menu_type` 字典一致）；不含 Flyway 内部表 `flyway_schema_history`。
-  - **种子数据**：15 张表共 325 行——`sys_config`、`sys_dict_type`、`sys_dict_data`、`sys_dept`、`sys_role`、`sys_menu`、`sys_permission`、`sys_user`、`sys_user_role`、`sys_role_menu`、`sys_role_permission`、`sys_folder`、`sys_schedule_job`、`wf_process`、`wf_flow_definition`。
+  - **种子数据**：15 张表共 304 行——`sys_config`、`sys_dict_type`、`sys_dict_data`、`sys_dept`、`sys_role`、`sys_menu`、`sys_permission`、`sys_user`、`sys_user_role`、`sys_role_menu`、`sys_role_permission`、`sys_folder`、`sys_schedule_job`、`wf_process`、`wf_flow_definition`。
   - **仅 DDL 不导出数据**：`sys_region`（3647 行）、4 张监控表（`sys_metric_sample` / `sys_metric_rollup` / `sys_component_status` / `sys_component_health_log`）、`sys_log` / `sys_schedule_record`、`sys_file`、`sys_dialogue` / `sys_dialogue_details`、工作流运行态 4 张表、`sys_announcement`、`sys_secret_key`。
 - **登录密钥自动初始化**：`sys_secret_key` 不再内置真实私钥，避免密钥进入仓库。`LoginSecretKeyInitializer` 在每次启动时按登录取密钥的同等条件（启用、登录密码用途、RSA 类型、公私钥非空）检查，缺失时由 `SecretKeyService.ensureLoginKeyExists()` 自动生成一枚 RSA 密钥，并停用同用途旧启用密钥、清空缓存；`SystemConfigInitializer` 同样负责启动补齐 `sys_config` 的品牌基础数据。
 - **逻辑删除已停用**：`BaseEntity.delFlag` 仅保留兼容历史数据，插入恒为 0，不参与查询条件。
 - **⚠️ 部署注意事项**：
   1. `application-dev.yml` 与 `application-prod.yml` 中均为 `spring.flyway.enabled: false`，启动时**不会自动执行迁移**，schema 需另行手工同步（脚本幂等，可直接执行）。
-  2. `sys_user` 种子数据包含 6 个内置账号的 BCrypt 密码哈希与邮箱（哈希不可逆，邮箱不视为敏感信息）；`sys_config` 种子为品牌默认值，运行时可在「系统设置」页覆盖。
+  2. `sys_user` 种子数据包含 2 个内置账号（`admin`、`radish`）的 BCrypt 密码哈希与邮箱（哈希不可逆，邮箱不视为敏感信息）；`sys_config` 种子为品牌默认值，运行时可在「系统设置」页覆盖。
 
 ## 🐳 Docker 部署
 

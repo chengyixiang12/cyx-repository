@@ -9,7 +9,7 @@
                t1.job_name,
                t1.job_group,
                t1.cron,
-               t1.job_type,
+               t1.job_class,
                t1.status,
                t1.schedule_type,
                COALESCE(SUM(CASE WHEN t2.status = '2' THEN 1 ELSE 0 END), 0) AS successNum,
@@ -25,7 +25,7 @@
           <if test="request.status != null and request.status != ''">
               and t1.status = #{request.status}
           </if>
-        group by t1.id, t1.job_name, t1.job_group, t1.cron, t1.job_type, t1.status, t1.schedule_type
+        group by t1.id, t1.job_name, t1.job_group, t1.cron, t1.job_class, t1.status, t1.schedule_type
     </select>
     <select id="isStarted" parameterType="java.lang.Long" resultType="java.lang.Boolean">
         select t1.status
@@ -42,7 +42,6 @@
     <select id="getJob" parameterType="java.lang.Long" resultType="GetJobVO">
         select t1.id,
                t1.job_name,
-               t1.job_type,
                t1.job_group,
                t1.job_interval,
                t1.job_param,

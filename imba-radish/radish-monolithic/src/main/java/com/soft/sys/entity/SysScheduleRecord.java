@@ -35,12 +35,6 @@ public class SysScheduleRecord extends BaseEntity {
     private String jobName;
 
     /**
-     * 任务类型
-     */
-    @TableField(value = "job_type")
-    private String jobType;
-
-    /**
      * 任务分组
      */
     @TableField(value = "job_group")

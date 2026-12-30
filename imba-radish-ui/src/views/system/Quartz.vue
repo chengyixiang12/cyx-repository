@@ -28,7 +28,7 @@
         </el-table-column>
         <el-table-column prop="jobName" align="center" label="任务名称" show-overflow-tooltip />
         <el-table-column prop="jobGroup" align="center" label="任务组" show-overflow-tooltip />
-        <el-table-column prop="jobType" align="center" label="任务类型" show-overflow-tooltip />
+        <el-table-column prop="jobClassName" align="center" label="作业执行类" show-overflow-tooltip />
         <el-table-column prop="scheduleType" align="center" label="调度类型" show-overflow-tooltip />
         <el-table-column prop="status" label="状态" align="center" min-width="70">
           <template #default="scope">

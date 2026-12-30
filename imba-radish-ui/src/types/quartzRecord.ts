@@ -1,7 +1,6 @@
 export interface GetQuartzRecordListVO {
     id: string | null
     jobName: string | null
-    jobType: string | null
     jobGroup: string | null
     executionTime: number | null
     startTime: string | null

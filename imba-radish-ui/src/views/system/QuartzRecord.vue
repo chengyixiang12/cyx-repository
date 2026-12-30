@@ -1,5 +1,5 @@
 <template>
-    <ListPage :loading="loading" :count="tableData.length" :columns="9" :model="searchForm">
+    <ListPage :loading="loading" :count="tableData.length" :columns="8" :model="searchForm">
         <template #prefix>
             <GoBackButton />
         </template>
@@ -24,7 +24,6 @@
             height="100%">
             <el-table-column type="index" label="序号" min-width="50" align="center" />
             <el-table-column prop="jobName" label="任务名称" min-width="120" show-overflow-tooltip />
-            <el-table-column prop="jobType" label="任务类型" min-width="120" />
             <el-table-column prop="jobGroup" label="任务组" min-width="120" />
             <el-table-column prop="status" label="运行状态" min-width="100">
                 <template #default="{ row }">

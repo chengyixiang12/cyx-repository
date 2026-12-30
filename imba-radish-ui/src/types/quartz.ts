@@ -10,7 +10,8 @@ export interface GetQuartzTasksVO {
     jobName: string;
     jobGroup: string;
     cron: string;
-    jobType: string;
+    jobClass: string;
+    jobClassName: string;
     status: number;
     successNum: number;
     failNum: number;
@@ -26,7 +27,6 @@ export interface SaveJobDTO {
     jobName: string;
     jobGroup: string;
     cron: string;
-    jobType: string;
     status: string;
     jobParam: string;
     startTime: string | null;
@@ -35,7 +35,14 @@ export interface SaveJobDTO {
     intervalType: string;
     scheduleType: string;
     remark: string;
+    /** 作业执行类标识（对应后端 @QuartzJob.code） */
     jobClass: string;
+}
+
+export interface JobClassVO {
+    code: string;
+    name: string;
+    description: string;
 }
 
 export interface GetJobVO {
@@ -43,7 +50,6 @@ export interface GetJobVO {
     jobName: string;
     jobGroup: string;
     cron: string;
-    jobType: string;
     status: number;
     jobParam: string;
     startTime: string | null;
@@ -52,5 +58,6 @@ export interface GetJobVO {
     intervalType: string;
     scheduleType: string;
     remark: string;
+    /** 作业执行类标识（对应后端 @QuartzJob.code） */
     jobClass: string;
 }

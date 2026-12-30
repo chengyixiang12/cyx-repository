@@ -35,12 +35,6 @@ public class SysScheduleJob extends BaseEntity {
     private String cron;
 
     /**
-     * 任务类型
-     */
-    @TableField(value = "job_type")
-    private String jobType;
-
-    /**
      * 任务状态；1：启用；0：暂停
      */
     @TableField(value = "status")
