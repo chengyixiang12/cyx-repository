@@ -6,7 +6,7 @@ import com.soft.common.exception.GlobalException;
 import com.soft.sys.model.dto.UserDTO;
 import com.soft.common.resultapi.R;
 import com.soft.common.utils.ResponseUtil;
-import com.soft.sys.websocket.session.WebSocketSessionManager;
+import com.soft.websocket.api.WebSocketPresenceService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -38,10 +38,14 @@ public class LogoutAfterSuccessHandler implements LogoutSuccessHandler {
 
     private final UserDetailsService userDetailsService;
 
+    private final WebSocketPresenceService webSocketPresenceService;
+
     public LogoutAfterSuccessHandler(RedisTemplate<String, Object> redisTemplate,
-                                     UserDetailsService userDetailsService) {
+                                     UserDetailsService userDetailsService,
+                                     WebSocketPresenceService webSocketPresenceService) {
         this.redisTemplate = redisTemplate;
         this.userDetailsService = userDetailsService;
+        this.webSocketPresenceService = webSocketPresenceService;
     }
 
     @Override
@@ -73,11 +77,11 @@ public class LogoutAfterSuccessHandler implements LogoutSuccessHandler {
         if (deviceType != null) {
             keys.add(RedisKeyPrefix.FINGERPRINT.getPrefix() + id + ":" + deviceType);
             redisTemplate.opsForHash().delete(devicesKey, deviceType);
-            WebSocketSessionManager.removeSession(id, deviceType);
+            webSocketPresenceService.closeDevice(id, deviceType);
         } else {
             // 兼容旧数据：没有设备记录时，关闭该用户所有会话
             redisTemplate.delete(devicesKey);
-            WebSocketSessionManager.removeAll(id);
+            webSocketPresenceService.closeSessions(id);
         }
 
         redisTemplate.delete(keys);

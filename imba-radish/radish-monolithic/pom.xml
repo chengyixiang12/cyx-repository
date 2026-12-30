@@ -23,6 +23,10 @@
             <groupId>com.soft</groupId>
             <artifactId>radish-common</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>radish-websocket</artifactId>
+        </dependency>
 
         <!-- ==================== Web / 通信 ==================== -->
         <dependency>

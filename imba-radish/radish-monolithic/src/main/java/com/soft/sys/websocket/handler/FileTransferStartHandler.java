@@ -7,9 +7,10 @@ import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.constants.WebSocketConstant;
 import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.model.dto.UserDTO;
-import com.soft.sys.websocket.api.WebSocketConcreteHandler;
-import com.soft.sys.websocket.receive.FileTransferStartRequest;
-import com.soft.sys.websocket.send.WebSocketResponse;
+import com.soft.websocket.api.WebSocketConcreteHandler;
+import com.soft.websocket.api.WsContext;
+import com.soft.websocket.receive.FileTransferStartRequest;
+import com.soft.websocket.send.WebSocketResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -41,7 +42,8 @@ public class FileTransferStartHandler implements WebSocketConcreteHandler<String
     }
 
     @Override
-    public void handle(WebSocketSession session, AbstractWebSocketMessage<String> message) throws IOException {
+    public void handle(WsContext context, AbstractWebSocketMessage<String> message) throws IOException {
+        WebSocketSession session = context.session();
         UserDTO userDto = (UserDTO) session.getAttributes().get(WebSocketConstant.WEBSOCKET_USER);
         String username = userDto.getUsername();
         FileTransferStartRequest fileTransferStartRecParam = JSON.parseObject(message.getPayload(), FileTransferStartRequest.class);
@@ -74,7 +76,7 @@ public class FileTransferStartHandler implements WebSocketConcreteHandler<String
     }
 
     @Override
-    public WebSocketOrderEnum getOrder() {
-        return WebSocketOrderEnum.FILE_TRANSFER_START;
+    public String getOrder() {
+        return WebSocketOrderEnum.FILE_TRANSFER_START.toString();
     }
 }

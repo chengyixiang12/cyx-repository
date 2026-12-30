@@ -11,9 +11,10 @@ import com.soft.sys.model.dto.UserDTO;
 import com.soft.sys.service.DialogueContextService;
 import com.soft.sys.service.SysDialogueDetailsService;
 import com.soft.sys.service.SysDialogueService;
-import com.soft.sys.websocket.api.WebSocketConcreteHandler;
-import com.soft.sys.websocket.receive.ChatRequest;
-import com.soft.sys.websocket.send.ChatResponse;
+import com.soft.websocket.api.WebSocketConcreteHandler;
+import com.soft.websocket.api.WsContext;
+import com.soft.websocket.receive.ChatRequest;
+import com.soft.websocket.send.ChatResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -51,7 +52,8 @@ public class ChatHandler implements WebSocketConcreteHandler<String> {
     private final ThirdInterface thirdInterface;
 
     @Override
-    public void handle(WebSocketSession session, AbstractWebSocketMessage<String> message) throws IOException {
+    public void handle(WsContext context, AbstractWebSocketMessage<String> message) throws IOException {
+        WebSocketSession session = context.session();
         ChatRequest chatRecParam = JSON.parseObject(message.getPayload(), ChatRequest.class);
         UserDTO user = (UserDTO) session.getAttributes().get(WebSocketConstant.WEBSOCKET_USER);
 
@@ -169,7 +171,7 @@ public class ChatHandler implements WebSocketConcreteHandler<String> {
     }
 
     @Override
-    public WebSocketOrderEnum getOrder() {
-        return WebSocketOrderEnum.AI;
+    public String getOrder() {
+        return WebSocketOrderEnum.AI.toString();
     }
 }

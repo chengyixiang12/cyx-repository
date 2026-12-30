@@ -5,8 +5,9 @@ import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.constants.WebSocketConstant;
 import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.model.dto.UserDTO;
-import com.soft.sys.websocket.api.WebSocketConcreteHandler;
-import com.soft.sys.websocket.send.WebSocketResponse;
+import com.soft.websocket.api.WebSocketConcreteHandler;
+import com.soft.websocket.api.WsContext;
+import com.soft.websocket.send.WebSocketResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -38,7 +39,8 @@ public class FileTransferHandler implements WebSocketConcreteHandler<ByteBuffer>
     }
 
     @Override
-    public void handle(WebSocketSession session, AbstractWebSocketMessage<ByteBuffer> message) throws IOException {
+    public void handle(WsContext context, AbstractWebSocketMessage<ByteBuffer> message) throws IOException {
+        WebSocketSession session = context.session();
         ByteBuffer payload = message.getPayload();
         UserDTO userDto = (UserDTO) session.getAttributes().get(WebSocketConstant.WEBSOCKET_USER);
         String username = userDto.getUsername();
@@ -76,7 +78,7 @@ public class FileTransferHandler implements WebSocketConcreteHandler<ByteBuffer>
     }
 
     @Override
-    public WebSocketOrderEnum getOrder() {
-        return WebSocketOrderEnum.FILE_TRANSFER;
+    public String getOrder() {
+        return WebSocketOrderEnum.FILE_TRANSFER.toString();
     }
 }

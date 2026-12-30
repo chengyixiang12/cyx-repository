@@ -4,9 +4,10 @@ import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.constants.WebSocketConstant;
 import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.model.dto.UserDTO;
-import com.soft.sys.websocket.api.WebSocketConcreteHandler;
-import com.soft.sys.websocket.send.HeartBeatResponse;
-import com.soft.sys.websocket.session.WebSocketSessionManager;
+import com.soft.websocket.api.WebSocketConcreteHandler;
+import com.soft.websocket.api.WsContext;
+import com.soft.websocket.send.HeartBeatResponse;
+import com.soft.websocket.session.WebSocketSessionManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -30,7 +31,8 @@ public class PongHandler implements WebSocketConcreteHandler<String> {
     private final RedisTemplate<String, Object> redisTemplate;
 
     @Override
-    public void handle(WebSocketSession session, AbstractWebSocketMessage<String> message) throws IOException {
+    public void handle(WsContext context, AbstractWebSocketMessage<String> message) throws IOException {
+        WebSocketSession session = context.session();
         try {
             UserDTO userDto = (UserDTO) session.getAttributes().get(WebSocketConstant.WEBSOCKET_USER);
             String deviceType = (String) session.getAttributes().get(WebSocketConstant.DEVICE_TYPE);
@@ -61,7 +63,7 @@ public class PongHandler implements WebSocketConcreteHandler<String> {
     }
 
     @Override
-    public WebSocketOrderEnum getOrder() {
-        return WebSocketOrderEnum.PONG;
+    public String getOrder() {
+        return WebSocketOrderEnum.PONG.toString();
     }
 }

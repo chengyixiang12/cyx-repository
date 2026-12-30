@@ -2,15 +2,16 @@ package com.soft.sys.websocket.service;
 
 import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.constants.WebSocketConstant;
-import com.soft.sys.enums.WebSocketOrderEnum;
-import com.soft.sys.websocket.send.ForceOfflineResponse;
-import com.soft.sys.websocket.session.WebSocketSessionManager;
+import com.soft.websocket.constant.WebSocketOrders;
+import com.soft.websocket.api.WebSocketMessageSender;
+import com.soft.websocket.api.WsContext;
+import com.soft.websocket.send.ForceOfflineResponse;
+import com.soft.websocket.session.WebSocketSessionManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
@@ -35,6 +36,8 @@ import java.util.Map;
 public class ForceOfflineService {
 
     private final RedisTemplate<String, Object> redisTemplate;
+
+    private final WebSocketMessageSender webSocketMessageSender;
 
     /**
      * 强制指定用户下线
@@ -80,9 +83,9 @@ public class ForceOfflineService {
                             String msg) throws IOException {
         if (session != null && session.isOpen()) {
             ForceOfflineResponse response = new ForceOfflineResponse();
-            response.setOrder(WebSocketOrderEnum.FORCE_OFFLINE.toString());
+            response.setOrder(WebSocketOrders.FORCE_OFFLINE);
             response.setMsg(msg);
-            session.sendMessage(new TextMessage(response.toJsonString()));
+            webSocketMessageSender.send(WsContext.of(session), response.toJsonString());
         }
 
         if (session != null) {

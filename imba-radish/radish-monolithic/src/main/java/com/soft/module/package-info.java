@@ -4,8 +4,7 @@
         allowedDependencies = {
                 "sys::utils",
                 "sys::service",
-                "sys::entity",
-                "sys::websocket"
+                "sys::entity"
         }
 )
 package com.soft.module;

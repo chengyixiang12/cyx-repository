@@ -18,6 +18,7 @@
 
     <modules>
         <module>radish-common</module>
+        <module>radish-websocket</module>
         <module>radish-monolithic</module>
     </modules>
 
@@ -61,6 +62,11 @@
             <dependency>
                 <groupId>com.soft</groupId>
                 <artifactId>radish-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.soft</groupId>
+                <artifactId>radish-websocket</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

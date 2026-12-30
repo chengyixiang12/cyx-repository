@@ -13,7 +13,7 @@ import com.soft.sys.model.vo.LoginVO;
 import com.soft.sys.properties.RadishProperty;
 import com.soft.sys.service.*;
 import com.soft.common.utils.RSAUtil;
-import com.soft.sys.websocket.service.ForceOfflineService;
+import com.soft.websocket.api.WebSocketPresenceService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -53,7 +53,7 @@ public class AuthServiceImpl implements AuthService {
 
     private final SysRoleService sysRoleService;
 
-    private final ForceOfflineService forceOfflineService;
+    private final WebSocketPresenceService webSocketPresenceService;
 
     @Override
     public void register(SysUser sysUser) {
@@ -118,10 +118,10 @@ public class AuthServiceImpl implements AuthService {
             String devicesKey = RedisKeyPrefix.USER_DEVICES.getPrefix() + id;
             long expire = radishProperty.getToken().getExpireTime();
 
-            // 同类型旧会话下线（服务端内部触发, 走 ForceOfflineService）
+            // 同类型旧会话下线（服务端内部触发, 走在线状态门面）
             String oldToken = (String) redisTemplate.opsForHash().get(devicesKey, deviceType);
             if (StringUtils.isNotBlank(oldToken)) {
-                forceOfflineService.kick(id, deviceType, "该账号已在其他地方登录");
+                webSocketPresenceService.kick(id, deviceType, "该账号已在其他地方登录");
             }
 
             // 客户端指纹，按用户 + 设备类型存储

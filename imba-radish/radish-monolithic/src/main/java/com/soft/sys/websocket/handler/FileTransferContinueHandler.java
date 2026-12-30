@@ -5,10 +5,11 @@ import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.constants.WebSocketConstant;
 import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.model.dto.UserDTO;
-import com.soft.sys.websocket.api.WebSocketConcreteHandler;
-import com.soft.sys.websocket.receive.FileTransferContinueRequest;
-import com.soft.sys.websocket.send.FileTransferContinueResponse;
-import com.soft.sys.websocket.send.WebSocketResponse;
+import com.soft.websocket.api.WebSocketConcreteHandler;
+import com.soft.websocket.api.WsContext;
+import com.soft.websocket.receive.FileTransferContinueRequest;
+import com.soft.websocket.send.FileTransferContinueResponse;
+import com.soft.websocket.send.WebSocketResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -35,7 +36,8 @@ public class FileTransferContinueHandler  implements WebSocketConcreteHandler<St
     }
 
     @Override
-    public void handle(WebSocketSession session, AbstractWebSocketMessage<String> message) throws IOException {
+    public void handle(WsContext context, AbstractWebSocketMessage<String> message) throws IOException {
+        WebSocketSession session = context.session();
         UserDTO userDto = (UserDTO) session.getAttributes().get(WebSocketConstant.WEBSOCKET_USER);
         String username = userDto.getUsername();
         FileTransferContinueRequest fileTransferContinueRecParam = JSON.parseObject(message.getPayload(), FileTransferContinueRequest.class);
@@ -58,7 +60,7 @@ public class FileTransferContinueHandler  implements WebSocketConcreteHandler<St
     }
 
     @Override
-    public WebSocketOrderEnum getOrder() {
-        return WebSocketOrderEnum.FILE_TRANSFER_CONTINUE;
+    public String getOrder() {
+        return WebSocketOrderEnum.FILE_TRANSFER_CONTINUE.toString();
     }
 }

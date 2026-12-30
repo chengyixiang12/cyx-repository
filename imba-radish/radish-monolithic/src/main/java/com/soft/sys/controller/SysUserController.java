@@ -18,7 +18,7 @@ import com.soft.common.resultapi.R;
 import com.soft.sys.service.SecretKeyService;
 import com.soft.sys.service.SysPermissionService;
 import com.soft.sys.service.SysUsersService;
-import com.soft.sys.websocket.service.ForceOfflineService;
+import com.soft.websocket.api.WebSocketPresenceService;
 import com.soft.common.utils.RSAUtil;
 import com.soft.sys.utils.SecurityUtil;
 import io.swagger.v3.oas.annotations.Operation;
@@ -55,7 +55,7 @@ public class SysUserController {
 
     private final SysPermissionService sysPermissionService;
 
-    private final ForceOfflineService forceOfflineService;
+    private final WebSocketPresenceService webSocketPresenceService;
 
     @PostMapping(value = "/getUsers")
     @Operation(summary = "获取用户列表")
@@ -231,7 +231,7 @@ public class SysUserController {
         // 设备类型规范化，未知值回退 web；为空则全端下线
         String deviceType = StringUtils.isBlank(request.getDeviceType())
                 ? null : DeviceTypeEnum.normalize(request.getDeviceType());
-        forceOfflineService.kick(request.getId(), deviceType, "您已被管理员强制下线");
+        webSocketPresenceService.kick(request.getId(), deviceType, "您已被管理员强制下线");
         return R.ok("已强制下线");
     }
 

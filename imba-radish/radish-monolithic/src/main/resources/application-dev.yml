@@ -163,6 +163,8 @@ management:
 websocket:
   allowed-origins:
     - "*"
+  # 二进制帧路由到的指令（由业务侧注册的处理器提供）
+  binary-order: FILE_TRANSFER
 # 系统配置
 radish:
   captcha:

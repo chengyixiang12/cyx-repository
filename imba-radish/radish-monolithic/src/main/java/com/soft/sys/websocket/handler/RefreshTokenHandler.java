@@ -6,9 +6,10 @@ import com.soft.common.constants.WebSocketConstant;
 import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.model.dto.UserDTO;
 import com.soft.sys.properties.RadishProperty;
-import com.soft.sys.websocket.api.WebSocketConcreteHandler;
-import com.soft.sys.websocket.receive.RefreshTokenRequest;
-import com.soft.sys.websocket.send.RefreshTokenResponse;
+import com.soft.websocket.api.WebSocketConcreteHandler;
+import com.soft.websocket.api.WsContext;
+import com.soft.websocket.receive.RefreshTokenRequest;
+import com.soft.websocket.send.RefreshTokenResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -37,7 +38,8 @@ public class RefreshTokenHandler implements WebSocketConcreteHandler<String> {
     private final RedisTemplate<String, Object> redisTemplate;
 
     @Override
-    public void handle(WebSocketSession session, AbstractWebSocketMessage<String> message) throws IOException {
+    public void handle(WsContext context, AbstractWebSocketMessage<String> message) throws IOException {
+        WebSocketSession session = context.session();
 
         RefreshTokenRequest refreshTokenRecParm = JSON.parseObject(message.getPayload(), RefreshTokenRequest.class);
         String fingerprint = refreshTokenRecParm.getFingerprint();
@@ -77,7 +79,7 @@ public class RefreshTokenHandler implements WebSocketConcreteHandler<String> {
     }
 
     @Override
-    public WebSocketOrderEnum getOrder() {
-        return WebSocketOrderEnum.REFRESH_TOKEN;
+    public String getOrder() {
+        return WebSocketOrderEnum.REFRESH_TOKEN.toString();
     }
 }

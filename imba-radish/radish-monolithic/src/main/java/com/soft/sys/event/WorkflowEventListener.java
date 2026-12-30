@@ -5,19 +5,15 @@ import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.model.dto.WorkflowEventDTO;
 import com.soft.sys.properties.RadishProperty;
 import com.soft.sys.service.SysUsersService;
-import com.soft.sys.websocket.send.WorkflowNotifyResponse;
-import com.soft.sys.websocket.session.WebSocketSessionManager;
+import com.soft.websocket.api.WebSocketMessageSender;
+import com.soft.websocket.send.WorkflowNotifyResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import org.springframework.web.socket.TextMessage;
-import org.springframework.web.socket.WebSocketSession;
 
-import java.io.IOException;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -35,6 +31,8 @@ public class WorkflowEventListener {
     private final EmailPublisher emailPublisher;
 
     private final RadishProperty radishProperty;
+
+    private final WebSocketMessageSender webSocketMessageSender;
 
     /**
      * 工作流事件通知
@@ -57,12 +55,7 @@ public class WorkflowEventListener {
     /**
      * 给接收人所有在线设备推送工作流通知（不依赖会话请求）
      */
-    private void pushWebSocket(WorkflowEventDTO event) throws IOException {
-        List<WebSocketSession> sessions = WebSocketSessionManager.getSessions(event.getReceiverId());
-        if (sessions.isEmpty()) {
-            log.debug("用户 {} 不在线，跳过WebSocket推送", event.getReceiverId());
-            return;
-        }
+    private void pushWebSocket(WorkflowEventDTO event) {
         WorkflowNotifyResponse response = new WorkflowNotifyResponse();
         response.setStatus(true);
         response.setOrder(WebSocketOrderEnum.WORKFLOW_NOTIFY.toString());
@@ -70,12 +63,7 @@ public class WorkflowEventListener {
         response.setDetail(event.getDetail());
         Optional.ofNullable(event.getInstanceId()).ifPresent(id -> response.setInstanceId(String.valueOf(id)));
         Optional.ofNullable(event.getTaskId()).ifPresent(id -> response.setTaskId(String.valueOf(id)));
-        String payload = response.toJsonString();
-        for (WebSocketSession session : sessions) {
-            if (session != null && session.isOpen()) {
-                session.sendMessage(new TextMessage(payload));
-            }
-        }
+        webSocketMessageSender.sendToUser(event.getReceiverId(), response.toJsonString());
     }
 
     /**

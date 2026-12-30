@@ -28,8 +28,7 @@ import com.soft.sys.event.EmailPublisher;
 import com.soft.sys.service.*;
 import com.soft.common.utils.CommonUtil;
 import com.soft.common.utils.RSAUtil;
-import com.soft.sys.websocket.service.ForceOfflineService;
-import com.soft.sys.websocket.session.WebSocketSessionManager;
+import com.soft.websocket.api.WebSocketPresenceService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -74,7 +73,7 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
 
     private final EmailPublisher emailProduce;
 
-    private final ForceOfflineService forceOfflineService;
+    private final WebSocketPresenceService webSocketPresenceService;
 
     @Override
     public PageVO<UsersVO> getUsers(GetUsersDTO request) {
@@ -94,8 +93,8 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
         Page<UsersVO> allUsers = sysUsersMapper.getUsers(page, getUsersDto);
         PageVO<UsersVO> pageVo = new PageVO<>();
         allUsers.getRecords().forEach(item -> {
-            item.setWebIsOnline(WebSocketSessionManager.isOnline(Long.parseLong(item.getId()), DeviceTypeEnum.WEB.getType()) ? 1 : 0);
-            item.setMiniProgramIsOnline(WebSocketSessionManager.isOnline(Long.parseLong(item.getId()), DeviceTypeEnum.MINI_PROGRAM.getType()) ? 1 : 0);
+            item.setWebIsOnline(webSocketPresenceService.isOnline(Long.parseLong(item.getId()), DeviceTypeEnum.WEB.getType()) ? 1 : 0);
+            item.setMiniProgramIsOnline(webSocketPresenceService.isOnline(Long.parseLong(item.getId()), DeviceTypeEnum.MINI_PROGRAM.getType()) ? 1 : 0);
             if (StringUtils.isNotBlank(item.getPhone())) {
                 item.setPhone(item.getPhone().replaceAll(RegexConstant.PHONE_HIDDEN_REGEX, RegexConstant.PHONE_HIDDEN_EXP));
             }
@@ -320,9 +319,9 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
      * @throws IOException
      */
     private void sendWebsocket(Long id) throws IOException {
-        // 重置用户名后需强制用户离线（服务端内部触发, 走 ForceOfflineService）
+        // 重置用户名后需强制用户离线（服务端内部触发, 走在线状态门面）
         // 不指定 deviceType，强制该账号所有设备下线
-        forceOfflineService.kick(id, null, "密码已修改，请重新登录");
+        webSocketPresenceService.kick(id, null, "密码已修改，请重新登录");
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.soft.sys.core.listener;
 
-import com.soft.sys.websocket.session.WebSocketSessionManager;
+import com.soft.websocket.api.WebSocketPresenceService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.ApplicationListener;
@@ -16,14 +17,17 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class ApplicationShutdownListener implements ApplicationListener<ContextClosedEvent>, Ordered {
+
+    private final WebSocketPresenceService webSocketPresenceService;
 
     @Override
     public void onApplicationEvent(@NotNull ContextClosedEvent event) {
         // 在应用上下文关闭时，首先关闭 WebSocket 连接
         try {
             log.info("开始清理 WebSocket 连接...");
-            WebSocketSessionManager.clear();
+            webSocketPresenceService.closeAll();
         } catch (Exception e) {
             log.error("关闭 WebSocket 连接时出错", e);
         }

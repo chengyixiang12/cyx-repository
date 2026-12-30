@@ -1,0 +1,17 @@
+package com.soft.websocket.send;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * @auther cyx
+ *  发送消息抽象类
+ * @date 2024/11/23 21:36
+ **/
+
+@EqualsAndHashCode(callSuper = true)
+@Data
+public class WebSocketResponse extends AbstractWebSocketResponse {
+
+
+}

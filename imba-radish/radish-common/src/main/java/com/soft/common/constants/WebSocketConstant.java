@@ -21,4 +21,14 @@ public final class WebSocketConstant {
      * 设备类型（web / app / mini-program），握手参数与 session attributes 共用
      */
     public final static String DEVICE_TYPE = "deviceType";
+
+    /**
+     * 握手时写入的用户 ID（Long），供 WsContext 读取，避免内核依赖业务 UserDTO
+     */
+    public final static String WS_USER_ID = "ws_user_id";
+
+    /**
+     * PING 状态占位标记的 TTL（秒），过期未清除视为客户端失联
+     */
+    public final static int PING_STATUS_TTL_SECONDS = 40;
 }

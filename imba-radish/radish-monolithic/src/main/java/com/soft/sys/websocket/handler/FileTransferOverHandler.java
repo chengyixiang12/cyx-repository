@@ -11,9 +11,10 @@ import com.soft.sys.properties.MinioProperty;
 import com.soft.sys.service.SysFileService;
 import com.soft.common.utils.FileNameUtil;
 import com.soft.sys.utils.MinioUtil;
-import com.soft.sys.websocket.api.WebSocketConcreteHandler;
-import com.soft.sys.websocket.receive.FileTransferOverRequest;
-import com.soft.sys.websocket.send.WebSocketResponse;
+import com.soft.websocket.api.WebSocketConcreteHandler;
+import com.soft.websocket.api.WsContext;
+import com.soft.websocket.receive.FileTransferOverRequest;
+import com.soft.websocket.send.WebSocketResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -61,7 +62,8 @@ public class FileTransferOverHandler implements WebSocketConcreteHandler<String>
     private final MinioProperty minioProperty;
 
     @Override
-    public void handle(WebSocketSession session, AbstractWebSocketMessage<String> message) throws IOException {
+    public void handle(WsContext context, AbstractWebSocketMessage<String> message) throws IOException {
+        WebSocketSession session = context.session();
         FileTransferOverRequest request = JSON.parseObject(message.getPayload(), FileTransferOverRequest.class);
         UserDTO userDto = (UserDTO) session.getAttributes().get(WebSocketConstant.WEBSOCKET_USER);
         Long userId = userDto.getId();
@@ -175,7 +177,7 @@ public class FileTransferOverHandler implements WebSocketConcreteHandler<String>
     }
 
     @Override
-    public WebSocketOrderEnum getOrder() {
-        return WebSocketOrderEnum.FILE_TRANSFER_OVER;
+    public String getOrder() {
+        return WebSocketOrderEnum.FILE_TRANSFER_OVER.toString();
     }
 }
