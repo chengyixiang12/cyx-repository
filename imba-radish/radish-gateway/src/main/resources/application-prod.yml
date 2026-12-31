@@ -1,0 +1,34 @@
+# =============================================================================
+# prod 环境 Nacos 引导配置（写死，不用占位符）
+#
+# ⚠️ 上线前必须把 server-addr / username / password 改成生产实际值；
+#    namespace 必须是命名空间 ID（而非名称）：radish-prod 命名空间需在控制台创建，
+#    创建时把命名空间 ID 显式填成 radish-prod；若由 Nacos 自动生成 UUID，改成实际 ID。
+#    该文件会随代码入库，生产账号密码不应提交仓库；若团队要求凭据不外泄，
+#    请改用部署平台注入：SPRING_CLOUD_NACOS_CONFIG_USERNAME /
+#    SPRING_CLOUD_NACOS_CONFIG_PASSWORD（Spring Boot 环境变量覆盖写死值）。
+# namespace 为命名空间 ID，控制台创建时填成 radish-prod，与 nacos/prod/ 对应。
+# 本文件不放业务配置，避免覆盖 Nacos 下发内容。
+# =============================================================================
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: true
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: nacos
+        namespace: radish-prod
+        group: RADISH_GROUP
+      discovery:
+        # 服务注册：地址/命名空间与配置中心一致；group 保持默认 DEFAULT_GROUP，
+        # 配置中心的 RADISH_GROUP 与注册分组互不相干（设成 RADISH_GROUP 会在默认分组的服务列表里看不到）
+        enabled: true
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: nacos
+        namespace: radish-prod
+  config:
+    import:
+      - optional:nacos:radish-common.yml?group=RADISH_GROUP&refreshEnabled=true
+      - optional:nacos:radish-gateway.yml?group=RADISH_GROUP&refreshEnabled=true

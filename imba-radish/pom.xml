@@ -17,9 +17,12 @@
     </parent>
 
     <modules>
+        <!-- 聚合父模块：下有 common（radish-common）与 common-websocket 两个库 -->
         <module>radish-common</module>
+        <!-- WebSocket 连接服务（原 radish-ws）：唯一持有长连接，依赖 common-websocket 内核 -->
         <module>radish-websocket</module>
-        <module>radish-monolithic</module>
+        <module>radish-system</module>
+        <module>radish-gateway</module>
     </modules>
 
     <properties>
@@ -37,6 +40,10 @@
         <tika.version>3.2.3</tika.version>
         <jansi.version>2.4.0</jansi.version>
         <spring.ai.version>2.0.0</spring.ai.version>
+        <!-- Spring Boot 4.0.x 对应 Spring Cloud 2025.1.x（Oakwood），Gateway 5.0.0 -->
+        <spring.cloud.version>2025.1.0</spring.cloud.version>
+        <!-- Spring Cloud Alibaba 2025.1.0.0 适配 Boot 4.0.x / Cloud 2025.1.x，内置 nacos-client 3.1.1 -->
+        <spring.cloud.alibaba.version>2025.1.0.0</spring.cloud.alibaba.version>
         <postgresql.version>42.7.10</postgresql.version>
         <modulith.version>1.4.9</modulith.version>
         <easyexcel.version>4.0.3</easyexcel.version>
@@ -57,6 +64,22 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring.cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- 顺序即优先级：官方 Spring Cloud BOM 在前，Alibaba BOM 在后，
+                 避免 SCA 传递的版本覆盖 spring-cloud-commons / Gateway 等官方版本 -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring.cloud.alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
 
             <!-- ==================== 内部模块 ==================== -->
             <dependency>
@@ -66,12 +89,12 @@
             </dependency>
             <dependency>
                 <groupId>com.soft</groupId>
-                <artifactId>radish-websocket</artifactId>
+                <artifactId>common-websocket</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.soft</groupId>
-                <artifactId>radish-monolithic</artifactId>
+                <artifactId>radish-system</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

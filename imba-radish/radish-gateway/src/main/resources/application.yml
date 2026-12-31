@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: radish-gateway
+  main:
+    # Spring Cloud Gateway WebFlux 必须跑在 Netty 上，classpath 不能有 spring-webmvc
+    # 属于启动期容器栈硬约束，不随配置中心漂移
+    web-application-type: reactive
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}

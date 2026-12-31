@@ -1,0 +1,27 @@
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: true
+        server-addr: 192.168.226.130:8848
+        username: nacos
+        password: nacos
+        namespace: e6515e90-9528-47fc-94ae-5751463f8b5a
+        group: RADISH_GROUP
+      discovery:
+        enabled: true
+        server-addr: 192.168.226.130:8848
+        username: nacos
+        password: nacos
+        namespace: e6515e90-9528-47fc-94ae-5751463f8b5a
+        ip: 172.16.0.79
+  config:
+    # optional: 前缀是为了让 --spring.cloud.nacos.config.enabled=false 应急开关可用
+    # （实测去掉 optional 后该开关会报 Unable to load config data 而失效）。
+    # ⚠️ 代价：Nacos 可达但 dataId 缺失时会静默跳过，server.port / 路由 / 白名单
+    #    等全部退回默认值；上线前必须确认 namespace 下 4 个 dataId 齐全。
+    #    应急启动时业务配置全无，需自行补 --server.port 等参数。
+    # import 顺序即优先级：越靠后越高，共享配置放首位。
+    import:
+      - optional:nacos:radish-common.yml?group=RADISH_GROUP&refreshEnabled=true
+      - optional:nacos:radish-gateway.yml?group=RADISH_GROUP&refreshEnabled=true

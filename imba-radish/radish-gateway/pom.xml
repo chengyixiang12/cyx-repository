@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>imba-radish</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>radish-gateway</artifactId>
+    <description>微服务网关：Spring Cloud Gateway（Server WebFlux）统一 token 鉴权、限流、路由与 WebSocket 握手代理（:8080）</description>
+
+    <!--
+        本模块是「应用」，与 radish-monolithic / radish-ws 平级，可独立打 fat jar 启动。
+
+        选型：Spring Cloud 2025.1.0（Oakwood，基于 Spring Framework 7 / Boot 4）的
+        org.springframework.cloud:spring-cloud-starter-gateway-server-webflux:5.0.0。
+        Gateway 5.x 已把旧的 spring-cloud-starter-gateway 拆成 webflux / webmvc 两个坐标，
+        这里选 webflux（WebFlux + Project Reactor + Netty），即经典 Spring Cloud Gateway：
+          · 原生支持 WebSocket 路由代理（WebsocketRoutingFilter，ws:// / lb:ws://）；
+          · 要求纯响应式栈，classpath 上不能出现 spring-webmvc，因此本模块不引
+            spring-boot-starter-webmvc / spring-boot-starter-websocket，也不依赖 radish-websocket；
+          · WebSocket 长连接由独立的 radish-ws（Servlet/Tomcat）建立并持有，
+            网关只把 /ws 握手以 ws:// 代理过去，不持有任何 session。
+
+        鉴权与限流改为 GlobalFilter（WebFlux），身份头通过 ServerWebExchange 注入下游请求；
+        Redis 阻塞调用统一放到 boundedElastic 调度器，避免占用 Netty event loop。
+
+        不引入 spring-boot-starter-security：网关只做认证，权限判定留在业务服务。
+        不扫描 com.soft.common，避免 @Component 的 HttpUtil（依赖 WebClient）被实例化。
+        依赖方向单向：radish-gateway -> radish-common。
+    -->
+    <dependencies>
+        <!-- ==================== 日志栈 ==================== -->
+        <!-- logback-spring.xml 需要 logback-classic + slf4j 桥接；版本由 Boot BOM 管理。
+             父 POM 已为所有子模块统一提供，此处显式声明以便启动模块独立演进。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-logging</artifactId>
+        </dependency>
+
+        <!-- ==================== 内部模块 ==================== -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>radish-common</artifactId>
+        </dependency>
+
+        <!-- ==================== Spring Cloud Gateway（Server WebFlux）==================== -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
+        </dependency>
+        <!-- lb:// 负载均衡抽象；接入服务发现（Nacos/Eureka/Consul）后可把 uri 从 http:// 换成 lb:// -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+        <!-- Nacos 配置中心：2025.1.x 起只支持 spring.config.import，不再支持 bootstrap.yml -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+
+        <!-- 服务注册与发现：注册到 Nacos 服务列表，供后续 lb:// 路由使用 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <!-- ==================== Redis（与 system 服务共用缓存与序列化方式）==================== -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <!-- ==================== 监控 ==================== -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- ==================== 运行期必需的库（radish-common 中是 optional）==================== -->
+        <!-- 身份解析读 USER_INFO 缓存的原始 JSON、WebFlux 响应写 JSON -->
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 打成可执行 fat jar -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
