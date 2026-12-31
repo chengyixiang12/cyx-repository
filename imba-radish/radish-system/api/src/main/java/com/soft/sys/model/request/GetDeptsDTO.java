@@ -1,0 +1,23 @@
+package com.soft.sys.model.request;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * @auther cyx
+ *  
+ * @date 2025/4/3 14:33
+ **/
+
+@EqualsAndHashCode(callSuper = true)
+@Data
+@Schema(description = "获取部门列表请求参数")
+public class GetDeptsDTO extends PageDTO {
+
+    @Schema(description = "关键字")
+    private String keyword;
+
+    @Schema(description = "父级")
+    private String parent;
+}

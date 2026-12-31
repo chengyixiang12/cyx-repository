@@ -1,0 +1,29 @@
+package com.soft.sys.model.request;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * @auther cyx
+ *  
+ * @date 2025/4/4 23:09
+ **/
+
+@EqualsAndHashCode(callSuper = true)
+@Data
+@Schema(description = "获取菜单列表请求参数")
+public class GetMenuListDTO extends PageDTO{
+
+    @Schema(description = "关键字")
+    private String keyword;
+
+    @Schema(description = "状态")
+    private Integer status;
+
+    @Schema(description = "菜单类型")
+    private String type;
+
+    @Schema(description = "菜单显示")
+    private Integer visible;
+}

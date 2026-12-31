@@ -45,7 +45,6 @@
         <!-- Spring Cloud Alibaba 2025.1.0.0 适配 Boot 4.0.x / Cloud 2025.1.x，内置 nacos-client 3.1.1 -->
         <spring.cloud.alibaba.version>2025.1.0.0</spring.cloud.alibaba.version>
         <postgresql.version>42.7.10</postgresql.version>
-        <modulith.version>1.4.9</modulith.version>
         <easyexcel.version>4.0.3</easyexcel.version>
         <poi-ooxml.version>5.4.1</poi-ooxml.version>
         <compress.version>1.28.0</compress.version>
@@ -94,17 +93,22 @@
             </dependency>
             <dependency>
                 <groupId>com.soft</groupId>
+                <artifactId>common-security</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.soft</groupId>
                 <artifactId>radish-system</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.soft</groupId>
+                <artifactId>api</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <!-- ==================== 第三方（版本需显式管理）==================== -->
 
-            <dependency>
-                <groupId>org.springframework.modulith</groupId>
-                <artifactId>spring-modulith-starter-core</artifactId>
-                <version>${modulith.version}</version>
-            </dependency>
             <dependency>
                 <groupId>io.minio</groupId>
                 <artifactId>minio</artifactId>
@@ -125,6 +129,11 @@
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-extension</artifactId>
+                <version>${mybatisplus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring</artifactId>
                 <version>${mybatisplus.version}</version>
             </dependency>
             <dependency>

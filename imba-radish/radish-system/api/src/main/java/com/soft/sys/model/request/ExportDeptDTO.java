@@ -1,0 +1,23 @@
+package com.soft.sys.model.request;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+import java.util.List;
+
+/**
+ * @auther cyx
+ *  
+ * @date 2024/12/11 10:54
+ **/
+@Schema(description = "导出部门请求参数")
+@Data
+public class ExportDeptDTO {
+
+    @Schema(description = "部门id数组，为空时导出全部部门")
+    private List<Long> ids;
+
+    @Schema(description = "文件名")
+    private String fileName;
+}

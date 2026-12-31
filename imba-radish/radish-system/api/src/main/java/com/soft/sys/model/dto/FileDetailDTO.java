@@ -1,0 +1,27 @@
+package com.soft.sys.model.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+/**
+ * @auther cyx
+ *  
+ * @date 2024/10/26 18:41
+ **/
+
+@Data
+@Schema(description = "文件详情")
+public class FileDetailDTO {
+
+    @Schema(description = "文件路径")
+    private String objectKey;
+
+    @Schema(description = "源文件名")
+    private String originalName;
+
+    @Schema(description = "文件大小")
+    private Long fileSize;
+
+    @Schema(description = "存储位置")
+    private Integer location;
+}

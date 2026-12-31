@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>radish-common-parent</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>common-security</artifactId>
+    <description>Spring Security 公共内核：网关身份头认证、方法级权限、统一异常响应与可扩展 SPI</description>
+
+    <!--
+        本模块是「库」，不是应用：不声明 spring-boot-maven-plugin，不带 application.yml / logback-spring.xml。
+        依赖方向单向：common-security -> radish-common，绝不反向依赖业务模块。
+        业务模块只需引入本依赖（自动装配生效），再通过实现 api 包的 SPI 注入业务能力。
+
+        与 common-websocket 的差别：spring-boot-starter-security 是本模块的核心能力，作为硬依赖传递，
+        使用方无需重复声明；servlet-api 仍为 provided + optional（容器提供）。
+        网关（WebFlux）与 WS 服务刻意不引入本模块，classpath 不会出现 spring-security。
+    -->
+    <dependencies>
+        <!-- ==================== 必需 ==================== -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>radish-common</artifactId>
+        </dependency>
+        <!-- 传递 spring-security-core / web / config 与 spring-boot-starter（含 autoconfigure），
+             使用方加一个依赖即可获得完整能力 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- ==================== 容器提供 ==================== -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+</project>

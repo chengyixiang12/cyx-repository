@@ -1,0 +1,24 @@
+package com.soft.sys.model.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+/**
+ * @auther cyx
+ *  
+ * @date 2024/10/26 11:51
+ **/
+
+@Data
+@Schema(description = "组织架构用户")
+public class DeptUserVO {
+
+    @Schema(description = "用户id")
+    private String id;
+
+    @Schema(description = "昵称")
+    private String nickname;
+
+    @Schema(description = "部门id", hidden = true)
+    private String deptId;
+}

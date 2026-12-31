@@ -1,0 +1,18 @@
+package com.soft.sys.model.request;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+/**
+ * @auther cyx
+ *  
+ * @date 2024/11/15 19:04
+ **/
+
+@Data
+@Schema(description = "发送消息请求参数")
+public class SendMessageDTO {
+
+    @Schema(description = "邮箱")
+    private String email;
+}

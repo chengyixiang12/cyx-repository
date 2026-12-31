@@ -1,0 +1,18 @@
+package com.soft.sys.model.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+/**
+ * @auther cyx
+ *  
+ * @date 2024/11/26 15:02
+ **/
+
+@Data
+@Schema(description = "获取公钥响应参数")
+public class PublicKeyVO {
+
+    @Schema(description = "公钥")
+    private String publicKey;
+}

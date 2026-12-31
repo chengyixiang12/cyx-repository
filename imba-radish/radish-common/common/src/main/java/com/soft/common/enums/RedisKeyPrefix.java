@@ -20,6 +20,14 @@ public enum RedisKeyPrefix {
     AUTHORIZATION_USERNAME("radish:token:", "用户登录凭证（token）", true),
 
     /**
+     * token 对应的用户 ID（字符串，避免精度丢失）。
+     * <p>网关鉴权专用，与 {@link #AUTHORIZATION_USERNAME} 同生命周期；刻意不复用
+     * {@link #USER_INFO}：后者是 Spring Cache 的用户明细缓存，会被用户编辑等操作的
+     * {@code @CacheEvict} 清除，若网关依赖它会导致编辑自己后立刻 401。</p>
+     */
+    TOKEN_USER_ID("radish:token:user:", "token 对应的用户ID", true),
+
+    /**
      * 邮箱验证码
      */
     EMAIL_CAPTCHA_KEY("radish:email:captcha:", "邮箱验证码", true),

@@ -1,0 +1,21 @@
+package com.soft.sys.model.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+/**
+ * @auther cyx
+ *  
+ * @date 2025/4/21 22:31
+ **/
+
+@Data
+@Schema(description = "获取被赋予的权限响应参数")
+public class GetAssignPerVO {
+
+    @Schema(description = "权限id")
+    private String id;
+
+    @Schema(description = "权限名称")
+    private String name;
+}

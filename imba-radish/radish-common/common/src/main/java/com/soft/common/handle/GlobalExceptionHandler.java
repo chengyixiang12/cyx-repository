@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
  * <p>注意：本类刻意不引用任何 Spring Security 异常类型。因为它位于公共库中，
  * 会被网关等未引入 spring-security 的模块扫描并加载，一旦携带 Security 异常
  * 就会导致启动时 NoClassDefFoundError。
- * 认证/授权相关的异常处理见 {@code com.soft.sys.core.handle.SecurityExceptionHandler}。
+ * 认证/授权相关的异常处理见 common-security 的 {@code com.soft.security.handle.SecurityExceptionHandler}。
  *
  * @author cyx
  * 
