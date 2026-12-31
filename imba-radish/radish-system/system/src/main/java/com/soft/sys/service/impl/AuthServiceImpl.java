@@ -13,6 +13,7 @@ import com.soft.sys.model.vo.LoginVO;
 import com.soft.sys.properties.RadishProperty;
 import com.soft.sys.service.*;
 import com.soft.common.utils.RSAUtil;
+import com.soft.common.utils.TokenIdentityUtil;
 import com.soft.websocket.api.WebSocketPresenceService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -134,13 +135,10 @@ public class AuthServiceImpl implements AuthService {
             // 生成 token
             LoginVO loginVo = new LoginVO();
             String token = UUID.randomUUID().toString();
-            redisTemplate.opsForValue().set(RedisKeyPrefix.AUTHORIZATION_USERNAME.getPrefix() + token,
-                    username, expire, TimeUnit.SECONDS);
-            // 网关鉴权专用：token → userId，与 token 同 TTL。
+            // token 身份 Hash：username + userId 一次写入，与 token 同 TTL。
             // 不能让网关从 radish:users::<username> 取 id：该 Spring Cache 会被编辑/锁定用户的
             // @CacheEvict 清除，管理员编辑自己后网关会立刻 401 且请求到不了业务服务重建缓存。
-            redisTemplate.opsForValue().set(RedisKeyPrefix.TOKEN_USER_ID.getPrefix() + token,
-                    String.valueOf(id), expire, TimeUnit.SECONDS);
+            TokenIdentityUtil.save(redisTemplate, token, username, String.valueOf(id), expire);
             // 记录该用户当前设备类型对应的 token
             redisTemplate.opsForHash().put(devicesKey, deviceType, token);
             redisTemplate.expire(devicesKey, expire, TimeUnit.SECONDS);

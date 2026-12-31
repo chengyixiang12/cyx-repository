@@ -97,9 +97,7 @@ public class RemoteWebSocketPresenceService implements WebSocketPresenceService 
 
     private void deleteTokenAndFingerprint(Long userId, String deviceType, String token) {
         if (StringUtils.isNotBlank(token)) {
-            redisTemplate.delete(RedisKeyPrefix.AUTHORIZATION_USERNAME.getPrefix() + token);
-            // 网关 / WS 鉴权用的 token → userId 键须与 token 一并清除
-            redisTemplate.delete(RedisKeyPrefix.TOKEN_USER_ID.getPrefix() + token);
+            redisTemplate.delete(RedisKeyPrefix.AUTHORIZATION_USERNAME.concat(token));
         }
         if (StringUtils.isNotBlank(deviceType)) {
             redisTemplate.delete(RedisKeyPrefix.FINGERPRINT.getPrefix() + userId + ":" + deviceType);

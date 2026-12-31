@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.soft.common.enums.RedisKeyPrefix;
+import com.soft.common.utils.TokenIdentityUtil;
 import com.soft.gateway.constant.GatewayConstant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,9 +20,9 @@ import reactor.core.scheduler.Schedulers;
  * <p>解析链路与单体 {@code AuthorizationVerifyFilter} 等价，但刻意不调用
  * {@code UserDetailsService.loadUserByUsername}：
  * <ol>
- *   <li>{@code radish:token:<token>} → username；</li>
- *   <li>{@code radish:token:user:<token>} → userId（登录时与 token 同 TTL 写入，登出时清除）；</li>
- *   <li>仅当上一步缺失时（兼容升级前已登录的旧 token）回退到 {@code radish:users::<username>}
+ *   <li>{@code radish:token:<token>} 这个 Hash 一次读出 {@code username} 与 {@code userId}
+ *       （登录/刷新时与 token 同 TTL 写入，登出/强制下线时删除，读写统一走 {@link TokenIdentityUtil}）；</li>
+ *   <li>仅当 userId 缺失时（兼容升级前已登录的旧 String 结构 token）回退到 {@code radish:users::<username>}
  *       读取 Spring Cache 写入的原始 JSON，取 {@code id} 字段。</li>
  * </ol>
  * 用户明细缓存由 system 的 {@code UsersDetailServiceImpl#loadUserByUsername}（{@code @Cacheable}）写入，
@@ -55,16 +56,13 @@ public class RedisGatewayIdentityResolver implements GatewayIdentityResolver {
     }
 
     private GatewayIdentity doResolve(String token) {
-        if (token == null || token.isBlank()) {
-            return null;
-        }
-        Object usernameValue = redisTemplate.opsForValue()
-                .get(RedisKeyPrefix.AUTHORIZATION_USERNAME.concat(token));
-        if (!(usernameValue instanceof String username) || username.isBlank()) {
+        TokenIdentityUtil.TokenIdentity identity = TokenIdentityUtil.read(redisTemplate, token);
+        if (identity == null || identity.username() == null || identity.username().isBlank()) {
             log.info("token 无效或已过期");
             return null;
         }
-        Long userId = resolveUserId(token, username);
+        String username = identity.username();
+        Long userId = resolveUserId(identity.userId(), username);
         if (userId == null) {
             log.warn("用户 {} 的 token 身份信息缺失，拒绝放行", username);
             return null;
@@ -73,12 +71,11 @@ public class RedisGatewayIdentityResolver implements GatewayIdentityResolver {
     }
 
     /**
-     * 优先读与 token 同生命周期的独立身份键；缺失时（升级前已登录的旧 token）
+     * 优先用 token 身份 Hash 中的 userId；缺失时（升级前已登录的旧 token）
      * 回退到用户明细缓存，保证平滑过渡。
      */
-    private Long resolveUserId(String token, String username) {
-        Object cached = redisTemplate.opsForValue().get(RedisKeyPrefix.TOKEN_USER_ID.concat(token));
-        if (cached instanceof String userIdText && !userIdText.isBlank()) {
+    private Long resolveUserId(String userIdText, String username) {
+        if (userIdText != null && !userIdText.isBlank()) {
             try {
                 return Long.valueOf(userIdText);
             } catch (NumberFormatException e) {

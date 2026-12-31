@@ -3,6 +3,7 @@ package com.soft.sys.websocket.handler;
 import com.alibaba.fastjson2.JSON;
 import com.soft.common.constants.WebSocketConstant;
 import com.soft.common.enums.RedisKeyPrefix;
+import com.soft.common.utils.TokenIdentityUtil;
 import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.properties.RadishProperty;
 import com.soft.sys.websocket.remote.RemoteWsClient;
@@ -59,8 +60,8 @@ public class RefreshTokenHandler implements WsUpstreamHandler<String> {
         Object oldTokenObj = redisTemplate.opsForHash().get(userDevicesKey, deviceType);
         String oldToken = oldTokenObj == null ? null : String.valueOf(oldTokenObj);
 
-        String username = (String) redisTemplate.opsForValue()
-                .get(RedisKeyPrefix.AUTHORIZATION_USERNAME.getPrefix() + oldToken);
+        TokenIdentityUtil.TokenIdentity oldIdentity = TokenIdentityUtil.read(redisTemplate, oldToken);
+        String username = oldIdentity == null ? null : oldIdentity.username();
         if (StringUtils.isBlank(username)) {
             response.setMsg("token刷新失败");
             log.warn("token refresh fail: current token expired, userId={}, deviceType={}", userId, deviceType);
@@ -70,16 +71,11 @@ public class RefreshTokenHandler implements WsUpstreamHandler<String> {
 
         String token = UUID.randomUUID().toString();
         long expire = radishProperty.getToken().getExpireTime();
-        redisTemplate.opsForValue().set(RedisKeyPrefix.AUTHORIZATION_USERNAME.getPrefix() + token,
-                username, expire, TimeUnit.SECONDS);
-        // 网关 / WS 鉴权用的 token → userId 键须与新 token 同步写入
-        redisTemplate.opsForValue().set(RedisKeyPrefix.TOKEN_USER_ID.getPrefix() + token,
-                String.valueOf(userId), expire, TimeUnit.SECONDS);
+        TokenIdentityUtil.save(redisTemplate, token, username, String.valueOf(userId), expire);
         redisTemplate.opsForHash().put(userDevicesKey, deviceType, token);
         redisTemplate.expire(userDevicesKey, expire, TimeUnit.SECONDS);
         if (StringUtils.isNotBlank(oldToken)) {
-            redisTemplate.delete(RedisKeyPrefix.AUTHORIZATION_USERNAME.getPrefix() + oldToken);
-            redisTemplate.delete(RedisKeyPrefix.TOKEN_USER_ID.getPrefix() + oldToken);
+            redisTemplate.delete(RedisKeyPrefix.AUTHORIZATION_USERNAME.concat(oldToken));
         }
 
         remoteWsClient.post(WebSocketConstant.INTERNAL_PATH_UPDATE_TOKEN,

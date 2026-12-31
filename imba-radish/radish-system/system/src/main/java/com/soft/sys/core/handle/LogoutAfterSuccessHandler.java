@@ -8,6 +8,7 @@ import com.soft.security.api.SecurityLogoutHandler;
 import com.soft.sys.model.dto.UserDTO;
 import com.soft.common.resultapi.R;
 import com.soft.common.utils.ResponseUtil;
+import com.soft.common.utils.TokenIdentityUtil;
 import com.soft.websocket.api.WebSocketPresenceService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -47,9 +48,8 @@ public class LogoutAfterSuccessHandler implements SecurityLogoutHandler {
     public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
         String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
         String authorization = authHeader == null ? null : authHeader.replaceFirst(TokenConstant.TOKEN_PREFIX, "");
-        String redisKeyAuth = RedisKeyPrefix.AUTHORIZATION_USERNAME.getPrefix() + authorization;
-        String username = authorization == null ? null
-                : (String) redisTemplate.opsForValue().get(redisKeyAuth);
+        TokenIdentityUtil.TokenIdentity identity = TokenIdentityUtil.read(redisTemplate, authorization);
+        String username = identity == null ? null : identity.username();
         if (StringUtils.isBlank(username)) {
             username = request.getHeader(GatewayIdentityConstant.HEADER_USER_NAME);
         }
@@ -79,9 +79,7 @@ public class LogoutAfterSuccessHandler implements SecurityLogoutHandler {
 
         Set<String> keys = new HashSet<>();
         if (authorization != null) {
-            keys.add(redisKeyAuth);
-            // 与 token 同生命周期的网关身份键，登出必须一并清除
-            keys.add(RedisKeyPrefix.TOKEN_USER_ID.getPrefix() + authorization);
+            keys.add(RedisKeyPrefix.AUTHORIZATION_USERNAME.concat(authorization));
         }
         keys.add(RedisKeyPrefix.USER_INFO.getPrefix() + username);
         if (deviceType != null) {

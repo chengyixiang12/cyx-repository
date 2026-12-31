@@ -81,6 +81,13 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- TokenIdentityUtil 的 RedisTemplate / HashOperations -->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- R 上的 @Schema -->
         <dependency>
             <groupId>io.swagger.core.v3</groupId>

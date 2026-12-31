@@ -173,7 +173,7 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 | `com.soft.sys.schedule` | 调度任务：`ChunkCleanupJob`（按 `radish.upload.*` 周期回收超时分片目录）。`WebSocketHeardHeatTimer` 已移至 `com.soft.websocket.task`。 |
 | `com.soft.sys.monitor` | 指标与健康监控：`MetricCollector`、`MetricSnapshotHolder`、`MetricRollupJob`、`HealthProbe`、`MonitorAggregateService`。 |
 | `com.soft.sys.file` | `ChunkStorage`：用户级上传分片目录与原子落盘/合并。 |
-| `com.soft.common.utils` | `AESUtil`、`RSAUtil`、`CommonUtil`（AES/RSA 均为静态工具）、`ResponseUtil`、`HttpUtil`、`FileNameUtil`、`TreeCascadeUtil`。仍留 `com.soft.sys.utils`：`MinioUtil`（MinioClient）；`SecurityUtil` 已移至 `com.soft.security.util`（基于 `SecurityUser` 契约的泛型 `getUserInfo()`）。 |
+| `com.soft.common.utils` | `AESUtil`、`RSAUtil`、`CommonUtil`（AES/RSA 均为静态工具）、`ResponseUtil`、`HttpUtil`、`FileNameUtil`、`TreeCascadeUtil`、`TokenIdentityUtil`（token 身份 Hash 的统一读写，供 system / 网关 / WS 共用）。仍留 `com.soft.sys.utils`：`MinioUtil`（MinioClient）；`SecurityUtil` 已移至 `com.soft.security.util`（基于 `SecurityUser` 契约的泛型 `getUserInfo()`）。 |
 | `com.soft.sys.workflow` | `WorkflowEngine` 接口；`listener/FlowEventListenerInvoker`；`self/` 自研引擎实现（见 Workflow engine）。共享模型与契约在 `com.soft.common.workflow`。 |
 | `com.soft.sys.properties` | `@ConfigurationProperties`（3 个）：`RadishProperty`（`radish.*`：captcha/graphics/token/lock/log/workflow/upload）、`MinioProperty`（`minio.*`）、`WebClientProperty`（`web-client.*`）。`AuthorizationIgnoreProperty`（`spring.security.permit.url`）已移至 `com.soft.security.config`，由 `@EnableConfigurationProperties` 注册；`WebSocketProperty` 已移至 `com.soft.websocket.config`；`RateLimitProperty` 已随 system 限流移除，仅网关保留。 |
 | `com.soft.module` | 扩展模块（原 Modulith 边界注解已移除，改为按包名与人工约定隔离）。包含高德天气第三方 API 封装（`ThirdInterface`，同时作为 AI `@Tool` 工具）与 `TestController`。 |
@@ -272,7 +272,7 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 | `radish-websocket`（Servlet） | `WsIdentityResolver` SPI + `RedisWsIdentityResolver`、`WsHandshakeAuthenticator`、`WsPresenceService`、`WsBusinessForwarder`（业务指令上行转发）、`WsInternalController`、`WsShutdownListener`、`RedisConfig`、`AsyncConfig`（虚拟线程，供心跳） |
 | 刻意不搬 | Spring Security 公共内核（`common-security`，两模块均不引）、`UserDetailsService` / `UserDTO`、`LogoutAfterSuccessHandler`、`LoginLogFilter`（登录日志属 system 服务）、业务 handler（留 system，经 `WsUpstreamHandler` + `WsUpstreamController` 处理上行指令） |
 
-- **认证链路**：`Bearer <token>` → `radish:token:<token>` 取 username → `radish:token:user:<token>` 取 `userId`（登录/刷新时写入、登出/强制下线时清除，与 token 同 TTL）→ 得到 `GatewayIdentity` / `WsIdentity`；仅升级前已登录的旧 token 缺少该键时，回退到 `radish:users::<username>` 缓存原始 JSON 取 `id`（只读 JSON，不反序列化 `UserDTO`）。用户明细缓存由 system 的 `UsersDetailServiceImpl#loadUserByUsername`（`@Cacheable`）写入，且被 `SysUsersServiceImpl` 编辑/锁定用户的 `@CacheEvict` 清除，**绝不能作为网关/WS 鉴权的唯一身份来源**：管理员编辑自己会删掉该 key，导致 `/user/getUsers` 等请求在网关被 401 且到不了业务服务重建缓存（旧实现的历史 bug）。替换对应 SPI 实现即可改成远程校验或签名 token。
+- **认证链路**：`Bearer <token>` → `radish:token:<token>` 这个 **Hash** 一次读出 `username` 与 `userId` 两个 field（字段名常量在 `TokenConstant`，读写统一走 `com.soft.common.utils.TokenIdentityUtil`）→ 得到 `GatewayIdentity` / `WsIdentity`；仅升级前已登录的旧 token（该键为 String、值为 username）缺少 `userId` 时，回退到 `radish:users::<username>` 缓存原始 JSON 取 `id`（只读 JSON，不反序列化 `UserDTO`）。`TokenIdentityUtil.save` 用 `SessionCallback` 把 `putAll` + `expire` 包进同一个 MULTI/EXEC 事务（不改 `RedisTemplate` 全局事务配置），并检出 EXEC 结果里静默携带的命令异常，原子写入两个字段且与 token 同 TTL；登录/刷新写入、登出/强制下线只删这一个 key。`read` 仅在确认 WRONGTYPE 时兼容旧的 String 结构，其它 Redis 异常照常抛出。用户明细缓存由 system 的 `UsersDetailServiceImpl#loadUserByUsername`（`@Cacheable`）写入，且被 `SysUsersServiceImpl` 编辑/锁定用户的 `@CacheEvict` 清除，**绝不能作为网关/WS 鉴权的唯一身份来源**：管理员编辑自己会删掉该 key，导致 `/user/getUsers` 等请求在网关被 401 且到不了业务服务重建缓存（旧实现的历史 bug）。替换对应 SPI 实现即可改成远程校验或签名 token。
 - **缓存自愈**：`RedisConfig` 的 JSON 序列化开启 default typing，`@class` 写进缓存值；类名/包名变化或旧版本进程写入会让反序列化抛 `SerializationException`（登录 500、身份头校验 401）。`CacheErrorHandlerConfig`（实现 `CachingConfigurer#errorHandler()`）只对该类读失败做「清脏 key + 视为 cache miss 回源」，其它 Redis 异常照常抛出。
 - **身份传递**：`AuthorizationGlobalFilter` 鉴权通过后把 `X-User-Id` / `X-User-Name` 写入下游请求头；**白名单请求一律剥离这两个头**，客户端伪造值永远到不了下游。
 - **异常响应**：`GatewayErrorWebExceptionHandler`（order -2，覆盖 Boot 默认 handler）把异常统一转成 `R` 结构；cause 链含 `ConnectException` 时返回 503 +「下游服务暂不可用，请稍后再试」，避免前端只看到 Spring 默认错误体。
@@ -289,7 +289,7 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 
 ### Security Flow
 
-- **Auth**：无状态 JWT/UUID token，由 `AuthorizationVerifyFilter` 校验。Token 以 `RedisKeyPrefix.AUTHORIZATION_USERNAME`（`radish:token:<token>` → username）存 Redis，TTL 由 `radish.token.expire-time` 控制（dev 60000s / prod 600s）。
+- **Auth**：无状态 JWT/UUID token，由 `AuthorizationVerifyFilter` 校验。Token 以 `RedisKeyPrefix.AUTHORIZATION_USERNAME`（`radish:token:<token>` Hash，field `username` / `userId`）存 Redis，TTL 由 `radish.token.expire-time` 控制（dev 60000s / prod 600s）；`userId` 以字符串存储避免前端 Long 精度丢失。
 - **Login**：`AuthService.authenticate()` 支持 password（RSA 解密后交给 `AuthenticationManager`）与 email-captcha 两种方式；登录成功记录设备 token（`USER_DEVICES` Hash：userId → deviceType → token）、客户端指纹（`FINGERPRINT`），同类型旧会话先强制下线。
 - **Password**：前端 RSA 加密传输 → 服务端用 `SecretKeyService.getPrivateKey(KeyTypeEnum.USER_PASSWORD_KEY)` 解密 → BCrypt 存储/比对。
 - **权限**：`@PreAuthorize("@cps.hasPermission('sys_redis_view')")` 等，`cps` Bean 由 `common-security` 的 `CustomPermissionService` 提供，权限数据经 `PermissionProvider` SPI 由 system 的 `SystemPermissionProvider` 注入。
