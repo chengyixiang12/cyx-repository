@@ -6,6 +6,6 @@ import type { PublicKeyVO } from '../types/auth';
  * @param type
  */
 export async function getPublicKeyApi(): Promise<string> {
-  const res = await get<PublicKeyVO>('/secretKey/getPublicKey', { flag: false});
+  const res = await get<PublicKeyVO>('/system/secretKey/getPublicKey', { flag: false});
   return res.data.publicKey;
 }

@@ -14,7 +14,7 @@ spring:
         username: nacos
         password: nacos
         namespace: e6515e90-9528-47fc-94ae-5751463f8b5a
-        ip: 172.16.0.79
+        ip: 192.168.10.19
   config:
     # optional: 前缀是为了让 --spring.cloud.nacos.config.enabled=false 应急开关可用
     # （实测去掉 optional 后该开关会报 Unable to load config data 而失效）。

@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `common`（坐标 `radish-common`）的框架依赖（spring-context / spring-tx / spring-webmvc / spring-webflux、servlet-api、validation-api、swagger annotations 等）一律 `<optional>true</optional>`（servlet-api 另加 `provided`），由使用方提供。
 - `common-websocket` 同样是「库」：不声明 `spring-boot-maven-plugin`、不带 `application.yml`；框架依赖（starter-websocket / starter-webmvc / spring-boot / spring-context / spring-data-redis、commons-lang3、jakarta.annotation-api）一律 `<optional>true</optional>`，由使用方提供。硬依赖仅 `radish-common` 与 `fastjson2`。
 - **依赖方向单向**：`common-websocket` 只依赖 `radish-common`，**绝不**依赖 `com.soft.sys.*` / `com.soft.module.*`；业务模块依赖 `common-websocket` 并实现其 `api` 包下的 SPI，由 Spring 容器运行期回调（依赖倒置）。
-- 两个库模块的 `@Component` / `@Configuration` 靠包扫描生效，无需 `AutoConfiguration.imports`：单体主类 `com.soft.SystemApplication` 扫 `com.soft.**`；网关主类 `com.soft.GatewayApplication` 扫 `com.soft.gateway`；WS 服务主类 `com.soft.WebSocketApplication` 扫 `com.soft.ws` + `com.soft.websocket`。
+- 两个库模块的 `@Component` / `@Configuration` 靠包扫描生效，无需 `AutoConfiguration.imports`：system 主类 `com.soft.SystemApplication` 扫 `com.soft.sys` + `com.soft.module` + `com.soft.common`（**不扫 `com.soft.websocket`**，避免加载 WS 内核死 Bean）；网关主类 `com.soft.GatewayApplication` 扫 `com.soft.gateway`；WS 服务主类 `com.soft.WebSocketApplication` 扫 `com.soft.ws` + `com.soft.websocket`。
 - `com.soft.common.handle.GlobalExceptionHandler` **不得引用任何 Spring Security 异常类型**；认证/授权异常已拆到 `com.soft.sys.core.handle.SecurityExceptionHandler`。
 - `com.soft.common.utils.HttpUtil` 是 `@Component` 且构造器注入 `WebClient`：网关与 ws 服务都不扫 `com.soft.common`，避免产生多余 Bean；common 的 R / 常量 / 枚举按类直接引用即可。`ResponseUtil` 依赖 Servlet 的 `HttpServletResponse`，**WebFlux 网关不可用**，改用 `GatewayResponseWriter`。
 - `radish-gateway` 基于 **Spring Cloud Gateway Server WebFlux**（`spring-cloud-starter-gateway-server-webflux:5.0.0`，WebFlux + Reactor + Netty），**classpath 不得出现 spring-webmvc、不引 spring-boot-starter-security、不依赖 common-websocket**：Servlet 栈的 `@EnableWebSocket` 内核无法在 Netty 上运行。因此 WebSocket 长连接独立拆到 `radish-websocket`（Servlet/Tomcat），网关只用 `ws://` 路由代理握手。网关只做认证，权限判定留在业务服务。依赖方向：`radish-gateway → radish-common`；`radish-websocket → common-websocket → radish-common`（两者互不依赖）。
@@ -145,23 +145,23 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 | `com.soft.sys.service` / `impl` | 23 个接口 + 24 个实现（`*ServiceImpl` 继承 MyBatis Plus `ServiceImpl<M, E>`）。含 `UsersDetailServiceImpl`（Spring Security `UserDetailsService`）、`SecretKeyService`、`MonitorService`、`RedisMonitorService`、`DashboardService`、`DialogueContextService`、`WfProcessService`、`WorkflowService` 等。 |
 | `com.soft.sys.mapper` | 27 个 MyBatis Plus Mapper，对应 `.xml` 位于 `src/main/resources/mapper/sys/`。 |
 | `com.soft.sys.entity` | 27 个业务实体 + `BaseEntity`。`BaseEntity` 提供 `id`、`createBy/Time`、`updateBy/Time`、`delFlag`（自动填充；**逻辑删除已停用**，`delFlag` 仅保留兼容历史数据，插入恒为 0，不参与查询）。主键策略由全局配置 `id-type: assign_id` 控制。 |
-| `com.soft.common.constants` | 5 个常量类：`BaseConstant`、`DictConstant`、`RegexConstant`、`TokenConstant`、`WebSocketConstant`（原 `RedisConstant` 已升级为 `com.soft.common.enums.RedisKeyPrefix` 枚举；`RabbitmqConstant` 已随 RabbitMQ 移除）。 |
+| `com.soft.common.constants` | 6 个常量类：`BaseConstant`、`DictConstant`、`GatewayIdentityConstant`、`RegexConstant`、`TokenConstant`、`WebSocketConstant`（原 `RedisConstant` 已升级为 `com.soft.common.enums.RedisKeyPrefix` 枚举；`RabbitmqConstant` 已随 RabbitMQ 移除）。 |
 | `com.soft.common.enums` | 共享枚举（12 个）：`ResultEnum`、`LogModuleEnum`、`LogTypeEnum`、`KeyTypeEnum`、`QuartzIntervalEnum`、`DeviceTypeEnum`、`RedisKeyPrefix`、`WorkflowInstanceStatusEnum`、`WorkflowRecordActionEnum`、`WorkflowTaskActionEnum`、`WorkflowTaskStatusEnum`。仍留在 `com.soft.sys.enums`：`LogLevelEnum`、`WebSocketOrderEnum`。 |
 | `com.soft.sys.model.dto` | 内部传输对象（16 个，含 `EmailDTO`、`LogDTO`、`WorkflowEventDTO`、`MetricRowDTO` 等）。 |
 | `com.soft.sys.model.vo` | 响应视图对象（73 个）。 |
 | `com.soft.sys.model.request` | 入参请求体（58 个）。 |
 | `com.soft.common.model.ctf` | `MenuTree` 树接口。 |
 | `com.soft.sys.core.conf` | `@Configuration` 类（12 个）：`AsyncConfig`（`@Async` 默认虚拟线程执行器）、`CaptchaConfig`、`JacksonConfig`、`Knife4jConfig`、`MinioConfig`、`MybatisPlusConfig`、`QuartzConfig`、`RedisConfig`、`SecurityConfig`、`ThreadPoolConfig`、`TransactionConfig`、`WebClientConfig`。`WebSocketConfig` 已移至 `common-websocket`。 |
-| `com.soft.sys.core.filter` | Servlet 过滤器：`LoginLogFilter`、`RateLimitFilter`、`AuthorizationVerifyFilter`。过滤器链顺序敏感：**LoginLogFilter → RateLimitFilter → AuthorizationVerifyFilter → 业务**（`LoginLogFilter` 在最外层以完整包装请求/响应，未加 `@Component`，由 `SecurityConfig` 手动注册避免重复执行；它只拦截 `POST /auth/login`，对 password/验证码等字段脱敏后记录登录日志）。 |
+| `com.soft.sys.core.filter` | Servlet 过滤器：`LoginLogFilter`、`GatewayIdentityAuthenticationFilter`。过滤器链顺序敏感：**LoginLogFilter → GatewayIdentityAuthenticationFilter → 业务**（两者均未加 `@Component`，由 `SecurityConfig` 手动注册避免重复执行）。cloud 分支 token 认证已收敛到网关，system 只信任网关注入的 `X-User-Id` / `X-User-Name`（常量在 `GatewayIdentityConstant`），据此加载 `UserDTO` 装配安全上下文供 `@PreAuthorize` 使用；白名单与 `/internal/ws/**` 直接放行，身份头不完整或 id 与用户不一致返回 401。安全前提：业务服务仅部署内网、不对外暴露。`LoginLogFilter` 只拦截 `POST /auth/login`，对 password/验证码等字段脱敏后记录登录日志。`RateLimitFilter` 已移除，限流由网关统一执行。 |
 | `com.soft.sys.core.aspect` | AOP：`SysLogAspect`（`@SysLog` 审计日志，经 `SysLogPublisher` 发布事件）、`SysLockAspect`（`@SysLock` 分布式锁）、`AccessControlAspect`。 |
 | `com.soft.sys.core.handle` | `AuthenticationHandler`、`CustomAccessDeniedHandler`、`LogoutAfterSuccessHandler`、`ScheduleJobLoadHandler`（启动时从 `sys_schedule_job` 加载已启用任务并注册 Quartz）、`SecurityExceptionHandler`。`EnvLoaderHandler` 与 `GlobalExceptionHandler` 在 `com.soft.common.handle`。 |
 | `com.soft.common.annotation` | `AccessControl`、`LogIgnore`、`SysLock`、`SysLog`。 |
-| `com.soft.sys.core.listener` | `ApplicationShutdownListener`（`ContextClosedEvent` 最高优先级优雅关闭全部 WebSocket 会话）、`SystemConfigInitializer`（启动补齐品牌配置数据）、`LoginSecretKeyInitializer`（启动兜底生成登录 RSA 密钥）。 |
+| `com.soft.sys.core.listener` | `SystemConfigInitializer`（启动补齐品牌配置数据）、`LoginSecretKeyInitializer`（启动兜底生成登录 RSA 密钥）。原 `ApplicationShutdownListener` 已迁至 `radish-websocket` 的 `com.soft.ws.listener.WsShutdownListener`。 |
 | `com.soft.sys.core.permission` | `CustomPermissionService`（Bean 名 `cps`，权限表达式 `@PreAuthorize("@cps.hasPermission('...')")`；权限禁用或不存在时放行，否则按角色权限码匹配）。 |
 | `com.soft.gateway`（`radish-gateway`） | WebFlux 网关，主类 `com.soft.GatewayApplication`。`auth/`（`GatewayIdentity`、`GatewayIdentityResolver` 响应式 SPI、`RedisGatewayIdentityResolver`）、`constant/GatewayConstant`、`config/`（`RedisConfig` 与单体同款序列化、`GatewayErrorWebExceptionHandler` 统一异常响应）、`filter/`（`RateLimitGlobalFilter` → `AuthorizationGlobalFilter`，均为 `GlobalFilter`）、`properties/`（`AuthorizationIgnoreProperty`、`RateLimitProperty`）、`util/GatewayResponseWriter`（WebFlux 写 JSON）。 |
-| `com.soft.ws`（`radish-websocket`） | WS 连接服务，主类 `com.soft.WebSocketApplication`。`auth/`（`WsIdentity`、`WsIdentityResolver` SPI、`RedisWsIdentityResolver`）、`constant/WsConstant`、`config/`（`RedisConfig`、`AsyncConfig` 虚拟线程）、`WsHandshakeAuthenticator`（实现内核 SPI）、`WsPresenceService`（`WebSocketPresenceService` 门面实现）。 |
+| `com.soft.ws`（`radish-websocket`） | WS 连接服务，主类 `com.soft.WebSocketApplication`。`auth/`（`WsIdentity`、`WsIdentityResolver` SPI、`RedisWsIdentityResolver`）、`constant/WsConstant`、`config/`（`RedisConfig`、`AsyncConfig` 虚拟线程）、`controller/WsInternalController`（`/internal/ws/**` 内部接口，仅服务间调用）、`listener/WsShutdownListener`（关闭时清理连接）、`WsHandshakeAuthenticator`（实现内核 SPI）、`WsPresenceService`（`WebSocketPresenceService` 门面实现）。 |
 | `com.soft.websocket`（`common-websocket`） | WebSocket 公共内核，注册表模式（见下）。子包：`api/`（契约与 SPI）、`config/`、`constant/`、`decorator/`、`handler/`（路由器 + PING）、`interceptor/`、`receive/`、`registry/`、`send/`、`service/`、`session/`、`task/`。 |
-| `com.soft.sys.websocket`（单体残留） | 业务侧实现：`handler/` 中 8 个业务 handler、`interceptor/WebSocketInterceptor`（握手鉴权 SPI 实现）、`service/ForceOfflineService` 与 `LocalWebSocketPresenceService`（认证域/门面实现）。后续按域拆到各业务模块。 |
+| `com.soft.sys.websocket.remote`（system） | 远程门面：`RemoteWsClient`（通过 `LoadBalancerClient` 解析 `radish-websocket` 实例并调用 `/internal/ws/**`）、`RemoteWebSocketMessageSender`、`RemoteWebSocketPresenceService`（含踢下线时的 token / USER_DEVICES / FINGERPRINT 认证域清理）。单体残留的 8 个 handler、`ForceOfflineService`、`LocalWebSocketPresenceService` 已删除。 |
 | `com.soft.sys.event` | Spring Event 事件驱动：`EmailPublisher`、`SysLogPublisher`、`WorkflowEventPublisher`、`MessageEventListener`、`WorkflowEventListener`。 |
 | `com.soft.sys.quartz` | `annotation/`：`@QuartzJob`（含 `@Component` 元注解，code→类的白名单）；`registry/`：`QuartzJobRegistry`（启动时扫描内存注册表，供下拉框与反射解析）；`core/`：`QuartzJobConfigurer`（校验、Trigger 构建与幂等同步）；`job/`：`NmapScanScheduler`、`UpdatePrimaryKey`（`@QuartzJob` + `@DisallowConcurrentExecution`）；`listener/`：`LoggingJobListener`；`log/`：`QuartzAppender`。Quartz 为内存 JobStore，线程数 5，`sys_schedule_job.job_class` 存 `@QuartzJob.code`，同时作为 Quartz `JobKey`/`TriggerKey` 的 name，唯一键 `(job_group, job_class)`；原 `job_type` 字段及字典已移除。 |
 | `com.soft.sys.async` | 异步操作：`FileDeleteAsync`（后台 MinIO 对象清理）。`SendPingAsync` 已移至 `com.soft.websocket.task`。 |
@@ -170,7 +170,7 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 | `com.soft.sys.file` | `ChunkStorage`：用户级上传分片目录与原子落盘/合并。 |
 | `com.soft.common.utils` | `AESUtil`、`RSAUtil`、`CommonUtil`（AES/RSA 均为静态工具）、`ResponseUtil`、`HttpUtil`、`FileNameUtil`、`TreeCascadeUtil`。仍留 `com.soft.sys.utils`：`SecurityUtil`（静态方法 + SecurityContext/UserDTO）、`MinioUtil`（MinioClient）。 |
 | `com.soft.sys.workflow` | `WorkflowEngine` 接口；`listener/FlowEventListenerInvoker`；`self/` 自研引擎实现（见 Workflow engine）。共享模型与契约在 `com.soft.common.workflow`。 |
-| `com.soft.sys.properties` | `@ConfigurationProperties`（5 个）：`RadishProperty`（`radish.*`：captcha/graphics/token/lock/log/workflow/upload）、`AuthorizationIgnoreProperty`（`spring.security.permit.url`）、`RateLimitProperty`（`rate-limit.*`）、`MinioProperty`（`minio.*`）、`WebClientProperty`（`web-client.*`）。`WebSocketProperty` 已移至 `com.soft.websocket.config`。 |
+| `com.soft.sys.properties` | `@ConfigurationProperties`（4 个）：`RadishProperty`（`radish.*`：captcha/graphics/token/lock/log/workflow/upload）、`AuthorizationIgnoreProperty`（`spring.security.permit.url`）、`MinioProperty`（`minio.*`）、`WebClientProperty`（`web-client.*`）。`WebSocketProperty` 已移至 `com.soft.websocket.config`；`RateLimitProperty` 已随 system 限流移除，仅网关保留。 |
 | `com.soft.module` | Spring Modulith `@ApplicationModule` 扩展模块，`allowedDependencies` 为 `sys::utils`、`sys::service`、`sys::entity`（`sys::websocket` 命名接口已随 `common-websocket` 抽出而移除；`sys::exception` 与 `sys::resultapi` 已随 radish-common 抽离）。包含高德天气第三方 API 封装（`ThirdInterface`，同时作为 AI `@Tool` 工具）与 `TestController`。 |
 | `com.soft.common.handle` | `EnvLoaderHandler`、`GlobalExceptionHandler`。 |
 | `com.soft.common.resultapi.R<T>` | 统一 REST 响应 `{timestamp, code, msg, data, extra}`，工厂方法 `R.ok(data)`、`R.fail(msg)`。 |
@@ -183,7 +183,7 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 ```
 [使用方: radish-monolithic / 未来的业务服务]
   implements WebSocketConcreteHandler<T>        (业务指令，@Component 自动发现)
-  implements WebSocketHandshakeAuthenticator   (握手鉴权，认证域)
+  implements WebSocketHandshakeAuthenticator   (仅 radish-websocket 实现)
   依赖 WebSocketMessageSender / WebSocketPresenceService 门面
         │ 编译期依赖（单向）
         ▼
@@ -198,11 +198,11 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 
 | Sub-package | Content |
 |---|---|
-| `api/` | 契约与 SPI：`WebSocketConcreteHandler<T>`、`WsContext`、`WebSocketConcreteHolder`、`WebSocketHandshakeAuthenticator`；门面 `WebSocketMessageSender` / `WebSocketPresenceService` |
-| `config/` | `WebSocketConfig`（`@EnableWebSocket` 注册 `/ws`，带 `@ConditionalOnProperty(prefix="websocket.gateway", name="enabled", havingValue="true", matchIfMissing=true)` 开关）、`WebSocketProperty`（`websocket.*`，含 `gateway.enabled`） |
+| `api/` | 契约与 SPI：`WebSocketConcreteHandler<T>`、`WsContext`、`WebSocketConcreteHolder`、`WebSocketHandshakeAuthenticator`、`WebSocketBusinessForwarder`（上行业务指令转发 SPI）、`WsUpstreamHandler<T>` / `WsUpstreamContext`（业务侧上行契约）；门面 `WebSocketMessageSender` / `WebSocketPresenceService` |
+| `config/` | `WebSocketConfig`（`@EnableWebSocket` 注册 `/ws`，带 `@ConditionalOnProperty(prefix="websocket.gateway", name="enabled", havingValue="true", matchIfMissing=false)` 开关，默认不注册端点）、`WebSocketProperty`（`websocket.*`，含 `gateway.enabled` 与 `business-orders` 业务指令白名单） |
 | `constant/` | `WebSocketOrders` — 内核框架指令常量 `PING` / `PONG` / `FORCE_OFFLINE` |
 | `decorator/` | `CustomWebSocketHandlerDecorator`（用 `WsContext` 取 userId/deviceType，不碰 UserDTO） |
-| `handler/` | `WebSocketHandler`（路由器）、`PingHandler`（唯一内核指令处理器） |
+| `handler/` | `WebSocketHandler`（路由器）、`PingHandler` / `PongHandler`（内核心跳闭环处理器，`PONG` 已按 `WsContext` 契约重写并迁回内核） |
 | `interceptor/` | `WebSocketHandshakeInterceptor`（Spring `HandshakeInterceptor` 适配器，委托 SPI） |
 | `receive/` / `send/` | 上行请求与下行响应 POJO |
 | `registry/` | `WebSocketConcreteRegistry` — `@PostConstruct` 自动发现所有 `WebSocketConcreteHandler<?>` Bean |
@@ -210,18 +210,19 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 | `session/` | `WebSocketSessionManager` — 静态内存 `ConcurrentHashMap`，key 为 `userId:deviceType` |
 | `task/` | `SendPingAsync`、`WebSocketHeardHeatTimer`（心跳调度） |
 
-**业务侧残留（`radish-monolithic`，后续按域拆出）**：`com.soft.sys.websocket.handler` 的 8 个业务 handler（`ChatHandler`、`FileTransfer*`、`PongHandler`、`PushMessageHandler`、`RefreshTokenHandler`）、`interceptor/WebSocketInterceptor`（SPI 实现，依赖 `UserDetailsService` / `UserDTO`）、`service/ForceOfflineService` 与 `LocalWebSocketPresenceService`（认证域）。`WebSocketOrderEnum` 留在 `com.soft.sys.enums`，只是业务侧指令取值集合。
+**业务侧 handler 分层**：框架级心跳处理器 `PongHandler` 已按 `WsContext` 契约重写并迁回 `common-websocket` 内核，与 `PingHandler` 构成心跳闭环；单体残留的本地内存版门面实现已删除。业务指令不再在 WS 连接服务执行，改由 `radish-system` 实现 `WsUpstreamHandler<T>`（`AIHandler`、`RefreshTokenHandler`），经 `WsUpstreamController` 接收转发并用 `WebSocketMessageSender` 定向回写。`WebSocketOrderEnum` 留在 `com.soft.sys.enums`，供业务侧指令取值使用。
 
 - **SPI 契约**：`WebSocketConcreteHandler<T>`（`handle(WsContext, message)` + `String getOrder()`）、`WebSocketHandshakeAuthenticator`（`authenticate(ServerHttpRequest, attributes)`）。`WsContext` 屏蔽底层 `WebSocketSession`（`userId` / `deviceType` / `attributes` / `send`；`session()` 仅作过渡期使用），便于网关化时替换为远程上下文；用户 ID 由握手鉴权实现以 `WebSocketConstant.WS_USER_ID` 写入 attributes。
-- **使用方必须提供的 Bean**：`WebSocketHandshakeAuthenticator`（握手鉴权，实现方须写入 `WS_USER_ID`、`DEVICE_TYPE`、`WEBSOCKET_USER`、`AUTHORIZATION`）、`WebSocketPresenceService`（在线状态/踢下线，`WebSocketHeardHeatTimer` 依赖它）、`RedisTemplate<String, Object>`（`WebSocketConfig` 与装饰器依赖）。缺少任一会导致启动失败；单体中分别由 `WebSocketInterceptor`、`LocalWebSocketPresenceService`、`RedisConfig` 提供，`radish-websocket` 中由 `WsHandshakeAuthenticator`、`WsPresenceService`、`com.soft.ws.config.RedisConfig` 提供。
-- 新增指令：实现 `WebSocketConcreteHandler<T>` 并声明为 Spring Bean，`WebSocketConcreteRegistry` 自动发现，无需改动内核；指令标识为字符串，业务侧自定义即可。
+- **开启 `/ws` 的服务必须提供的 Bean**：`WebSocketHandshakeAuthenticator`（握手鉴权，实现方须写入 `WS_USER_ID`、`DEVICE_TYPE`、`WEBSOCKET_USER`、`AUTHORIZATION`）、`WebSocketPresenceService`（在线状态/踢下线，`WebSocketHeardHeatTimer` 依赖它）、`RedisTemplate<String, Object>`（`WebSocketConfig` 与装饰器依赖）。缺少任一会导致启动失败；目前仅 `radish-websocket` 开启端点，分别由 `WsHandshakeAuthenticator`、`WsPresenceService`、`com.soft.ws.config.RedisConfig` 提供；`radish-system` 由 `RemoteWebSocketPresenceService` / `RemoteWebSocketMessageSender`（经 `RemoteWsClient` 调用 `radish-websocket` 的 `/internal/ws/**`）提供门面实现，但不注册 `/ws`，无需握手鉴权实现。
+- 新增内核指令：实现 `WebSocketConcreteHandler<T>` 并声明为 Spring Bean，`WebSocketConcreteRegistry` 自动发现，无需改动内核；指令标识为字符串。
+- 新增业务指令：在 `radish-system` 实现 `WsUpstreamHandler<T>` 并声明为 Spring Bean，同时在 Nacos `radish-websocket.yml` 的 `websocket.business-orders` 白名单加入该指令；WS 服务通过 `WebSocketBusinessForwarder` 转发给 `WsUpstreamController`，业务侧用 `WsUpstreamContext.send` 定向回写。
 - **门面（业务侧只依赖这两个接口）**：`WebSocketMessageSender`（`send` / `sendToDevice` / `sendToUser`）与 `WebSocketPresenceService`（在线状态、关闭会话、`kick`、`sessionKeys`）。`LocalWebSocketMessageSender` 在内核模块；`LocalWebSocketPresenceService` 因 `kick` 要清理 token/设备/指纹而留在单体认证域。业务侧（Auth/用户/工作流/登出/关闭监听/心跳调度）已全部收口到门面，不再直接 import `WebSocketSessionManager` 或 `ForceOfflineService`；微服务阶段换成远程投递实现即可。
 - **仅服务端下发的指令**：`FORCE_OFFLINE`、`WORKFLOW_NOTIFY` 不注册客户端处理器，客户端上行会被 `WebSocketHandler` 拒绝。
-- **WebSocket 配置**：`WebSocketProperty` 提供 `websocket.allowed-origins`（允许来源）与 `websocket.binary-order`（二进制帧路由指令，dev/prod 均为 `FILE_TRANSFER`）；内核不内置任何业务指令名，未配置时二进制帧忽略。
-- **指令白名单**：注册表本身即白名单——未注册的指令（含仅服务端下发的 `FORCE_OFFLINE` / `WORKFLOW_NOTIFY`）一律拒绝。
+- **WebSocket 配置**：`WebSocketProperty` 提供 `websocket.allowed-origins`（允许来源）、`websocket.binary-order`（二进制帧路由指令，dev/prod 均为 `FILE_TRANSFER`）与 `websocket.business-orders`（允许上行的业务指令白名单）；内核不内置任何业务指令名，未配置时二进制帧忽略。
+- **指令白名单**：连接服务先查本地 `WebSocketConcreteHolder`（内核指令），未命中再查 `websocket.business-orders` 白名单并转发到业务服务；其余未注册指令（含仅服务端下发的 `FORCE_OFFLINE` / `WORKFLOW_NOTIFY`）一律拒绝。
 - **多设备与互踢**：`DeviceTypeEnum`（`web` / `app` / `mini-program`，缺省归为 `web`）。不同设备类型可同时在线，同类型互斥：新登录时 `AuthServiceImpl` 通过 `WebSocketPresenceService.kick` 踢掉同类型旧会话。`WebSocketSessionManager` 按 `userId:deviceType` 存会话。
 - **心跳**：`WebSocketHeardHeatTimer` 每 15 秒通过 `SendPingAsync`（`@Async` 虚拟线程）给所有会话发 PING，同时在 Redis `PING_STATUS` 写入 40 秒占位标记；客户端回 `PONG` 后 `PongHandler` 清除标记，标记过期未清除说明客户端失联，下一次心跳会移除会话。`PongHandler` 还会检查 token 剩余 TTL `< 60s` 时在响应里带 `refreshFlag` 提示刷新 token。
-- **微服务演进**：`WebSocketConfig` 已加 `websocket.gateway.enabled` 开关，cloud 分支由 `radish-websocket` 独占 `/ws`（配 `true`），其他服务引入库时配 `false`；`matchIfMissing=true` 保证未配置该开关的单体行为不变。终局形态为「WS 服务独占长连接 + Redis 连接注册表 + Pub/Sub 上下行」，业务服务只依赖内核门面。
+- **微服务演进**：`WebSocketConfig` 用 `@ConditionalOnProperty(prefix="websocket.gateway", name="enabled", havingValue="true", matchIfMissing=false)` 控制端点装配，默认不注册 `/ws`；仅 `radish-websocket` 显式配 `true`（Nacos `radish-websocket.yml`），`radish-system.yml` 已删除整个 `websocket.*` 段，所有连接由 `radish-websocket` 独占。终局形态为「WS 服务独占长连接 + Redis 连接注册表 + Pub/Sub 上下行」，业务服务只依赖内核门面。
 
 ### Gateway & WS Architecture（cloud 分支）
 
@@ -243,15 +244,15 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 | 归属 | 内容 |
 |---|---|
 | `radish-gateway`（WebFlux） | `AuthorizationGlobalFilter` / `RateLimitGlobalFilter`、`GatewayIdentityResolver` 响应式 SPI + `RedisGatewayIdentityResolver`、`GatewayErrorWebExceptionHandler`、`GatewayResponseWriter`、`RedisConfig`、两个属性类 |
-| `radish-websocket`（Servlet） | `WsIdentityResolver` SPI + `RedisWsIdentityResolver`、`WsHandshakeAuthenticator`、`WsPresenceService`、`RedisConfig`、`AsyncConfig`（虚拟线程，供心跳） |
-| 刻意不搬 | Spring Security 配置、`UserDetailsService` / `UserDTO`、`AuthenticationHandler` / `SecurityExceptionHandler`、`LoginLogFilter`（登录日志属 system 服务）、业务 handler |
+| `radish-websocket`（Servlet） | `WsIdentityResolver` SPI + `RedisWsIdentityResolver`、`WsHandshakeAuthenticator`、`WsPresenceService`、`WsBusinessForwarder`（业务指令上行转发）、`WsInternalController`、`WsShutdownListener`、`RedisConfig`、`AsyncConfig`（虚拟线程，供心跳） |
+| 刻意不搬 | Spring Security 配置、`UserDetailsService` / `UserDTO`、`AuthenticationHandler` / `SecurityExceptionHandler`、`LoginLogFilter`（登录日志属 system 服务）、业务 handler（留 system，经 `WsUpstreamHandler` + `WsUpstreamController` 处理上行指令） |
 
 - **认证链路**：`Bearer <token>` → `radish:token:<token>` 取 username → `radish:users::<username>` 缓存原始 JSON 取 `id`（只读 JSON，不反序列化 `UserDTO`）→ 得到 `GatewayIdentity` / `WsIdentity`。用户缓存由 system 服务 `UsersDetailServiceImpl#loadUserByUsername`（`@Cacheable`）写入，**缓存缺失时请求/握手会被拒绝**；替换对应 SPI 实现即可改成远程校验或签名 token。
 - **身份传递**：`AuthorizationGlobalFilter` 鉴权通过后把 `X-User-Id` / `X-User-Name` 写入下游请求头；**白名单请求一律剥离这两个头**，客户端伪造值永远到不了下游。
 - **异常响应**：`GatewayErrorWebExceptionHandler`（order -2，覆盖 Boot 默认 handler）把异常统一转成 `R` 结构；cause 链含 `ConnectException` 时返回 503 +「下游服务暂不可用，请稍后再试」，避免前端只看到 Spring 默认错误体。
-- **WebSocket 安全**：网关的 `WebsocketRoutingFilter` 会先给客户端 101 再连后端，后端握手失败（无效 token）时随即关闭连接。冒烟已确认无效 token 会触发 `WsHandshakeAuthenticator` 拒绝、无法建立有效会话；但客户端观感是「先 101 再断开」，如需更干净可在网关侧对 `/ws` 加前置 token 校验。
+- **WebSocket 安全**：网关 `AuthorizationGlobalFilter` 在白名单判断前对 `/ws/**` 做前置 token 校验（query `Authorization`），无效 token 直接 401，不会再返回 101；WS 服务 `WsHandshakeAuthenticator` 保留作纵深防御。
 - **边界**：网关只做认证，不做权限判定（`@PreAuthorize` / `CustomPermissionService` 留业务服务）；不引 spring-security。`radish-websocket` 的 `WsPresenceService.kick` 只下发 `FORCE_OFFLINE` 并关闭本地会话，token / `USER_DEVICES` / `FINGERPRINT` 由 system 服务清理。
-- **已知待办**：① 把 `uri` 换成 `lb://` / `lb:ws://`（服务发现已接入，需 radish-system / radish-ws 同时注册后才可用），补全按服务拆分的路由表；② `WebSocketConcreteRegistry` 仍只扫 `radish-websocket` 本容器 Bean，目前只有 `PingHandler`，业务上行指令需改成转发到业务服务；③ 静态会话表升级为 Redis 连接注册表 + Pub/Sub；④ `WebSocketPresenceService` / `WebSocketMessageSender` 的远程实现；⑤ 大文件分片上传（2GB）的流式透传与超时参数需压测确认。
+- **已知待办**：① 后续按业务服务拆分路由表（当前所有 system 接口统一 `/system/**` → `lb://radish-system`）；② 静态会话表升级为 Redis 连接注册表 + Pub/Sub；③ 业务指令转发目前固定指向 `radish-system`，拆多业务服务后需按 order 路由到对应服务；④ 大文件分片上传（2GB）的流式透传与超时参数需压测确认。
 
 ### Secret Key Management
 
@@ -266,8 +267,8 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 - **Login**：`AuthService.authenticate()` 支持 password（RSA 解密后交给 `AuthenticationManager`）与 email-captcha 两种方式；登录成功记录设备 token（`USER_DEVICES` Hash：userId → deviceType → token）、客户端指纹（`FINGERPRINT`），同类型旧会话先强制下线。
 - **Password**：前端 RSA 加密传输 → 服务端用 `SecretKeyService.getPrivateKey(KeyTypeEnum.USER_PASSWORD_KEY)` 解密 → BCrypt 存储/比对。
 - **权限**：`@PreAuthorize("@cps.hasPermission('sys_redis_view')")` 等，`CustomPermissionService` 为 `cps` Bean。
-- **白名单 URL**：`spring.security.permit.url`（`AuthorizationIgnoreProperty`），如 `/auth/**`、`/ws/**`、`/secretKey/getPublicKey`、`/message/send*Captcha`、`/error`。
-- **并发会话**：同设备类型新登录经 `WebSocketPresenceService.kick` 踢掉旧会话（实现委托 `ForceOfflineService`）；应用关闭时 `ApplicationShutdownListener` 在最高优先级优雅关闭全部 WebSocket 会话。
+- **白名单 URL**：`spring.security.permit.url`（`AuthorizationIgnoreProperty`），网关侧按入口路径写 `/system/auth/**`、`/system/secretKey/getPublicKey`、`/system/message/send*Captcha`、`/error`；`/ws/**` 不在白名单，由 `AuthorizationGlobalFilter` 前置校验 query token；后端 `radish-system.yml` 仍写剥离后的原路径 `/auth/**` 等（限流放行 `/system/file/uploadChunk` 只在网关侧）。
+- **并发会话**：同设备类型新登录经 `WebSocketPresenceService.kick` 踢掉旧会话（system 侧 `RemoteWebSocketPresenceService` 调 WS 服务 `/internal/ws/kick` 并清理 Redis 认证域数据）；WS 服务关闭时 `WsShutdownListener` 在最高优先级优雅关闭全部 WebSocket 会话。
 - **日志栈**：三个可执行模块（`radish-monolithic` / `radish-gateway` / `radish-websocket`）各自有 `src/main/resources/logback-spring.xml`，并显式引入 `spring-boot-starter-logging`（父 POM 也统一提供，版本由 Boot BOM 管理；无需 logstash/janino 等额外依赖）。日志目录由各模块 Nacos dataId 的 `radish.log.location` 下发（`logs/radish-monolithic`、`logs/radish-gateway`、`logs/radish-ws`），logback 的 `defaultValue` 与之对应，避免多进程共写同一文件；`logging.config: classpath:logback-spring.xml` 也放在 Nacos。**gateway / ws 的 logback 不得引用 `com.soft.sys.*` 类**（如 `QuartzAppender`，仅单体有），否则 appender 初始化失败。
 
 ### Database
@@ -283,9 +284,10 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 
 - `radish.*` — `RadishProperty`：`captcha`、`graphics`、`token.expire-time`、`lock.*`（分布式锁）、`log.enable/location`、`workflow.topic/email-enable`、`upload.*`（`max-total-file-size`、`chunk-ttl-hours`、`cleanup-interval-ms`、`cleanup-initial-delay-ms`、`cleanup-legacy`）。
 - `websocket.*` — 允许来源与二进制帧路由指令（`com.soft.websocket.config.WebSocketProperty`，`binary-order` = `FILE_TRANSFER`）；`websocket.gateway.enabled` 控制是否注册 `/ws`（**仅 `radish-websocket` 配 `true`**，其他服务 `false`）。该配置归 `radish-websocket`，不在网关。
-- `spring.cloud.gateway.server.webflux.routes` — Gateway 5.x WebFlux 路由表（`id` / `uri` / `predicates`），现由 Nacos 的 `radish-gateway.yaml` 下发：3 条业务路由 + 1 条 `/ws` 握手代理，URI 用 `${SYSTEM_SERVICE_URI}` / `${WS_SERVICE_URI}` 占位符（默认 `http://localhost:8081` / `ws://localhost:8082`）；接入服务发现后改 `lb://radish-system` / `lb:ws://radish-ws`。
-- `spring.security.permit.url` — 鉴权白名单（`AuthorizationIgnoreProperty`，网关与单体同一前缀）。
-- `rate-limit.*` — 限流开关/窗口/白名单路径（`RateLimitProperty`）。
+- `spring.cloud.gateway.server.webflux.routes` — Gateway 5.x WebFlux 路由表（`id` / `uri` / `predicates` / `filters`），由 Nacos 的 `radish-gateway.yml` 下发：1 条 `Path=/system/**` → `lb://radish-system` + `filters: - StripPrefix=1`，1 条 `/ws/**` → `lb:ws://radish-websocket`。前端 axios `baseURL` 保持 `/api`，`/system` 前缀写在 `src/api/*.ts` 各请求路径上（按模块声明，避免全局 baseURL 锁死后续新模块），Vite proxy 剥离 `/api`；网关按 `/system` 路由后由 `StripPrefix=1` 剥离该段，转发到后端原有 Controller 路径（`/auth/**`、`/user/**` 等，**后端不改**）。网关白名单/限流按入口路径 `/system/...` 配置，后端 `radish-system.yml` 只保留认证白名单原路径 `/auth/**` 等，限流已全部上移到网关。
+- `spring.security.permit.url` — 鉴权白名单（`AuthorizationIgnoreProperty`，网关与 system 同一前缀，但三处仍在消费：网关 `AuthorizationGlobalFilter`、system `SecurityConfig` 的 `permitAll()` 与 `Knife4jConfig` 的文档鉴权标记，**不是遗留配置，不可删**；网关侧路径带 `/system` 前缀、system 侧为剥离后的原路径，system 白名单已移除单体遗留的 `/ws/**`）。
+- `/ws/**` 握手鉴权：网关 `AuthorizationGlobalFilter` 在白名单判断前拦截 WS 路径，从 query 取 `Authorization` 复用 `GatewayIdentityResolver` 前置校验，失败直接 401（避免 `WebsocketRoutingFilter` 先回 101 再由 WS 服务断开）；网关白名单也已移除 `/ws/**`。`radish-websocket` 的 `WsHandshakeAuthenticator` 保留作纵深防御。
+- `rate-limit.*` — 限流开关/窗口/白名单路径（仅网关 `radish-gateway.yml` 的 `RateLimitProperty`；system 侧限流已移除，避免与网关共用同一 Redis key 重复计数）。
 - `minio.*` — 地址、密钥、默认桶、签名过期（`MinioProperty`）。
 - `web-client.*` — WebClient 超时与连接池（`WebClientProperty`）。
 - `spring.ai.*` — DeepSeek API key / base-url / model，及 `max-context-num`、`summary-enabled`、`summary-trigger-count`、`summary-batch-size`、`summary-max-chars`。
@@ -293,8 +295,8 @@ mvn test -Dtest=SelfEngineLogicTest -DfailIfNoTests=false
 - `logging.config`（`classpath:logback-spring.xml`）与 `radish.log.location`：每个启动模块一份，由对应 dataId 下发，见「模块约束」的日志栈条目；`logging.level.*` 覆盖 logback `<root>` 级别。
 - `.env` 文件位于项目根目录，由 `spring.config.import: optional:file:.env[.properties]` 加载（可选），为 Nacos 配置里的 `${...}` 占位符提供敏感值。
 - `spring.cloud.nacos.discovery.*` — 服务注册引导参数，与 config 引导参数同写在 profile 文件；`group` 不设置（默认 `DEFAULT_GROUP`）、`service` 不设置（默认取应用名）、`port` 不设置（默认取 `server.port`）。服务列表在控制台「服务管理 → 服务列表」切到对应命名空间、`DEFAULT_GROUP` 分组查看。
-- **Nacos 配置中心**：`nacos/dev/` 与 `nacos/prod/` 分别对应命名空间名称 `radish-dev`（ID `e6515e90-9528-47fc-94ae-5751463f8b5a`）/ `radish-prod`（待创建），group 统一 `RADISH_GROUP`，配置格式 YAML。每个环境 4 个 dataId：`radish-common.yaml`（共享 Redis，三模块首个 import）、`radish-gateway.yaml`（端口/路由/白名单/限流/management/日志）、`radish-ws.yaml`（端口/tomcat/虚拟线程/websocket 内核/management/日志）、`radish-system.yaml`（端口/tomcat/虚拟线程/调度/AI/邮箱/数据源/mybatis-plus/springdoc/knife4j/web-client/minio/geo/文档/限流/`radish.*`/`management.*`/日志等）。各模块 `application-{profile}.yml` 用 `optional:nacos:<dataId>?group=RADISH_GROUP&refreshEnabled=true` 导入（引导参数也写在同一文件，不用占位符），共享配置在前、本服务配置在后（越靠后优先级越高）；`application.yml` 只留引导配置（应用名 / profile / `.env` import / `web-application-type`），其余全部由上述 4 个 dataId 下发。网关下游 URI 用 `${SYSTEM_SERVICE_URI}` / `${WS_SERVICE_URI}` 占位符，接服务发现后可切 `lb://radish-system` / `lb:ws://radish-ws`。
-- Dev vs. Prod 差异（现由 Nacos namespace 隔离）：数据库（prod 无 slave）、Redis DB 索引（15 vs 14，由 `radish-common.yaml` 统一，避免网关/ws 与 system 库号漂移）、Knife4j/SpringDoc 开关（prod 关闭）、临时路径、日志级别、WebSocket 允许来源（`*` vs `imba-radish.top`）、token 过期时间（60000s vs 600s）、限流阈值（50 vs 20）。
+- **Nacos 配置中心**：`nacos/dev/` 与 `nacos/prod/` 分别对应命名空间名称 `radish-dev`（ID `e6515e90-9528-47fc-94ae-5751463f8b5a`）/ `radish-prod`（待创建），group 统一 `RADISH_GROUP`，配置格式 YAML。每个环境 4 个 dataId：`radish-common.yml`（共享 Redis、`spring.threads.virtual.enabled=true`、通用 `springdoc.*` / `knife4j.*`、MyBatis-Plus 通用项 `mapper-locations`/`configuration`/`global-config.db-config.id-type`，三模块首个 import；仅引入 mybatis-plus starter 的模块生效）、`radish-gateway.yml`（端口/路由/白名单/限流/management/日志）、`radish-websocket.yml`（端口/tomcat/websocket 内核/management/日志）、`radish-system.yml`（端口/tomcat/调度/AI/邮箱/数据源/`mybatis-plus.type-aliases-package`（写死 `com.soft.sys.*`，仅 system 专属）/`springdoc.group-configs` 专属分组/web-client/minio/geo/文档/`radish.*`/`management.*`/日志等）。各模块 `application-{profile}.yml` 用 `optional:nacos:<dataId>?group=RADISH_GROUP&refreshEnabled=true` 导入（引导参数也写在同一文件，不用占位符），共享配置在前、本服务配置在后（越靠后优先级越高）；`application.yml` 只留引导配置（应用名 / profile / `.env` import / `web-application-type`），其余全部由上述 4 个 dataId 下发。网关下游 URI 用 `lb://radish-system`（`StripPrefix=1`）/ `lb:ws://radish-websocket` 走服务发现。
+- Dev vs. Prod 差异（现由 Nacos namespace 隔离）：数据库（prod 无 slave）、Redis DB 索引（15 vs 14，由 `radish-common.yml` 统一，避免网关/ws 与 system 库号漂移）、Knife4j/SpringDoc 开关（prod 关闭）、临时路径、日志级别、WebSocket 允许来源（`*` vs `imba-radish.top`）、token 过期时间（60000s vs 600s）、限流阈值（50 vs 20）。
 
 ## Docker Deployment
 

@@ -3,12 +3,14 @@ package com.soft.sys.quartz.registry;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.model.vo.JobClassVO;
 import com.soft.sys.quartz.annotation.QuartzJob;
+import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.quartz.Job;
-import org.springframework.aop.support.AopUtils;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ClassUtils;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -21,15 +23,23 @@ import java.util.Map;
  * 页面下拉框与 Quartz JobKey 命名均以此为准，不依赖 Redis 等外部缓存。
  */
 @Component
+@Slf4j
 public class QuartzJobRegistry {
 
-    private final Map<String, Class<? extends Job>> codeJobClassMap;
+    private final ApplicationContext applicationContext;
 
-    private final Map<String, String> codeNameMap;
+    private Map<String, Class<? extends Job>> codeJobClassMap = Map.of();
 
-    private final List<JobClassVO> options;
+    private Map<String, String> codeNameMap = Map.of();
+
+    private List<JobClassVO> options = List.of();
 
     public QuartzJobRegistry(ApplicationContext applicationContext) {
+        this.applicationContext = applicationContext;
+    }
+
+    @PostConstruct
+    public void init() {
         Map<String, Class<? extends Job>> codeToClass = new LinkedHashMap<>();
         Map<String, String> codeToName = new LinkedHashMap<>();
         List<JobClassVO> optionList = new ArrayList<>();
@@ -39,7 +49,8 @@ public class QuartzJobRegistry {
             if (beanType == null) {
                 continue;
             }
-            Class<?> targetType = AopUtils.getTargetClass(beanType);
+            // 仅拿到 Class 元数据，不能调用 AopUtils.getTargetClass(Object)，否则返回 java.lang.Class
+            Class<?> targetType = ClassUtils.getUserClass(beanType);
             QuartzJob annotation = AnnotatedElementUtils.findMergedAnnotation(targetType, QuartzJob.class);
             if (annotation == null) {
                 continue;
@@ -64,6 +75,7 @@ public class QuartzJobRegistry {
         this.codeJobClassMap = Map.copyOf(codeToClass);
         this.codeNameMap = Map.copyOf(codeToName);
         this.options = List.copyOf(optionList);
+        log.info("定时任务执行类白名单已注册：{}", codeToClass.keySet());
     }
 
     /**

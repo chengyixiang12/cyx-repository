@@ -9,7 +9,7 @@ import { UserInfoVO } from '@/types/login';
  * @returns 
  */
 export async function getUserList(data: GetUsersDTO): Promise<PaginatedData<UsersVO>> {
-   const res = await post<PaginatedData<UsersVO>>('/user/getUsers', data, { flag: true });
+   const res = await post<PaginatedData<UsersVO>>('/system/user/getUsers', data, { flag: true });
    return res.data;
 }
 
@@ -17,7 +17,7 @@ export async function getUserList(data: GetUsersDTO): Promise<PaginatedData<User
  * 获取启用用户下拉选项（部门负责人 / 审批人等场景复用）
  */
 export async function getUserOptionsApi(): Promise<UserOptionVO[]> {
-   const res = await get<UserOptionVO[]>('/user/getUserOptions', { flag: true })
+   const res = await get<UserOptionVO[]>('/system/user/getUserOptions', { flag: true })
    return res.data
 }
 
@@ -27,7 +27,7 @@ export async function getUserOptionsApi(): Promise<UserOptionVO[]> {
  * @returns 
  */
 export async function addUser(params: SaveUserDTO): Promise<any> {
-   return post('/user', params, { flag: true });
+   return post('/system/user', params, { flag: true });
 }
 
 /**
@@ -35,7 +35,7 @@ export async function addUser(params: SaveUserDTO): Promise<any> {
  * @param params 
  */
 export async function updateUserApi(params: EditUserDTO): Promise<any> {
-   return put('/user', params, { flag: true })
+   return put('/system/user', params, { flag: true })
 }
 
 /**
@@ -44,7 +44,7 @@ export async function updateUserApi(params: EditUserDTO): Promise<any> {
  * @returns 
  */
 export async function getUser(id: string): Promise<GetUserVO> {
-   const res = await get<GetUserVO>('/user/getUser', { flag: true, params: { id } })
+   const res = await get<GetUserVO>('/system/user/getUser', { flag: true, params: { id } })
    return res.data;
 }
 
@@ -54,7 +54,7 @@ export async function getUser(id: string): Promise<GetUserVO> {
  * @returns 
  */
 export async function deleteUserById(id: string): Promise<ApiResponse<any>> {
-   return await del('/user', null, { params: { id }, flag: true })
+   return await del('/system/user', null, { params: { id }, flag: true })
 }
 
 /**
@@ -62,7 +62,7 @@ export async function deleteUserById(id: string): Promise<ApiResponse<any>> {
  * @param id 
  */
 export async function lockUserApi(id: string) {
-   await get('/user/lockUser', { flag: true, params: { id } })
+   await get('/system/user/lockUser', { flag: true, params: { id } })
 }
 
 /**
@@ -70,7 +70,7 @@ export async function lockUserApi(id: string) {
  * @param id 
  */
 export async function unlockUserApi(id: string) {
-   await get('/user/unlockUser', { flag: true, params: { id } })
+   await get('/system/user/unlockUser', { flag: true, params: { id } })
 }
 
 /**
@@ -78,7 +78,7 @@ export async function unlockUserApi(id: string) {
  * @param id 
  */
 export async function enableUserApi(id: string) {
-   await get('/user/enableUser', { flag: true, params: { id } })
+   await get('/system/user/enableUser', { flag: true, params: { id } })
 }
 
 /**
@@ -86,7 +86,7 @@ export async function enableUserApi(id: string) {
  * @param id 
  */
 export async function forbiddenUser(id: string) {
-   await get('/user/forbiddenUser', { flag: true, params: { id } })
+   await get('/system/user/forbiddenUser', { flag: true, params: { id } })
 }
 
 /**
@@ -94,7 +94,7 @@ export async function forbiddenUser(id: string) {
  * @param params id: 目标用户id; deviceType: web / mini-program, 不传则全端下线
  */
 export async function forceOfflineApi(params: { id: string; deviceType?: string }) {
-  await post('/user/forceOffline', params)
+  await post('/system/user/forceOffline', params)
 }
 
 /**
@@ -102,7 +102,7 @@ export async function forceOfflineApi(params: { id: string; deviceType?: string 
 * @param params 登录参数
 */
 export async function getUserInfoApi(): Promise<UserInfoVO> {
-  const res = await get<UserInfoVO>('/user/getUserInfo', { flag: true });
+  const res = await get<UserInfoVO>('/system/user/getUserInfo', { flag: true });
   return res.data;
 }
 
@@ -111,7 +111,7 @@ export async function getUserInfoApi(): Promise<UserInfoVO> {
  * @param params 
  */
 export async function updatePasswordApi(data: { originalPass: string, targetPass: string }): Promise<any> {
-  return put('/user/editPassword', data, { flag: true })
+  return put('/system/user/editPassword', data, { flag: true })
 }
 
 /**
@@ -119,7 +119,7 @@ export async function updatePasswordApi(data: { originalPass: string, targetPass
  * @param params 
  */
 export async function resetPasswordApi(id: number) {
-   return get('/user/resetPassword', { flag: true, params: { id } })
+   return get('/system/user/resetPassword', { flag: true, params: { id } })
 }
 
 /**
@@ -128,7 +128,7 @@ export async function resetPasswordApi(id: number) {
  * @returns 
  */
 export async function getUserApi(id: string): Promise<GetUserVO> {
-   const res = await get<GetUserVO>('/user/getUser', { flag: true, params: { id } })
+   const res = await get<GetUserVO>('/system/user/getUser', { flag: true, params: { id } })
    return res.data;
 }
 
@@ -137,5 +137,5 @@ export async function getUserApi(id: string): Promise<GetUserVO> {
  * @param params 
  */
 export async function editSelfApi(params: EditSelfDTO): Promise<any> {
-   return put('/user/editSelf', params, { flag: true })
+   return put('/system/user/editSelf', params, { flag: true })
 }

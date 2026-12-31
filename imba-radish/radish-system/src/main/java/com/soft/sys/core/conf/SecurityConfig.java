@@ -1,19 +1,17 @@
 package com.soft.sys.core.conf;
 
-import com.soft.sys.core.filter.AuthorizationVerifyFilter;
+import com.soft.common.constants.WebSocketConstant;
+import com.soft.sys.core.filter.GatewayIdentityAuthenticationFilter;
 import com.soft.sys.core.filter.LoginLogFilter;
-import com.soft.sys.core.filter.RateLimitFilter;
 import com.soft.sys.core.handle.AuthenticationHandler;
 import com.soft.sys.core.handle.CustomAccessDeniedHandler;
 import com.soft.sys.core.handle.LogoutAfterSuccessHandler;
 import com.soft.sys.properties.AuthorizationIgnoreProperty;
 import com.soft.sys.properties.RadishProperty;
-import com.soft.sys.properties.RateLimitProperty;
 import com.soft.sys.event.SysLogPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -28,13 +26,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
-import org.springframework.util.PathMatcher;
 
 /**
  * Spring Security 核心配置
  *
- * <p>过滤器链顺序：LoginLogFilter → RateLimitFilter → AuthorizationVerifyFilter → 业务处理</p>
- * <p>认证方式：无状态 JWT（从 Redis 校验 token → 用户名映射）</p>
+ * <p>过滤器链顺序：LoginLogFilter → GatewayIdentityAuthenticationFilter → 业务处理；
+ * 限流与 token 认证由网关统一执行，system 只依据网关身份头建立安全上下文并做授权。</p>
  *
  * @author cyx
  */
@@ -48,12 +45,9 @@ public class SecurityConfig {
     private final LogoutAfterSuccessHandler logoutAfterSuccessHandler;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
     private final UserDetailsService userDetailsService;
-    private final RedisTemplate<String, Object> redisTemplate;
     private final AuthorizationIgnoreProperty authorizationIgnoreProperty;
-    private final RateLimitProperty rateLimitProperty;
     private final RadishProperty radishProperty;
     private final SysLogPublisher sysLogProduce;
-    private final PathMatcher pathMatcher;
 
     /**
      * BCrypt 强哈希密码编码器
@@ -80,7 +74,7 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
 
-                // 无状态会话 — JWT 鉴权，服务端不维护 HttpSession
+                // 无状态会话 — 认证由网关完成，服务端不维护 HttpSession
                 .sessionManagement(conf -> conf.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 // 安全上下文存入 Request 属性（匹配无状态模式）
@@ -94,6 +88,8 @@ public class SecurityConfig {
 
                 // 权限规则：白名单放行，其余全部认证
                 .authorizeHttpRequests(auth -> auth
+                        // 服务间内网接口（网关不对外路由 /internal/**），由 WS 服务传递已鉴权的 userId/deviceType
+                        .requestMatchers(WebSocketConstant.INTERNAL_BASE_PATH + "/**").permitAll()
                         .requestMatchers(authorizationIgnoreProperty.getUrl().toArray(String[]::new)).permitAll()
                         .anyRequest().authenticated()
                 )
@@ -112,15 +108,12 @@ public class SecurityConfig {
 
                 // 过滤器链（顺序敏感）
                 .addFilterBefore(
-                        new AuthorizationVerifyFilter(userDetailsService, redisTemplate),
+                        new GatewayIdentityAuthenticationFilter(userDetailsService, authorizationIgnoreProperty),
                         UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(
-                        new RateLimitFilter(redisTemplate, rateLimitProperty, pathMatcher),
-                        AuthorizationVerifyFilter.class)
                 // 登录日志位于最外层，保证能完整包装请求/响应
                 .addFilterBefore(
                         new LoginLogFilter(sysLogProduce, radishProperty),
-                        RateLimitFilter.class);
+                        GatewayIdentityAuthenticationFilter.class);
 
         return http.build();
     }

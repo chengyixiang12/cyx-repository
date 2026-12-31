@@ -1,13 +1,13 @@
 package com.soft.sys.websocket.handler;
 
 import com.alibaba.fastjson2.JSON;
-import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.constants.WebSocketConstant;
+import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.sys.enums.WebSocketOrderEnum;
-import com.soft.sys.model.dto.UserDTO;
 import com.soft.sys.properties.RadishProperty;
-import com.soft.websocket.api.WebSocketConcreteHandler;
-import com.soft.websocket.api.WsContext;
+import com.soft.sys.websocket.remote.RemoteWsClient;
+import com.soft.websocket.api.WsUpstreamContext;
+import com.soft.websocket.api.WsUpstreamHandler;
 import com.soft.websocket.receive.RefreshTokenRequest;
 import com.soft.websocket.send.RefreshTokenResponse;
 import lombok.RequiredArgsConstructor;
@@ -15,67 +15,77 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.web.socket.AbstractWebSocketMessage;
-import org.springframework.web.socket.TextMessage;
-import org.springframework.web.socket.WebSocketSession;
 
-import java.io.IOException;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
- * @author cyq
- * @date 2025/11/21
- * @description
+ * token 无感刷新处理器（上行指令 {@code REFRESH_TOKEN}）。
+ *
+ * <p>认证域仍归 system；刷新后同步通知 WS 连接服务更新 session attributes，
+ * 保证后续心跳检查使用新 token。</p>
+ *
+ * @author cyx
  */
 @Component
 @Slf4j
 @RequiredArgsConstructor
-public class RefreshTokenHandler implements WebSocketConcreteHandler<String> {
+public class RefreshTokenHandler implements WsUpstreamHandler<String> {
 
     private final RadishProperty radishProperty;
-
     private final RedisTemplate<String, Object> redisTemplate;
+    private final RemoteWsClient remoteWsClient;
 
     @Override
-    public void handle(WsContext context, AbstractWebSocketMessage<String> message) throws IOException {
-        WebSocketSession session = context.session();
+    public void handle(WsUpstreamContext context, String message) {
+        RefreshTokenRequest request = JSON.parseObject(message, RefreshTokenRequest.class);
+        String fingerprint = request.getFingerprint();
+        Long userId = context.userId();
+        String deviceType = context.deviceType();
 
-        RefreshTokenRequest refreshTokenRecParm = JSON.parseObject(message.getPayload(), RefreshTokenRequest.class);
-        String fingerprint = refreshTokenRecParm.getFingerprint();
-
-        UserDTO userDto = (UserDTO) session.getAttributes().get(WebSocketConstant.WEBSOCKET_USER);
-        String deviceType = (String) session.getAttributes().get(WebSocketConstant.DEVICE_TYPE);
-        String oldToken = (String) session.getAttributes().get(WebSocketConstant.AUTHORIZATION);
-
-        RefreshTokenResponse refreshTokenSendParam = new RefreshTokenResponse();
-        refreshTokenSendParam.setOrder(WebSocketOrderEnum.REFRESH_TOKEN.toString());
+        RefreshTokenResponse response = new RefreshTokenResponse();
+        response.setOrder(WebSocketOrderEnum.REFRESH_TOKEN.toString());
 
         String fingerprintCache = (String) redisTemplate.opsForValue()
-                .get(RedisKeyPrefix.FINGERPRINT.getPrefix() + userDto.getId() + ":" + deviceType);
+                .get(RedisKeyPrefix.FINGERPRINT.getPrefix() + userId + ":" + deviceType);
         if (StringUtils.isBlank(fingerprintCache) || !fingerprintCache.equals(fingerprint)) {
-            refreshTokenSendParam.setMsg("token刷新失败");
-            log.warn("token refresh fail");
-            session.sendMessage(new TextMessage(refreshTokenSendParam.toJsonString()));
+            response.setMsg("token刷新失败");
+            log.warn("token refresh fail, userId={}, deviceType={}", userId, deviceType);
+            context.send(response.toJsonString());
+            return;
+        }
+
+        String userDevicesKey = RedisKeyPrefix.USER_DEVICES.getPrefix() + userId;
+        Object oldTokenObj = redisTemplate.opsForHash().get(userDevicesKey, deviceType);
+        String oldToken = oldTokenObj == null ? null : String.valueOf(oldTokenObj);
+
+        String username = (String) redisTemplate.opsForValue()
+                .get(RedisKeyPrefix.AUTHORIZATION_USERNAME.getPrefix() + oldToken);
+        if (StringUtils.isBlank(username)) {
+            response.setMsg("token刷新失败");
+            log.warn("token refresh fail: current token expired, userId={}, deviceType={}", userId, deviceType);
+            context.send(response.toJsonString());
             return;
         }
 
         String token = UUID.randomUUID().toString();
         long expire = radishProperty.getToken().getExpireTime();
-        // 更新attributes的token
-        session.getAttributes().put(WebSocketConstant.AUTHORIZATION, token);
-        // 存储token，并更新该设备对应的 token 记录
         redisTemplate.opsForValue().set(RedisKeyPrefix.AUTHORIZATION_USERNAME.getPrefix() + token,
-                userDto.getUsername(), expire, TimeUnit.SECONDS);
-        redisTemplate.opsForHash().put(RedisKeyPrefix.USER_DEVICES.getPrefix() + userDto.getId(), deviceType, token);
-        redisTemplate.expire(RedisKeyPrefix.USER_DEVICES.getPrefix() + userDto.getId(), expire, TimeUnit.SECONDS);
-        // 旧 token 立即失效
+                username, expire, TimeUnit.SECONDS);
+        redisTemplate.opsForHash().put(userDevicesKey, deviceType, token);
+        redisTemplate.expire(userDevicesKey, expire, TimeUnit.SECONDS);
         if (StringUtils.isNotBlank(oldToken)) {
             redisTemplate.delete(RedisKeyPrefix.AUTHORIZATION_USERNAME.getPrefix() + oldToken);
         }
-        log.info("{} token refreshed, deviceType={}", userDto.getUsername(), deviceType);
-        refreshTokenSendParam.setToken(token);
-        session.sendMessage(new TextMessage(refreshTokenSendParam.toJsonString()));
+
+        remoteWsClient.post(WebSocketConstant.INTERNAL_PATH_UPDATE_TOKEN,
+                uri -> uri.queryParam("userId", userId)
+                        .queryParam("deviceType", deviceType)
+                        .queryParam("token", token));
+
+        log.info("{} token refreshed, deviceType={}", username, deviceType);
+        response.setToken(token);
+        context.send(response.toJsonString());
     }
 
     @Override

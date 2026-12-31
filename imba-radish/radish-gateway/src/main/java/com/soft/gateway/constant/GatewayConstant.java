@@ -14,16 +14,6 @@ public final class GatewayConstant {
     }
 
     /**
-     * 下游用户 ID（字符串形式，避免 header 精度问题）
-     */
-    public static final String HEADER_USER_ID = "X-User-Id";
-
-    /**
-     * 下游用户名
-     */
-    public static final String HEADER_USER_NAME = "X-User-Name";
-
-    /**
      * 用户缓存 JSON 中用户 ID 字段名
      */
     public static final String USER_INFO_ID_FIELD = "id";
@@ -37,4 +27,9 @@ public final class GatewayConstant {
      * 网关下发的研发标识，供后续路由/审计使用
      */
     public static final String GATEWAY_NAME = "radish-gateway";
+
+    /**
+     * WebSocket 握手路径匹配模式（与网关 ws 路由一致）
+     */
+    public static final String WS_PATH_PATTERN = "/ws/**";
 }

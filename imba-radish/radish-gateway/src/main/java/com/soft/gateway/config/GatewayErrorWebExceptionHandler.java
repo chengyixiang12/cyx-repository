@@ -8,6 +8,7 @@ import org.springframework.boot.webflux.error.ErrorWebExceptionHandler;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
@@ -32,7 +33,7 @@ public class GatewayErrorWebExceptionHandler implements ErrorWebExceptionHandler
             return Mono.error(ex);
         }
         log.error("网关请求处理失败: {}", ex.getMessage());
-        if (hasCause(ex, ConnectException.class)) {
+        if (hasCause(ex) || isServiceUnavailable(ex)) {
             return GatewayResponseWriter.write(exchange.getResponse(), HttpStatus.SERVICE_UNAVAILABLE,
                     R.fail("下游服务暂不可用，请稍后再试"));
         }
@@ -40,9 +41,19 @@ public class GatewayErrorWebExceptionHandler implements ErrorWebExceptionHandler
                 R.fail(ResultEnum.FAIL_NORMAL));
     }
 
-    private boolean hasCause(Throwable throwable, Class<? extends Throwable> type) {
+    private boolean isServiceUnavailable(Throwable throwable) {
         for (Throwable t = throwable; t != null; t = t.getCause()) {
-            if (type.isInstance(t)) {
+            if (t instanceof ResponseStatusException rse
+                    && rse.getStatusCode().value() == HttpStatus.SERVICE_UNAVAILABLE.value()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasCause(Throwable throwable) {
+        for (Throwable t = throwable; t != null; t = t.getCause()) {
+            if (t instanceof ConnectException) {
                 return true;
             }
         }

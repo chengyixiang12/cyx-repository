@@ -6,7 +6,7 @@ import { get, post } from '@/utils/http'
  * @param email 邮箱
  */
 export async function sendRegistCaptchaApi(email: string | null) {
-    await get('/message/sendRegistCaptcha', { flag: false, params: { email } })
+    await get('/system/message/sendRegistCaptcha', { flag: false, params: { email } })
 }
 
 /**
@@ -14,5 +14,5 @@ export async function sendRegistCaptchaApi(email: string | null) {
  * @param data 
  */
 export async function registerApi(data: RegisterDTO) {
-    await post('/auth/register', data, { flag: false })
+    await post('/system/auth/register', data, { flag: false })
 }

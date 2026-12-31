@@ -1,6 +1,6 @@
 spring:
   application:
-    name: radish-ws
+    name: radish-websocket
   main:
     web-application-type: servlet
   profiles:

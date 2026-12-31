@@ -9,7 +9,7 @@ import { get, post, put, del } from '@/utils/http';
  * @returns 
  */
 export async function getRolesApi(data: GetRolesDTO): Promise<PaginatedData<SysRolesVO>> {
-    const res = await post<PaginatedData<SysRolesVO>>('/role/getRoles', data, { flag: true });
+    const res = await post<PaginatedData<SysRolesVO>>('/system/role/getRoles', data, { flag: true });
     return res.data;
 }
 
@@ -19,7 +19,7 @@ export async function getRolesApi(data: GetRolesDTO): Promise<PaginatedData<SysR
  * @returns 
  */
 export async function getRoleApi(id: string): Promise<SysRoleVO> {
-    const res = await get<SysRoleVO>('/role/getRole', { params: { id }, flag: true })
+    const res = await get<SysRoleVO>('/system/role/getRole', { params: { id }, flag: true })
     return res.data;
 }
 
@@ -28,7 +28,7 @@ export async function getRoleApi(id: string): Promise<SysRoleVO> {
  * @param params 
  */
 export async function addRoleApi(data: SaveRoleDTO) {
-    await post('/role', data, { flag: true })
+    await post('/system/role', data, { flag: true })
 }
 
 /**
@@ -36,7 +36,7 @@ export async function addRoleApi(data: SaveRoleDTO) {
  * @param data 
  */
 export async function updateRoleApi(data: SaveRoleDTO) {
-    await put('/role', data, { flag: true })
+    await put('/system/role', data, { flag: true })
 }
 
 /**
@@ -44,7 +44,7 @@ export async function updateRoleApi(data: SaveRoleDTO) {
  * @param id 删除角色
  */
 export async function deleteRoleApi(id: string) {
-    await del('/role', null, { flag: true, params: { id } })
+    await del('/system/role', null, { flag: true, params: { id } })
 }
 
 /**
@@ -52,7 +52,7 @@ export async function deleteRoleApi(id: string) {
  * @param id 
  */
 export async function enableRoleApi(id :string) {
-    await get('/role/enableRole', { flag: true, params: { id } })
+    await get('/system/role/enableRole', { flag: true, params: { id } })
 }
 
 /**
@@ -60,7 +60,7 @@ export async function enableRoleApi(id :string) {
  * @param id 
  */
 export async function forbiddenRoleApi(id :string) {
-    await get('/role/forbiddenRole', { params: { id }, flag: true })
+    await get('/system/role/forbiddenRole', { params: { id }, flag: true })
 }
 
 /**
@@ -68,7 +68,7 @@ export async function forbiddenRoleApi(id :string) {
  * @param id 
  */
 export async function setDefaultRoleApi(id :string) {
-    await get('/role/setDefaultRole', { params: { id }, flag: true })
+    await get('/system/role/setDefaultRole', { params: { id }, flag: true })
 }
 
 /**
@@ -76,7 +76,7 @@ export async function setDefaultRoleApi(id :string) {
  * @param id 
  */
 export async function setFixRoleApi(id :string) {
-    await get('/role/setFixRole', { flag: true, params: { id } })
+    await get('/system/role/setFixRole', { flag: true, params: { id } })
 }
 
 /**
@@ -84,7 +84,7 @@ export async function setFixRoleApi(id :string) {
  * @param id 
  */
 export async function cancelFixRoleApi(id :string) {
-    await get('/role/cancelFixRole', { flag: true, params: { id } })
+    await get('/system/role/cancelFixRole', { flag: true, params: { id } })
 }
 
 /**
@@ -92,7 +92,7 @@ export async function cancelFixRoleApi(id :string) {
  * @param data 
  */
 export async function updateRolePermissionsApi(data: SetPermissionsDTO) {
-    await post('/role/setPermissions', data, { flag: true })
+    await post('/system/role/setPermissions', data, { flag: true })
 }
 
 /**
@@ -100,13 +100,13 @@ export async function updateRolePermissionsApi(data: SetPermissionsDTO) {
  * @param data 
  */
 export async function updateRoleMenusApi(data: SetMenusDTO) {
-    await post('/role/setMenus', data, { flag: true })
+    await post('/system/role/setMenus', data, { flag: true })
 }
 
 /**
  * 获取角色的下拉框数据
  */
 export async function getRoleSelectApi(): Promise<GetRoleSelectVO[]> {
-    const res = await get<GetRoleSelectVO[]>('/role/getRoleSelect', { flag: true })
+    const res = await get<GetRoleSelectVO[]>('/system/role/getRoleSelect', { flag: true })
     return res.data
 }

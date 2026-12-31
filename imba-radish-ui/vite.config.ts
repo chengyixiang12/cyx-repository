@@ -11,13 +11,13 @@ export default defineConfig({
     port: 5147,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8081', // 设置代理目标
+        target: 'http://127.0.0.1:8080', // 设置代理目标
         changeOrigin: true, // 是否改变请求源地址
         xfwd: true, // 透传真实客户端 IP 到 X-Forwarded-For，供后端 RemoteIpValve 解析
         rewrite: (path) => path.replace(/^\/api/, '') // 将 /api 替换为空字符串
       },
       '/ws': {
-        target: 'ws://127.0.0.1:8081', // 设置代理目标
+        target: 'ws://127.0.0.1:8080', // 设置代理目标
         changeOrigin: true, // 是否改变请求源地址
         xfwd: true, // 透传真实客户端 IP 到 X-Forwarded-For，供后端 RemoteIpValve 解析
       },

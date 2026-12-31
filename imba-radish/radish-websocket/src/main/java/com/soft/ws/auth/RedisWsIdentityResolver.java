@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 /**
  * 基于共享 Redis 的 WS 服务身份解析。
  *
- * <p>解析链路与单体的 {@code WebSocketInterceptor} 等价，但不依赖
+ * <p>与网关 token 鉴权共用同一套 Redis 身份链路，但不依赖
  * {@code UserDetailsService} / 业务 {@code UserDTO}：
  * <ol>
  *   <li>{@code radish:token:<token>} → username；</li>

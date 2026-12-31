@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import com.soft.websocket.config.WebSocketProperty;
 import com.soft.websocket.api.WebSocketConcreteHandler;
 import com.soft.websocket.api.WebSocketConcreteHolder;
+import com.soft.websocket.api.WebSocketBusinessForwarder;
 import com.soft.websocket.api.WsContext;
 import com.soft.websocket.receive.AbstractWebSocketRequest;
 import com.soft.websocket.receive.WebSocketRequest;
@@ -29,9 +30,16 @@ import java.nio.ByteBuffer;
 public class WebSocketHandler extends AbstractWebSocketHandler {
 
     private final WebSocketProperty webSocketProperty;
+    private final WebSocketBusinessForwarder businessForwarder;
 
     public WebSocketHandler(WebSocketProperty webSocketProperty) {
+        this(webSocketProperty, null);
+    }
+
+    public WebSocketHandler(WebSocketProperty webSocketProperty,
+                            WebSocketBusinessForwarder businessForwarder) {
         this.webSocketProperty = webSocketProperty;
+        this.businessForwarder = businessForwarder;
     }
 
     @Override
@@ -49,19 +57,29 @@ public class WebSocketHandler extends AbstractWebSocketHandler {
             return;
         }
 
-        // 注册表即指令白名单：未注册的指令（含仅服务端下发的 FORCE_OFFLINE 等）一律拒绝
+        WsContext context = WsContext.of(session);
+
+        // 1) 连接服务本地内核处理器（心跳等）
         @SuppressWarnings("unchecked")
         WebSocketConcreteHandler<String> webSocketConcreteHandler =
                 (WebSocketConcreteHandler<String>) WebSocketConcreteHolder.getConcreteHandler(order);
-        if (webSocketConcreteHandler == null) {
-            WebSocketResponse sendParams = new WebSocketResponse();
-            sendParams.setStatus(false);
-            sendParams.setMsg("无效的指令");
-            log.warn("指令 {} 未注册处理器, 已拒绝", order);
-            session.sendMessage(new TextMessage(sendParams.toJsonString()));
+        if (webSocketConcreteHandler != null) {
+            webSocketConcreteHandler.handle(context, message);
             return;
         }
-        webSocketConcreteHandler.handle(WsContext.of(session), message);
+
+        // 2) 白名单内的业务指令转发给业务服务处理，连接服务不承载业务逻辑
+        if (businessForwarder != null && webSocketProperty.isBusinessOrder(order)) {
+            businessForwarder.forward(context, payload);
+            return;
+        }
+
+        // 3) 未注册的指令（含仅服务端下发的 FORCE_OFFLINE 等）一律拒绝
+        WebSocketResponse sendParams = new WebSocketResponse();
+        sendParams.setStatus(false);
+        sendParams.setMsg("无效的指令");
+        log.warn("指令 {} 未注册处理器, 已拒绝", order);
+        session.sendMessage(new TextMessage(sendParams.toJsonString()));
     }
 
     @Override

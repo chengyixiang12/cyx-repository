@@ -29,6 +29,16 @@ public class WebSocketProperty {
     private String binaryOrder;
 
     /**
+     * 允许上行的业务指令白名单；命中后由 WebSocketBusinessForwarder 转发给业务服务处理。
+     * 内核框架指令（PING/PONG）与仅服务端下发的指令（FORCE_OFFLINE 等）不在此列。
+     */
+    private List<String> businessOrders = List.of();
+
+    public boolean isBusinessOrder(String order) {
+        return order != null && businessOrders != null && businessOrders.contains(order);
+    }
+
+    /**
      * 端点开关配置，见 WebSocketConfig 的 @ConditionalOnProperty
      */
     private Gateway gateway = new Gateway();

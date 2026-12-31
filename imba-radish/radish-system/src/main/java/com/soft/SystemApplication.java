@@ -1,22 +1,22 @@
 package com.soft;
 
-//import com.soft.common.handle.EnvLoaderHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-@SpringBootApplication
+/**
+ * system 业务服务：不建立 WebSocket 连接，也不加载 common-websocket 内核 Bean；
+ * WS 在线状态与消息下发统一通过远程门面调用 radish-websocket。
+ */
+@SpringBootApplication(scanBasePackages = {"com.soft.sys", "com.soft.module", "com.soft.common"})
 @EnableCaching
 @EnableScheduling
 @Slf4j
 public class SystemApplication {
 
     public static void main(String[] args) {
-//        SpringApplicationBuilder initializers = new SpringApplicationBuilder(ImbaRadishApplication.class);
-//        initializers.initializers(new EnvLoaderHandler());
-//        initializers.run(args);
         SpringApplication.run(SystemApplication.class, args);
         log.info("radish-system started");
     }

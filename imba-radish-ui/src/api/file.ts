@@ -33,7 +33,7 @@ export interface MergeChunkParams {
  * @returns 
  */
 export async function getFileByIdApi(id: string): Promise<Blob> {
-  const res = await get<Blob>('/file/downloadFile', { flag: true, params: { id }, responseType: 'blob'});
+  const res = await get<Blob>('/system/file/downloadFile', { flag: true, params: { id }, responseType: 'blob'});
   return res.data;
 }
 
@@ -41,7 +41,7 @@ export async function getFileByIdApi(id: string): Promise<Blob> {
  * 上传文件（小文件直传）
  */
 export async function uploadFileApi(params: FormData, options: UploadRequestOptions = {}): Promise<UploadFileVO> {
-  const res = await post<UploadFileVO>('/file/upload', params, {
+  const res = await post<UploadFileVO>('/system/file/upload', params, {
     flag: true,
     headers: { 'Content-Type': 'multipart/form-data' },
     timeout: options.timeout ?? FILE_TIMEOUT,
@@ -76,7 +76,7 @@ export async function getMyFilesApi(data: FilesDTO): Promise<PaginatedData<Files
  * @param id 
  */
 export async function deleteFileApi(id: string): Promise<void> {
-  await del('/file', null, { params: { id }, flag: true })
+  await del('/system/file', null, { params: { id }, flag: true })
 }
 
 /**
@@ -85,7 +85,7 @@ export async function deleteFileApi(id: string): Promise<void> {
  * @param name 新文件名
  */
 export async function renameFileApi(id: string, name: string): Promise<void> {
-  await put('/file/rename', null, { flag: true, params: { id, name } })
+  await put('/system/file/rename', null, { flag: true, params: { id, name } })
 }
 
 /**
@@ -95,7 +95,7 @@ export async function renameFileApi(id: string, name: string): Promise<void> {
  * @returns
  */
 export async function downloadFileApi(id: string, silent = false): Promise<Blob> {
-  const blob = await getBlob<Blob>('/file/downloadFile', { flag: true, params: { id }, silent });
+  const blob = await getBlob<Blob>('/system/file/downloadFile', { flag: true, params: { id }, silent });
   return blob;
 }
 
@@ -103,7 +103,7 @@ export async function downloadFileApi(id: string, silent = false): Promise<Blob>
  * 上传单个分片
  */
 export async function uploadChunkApi(formData: FormData, options: UploadRequestOptions = {}): Promise<void> {
-  await post<void>('/file/uploadChunk', formData, {
+  await post<void>('/system/file/uploadChunk', formData, {
     flag: true,
     headers: { 'Content-Type': 'multipart/form-data' },
     timeout: options.timeout ?? CHUNK_TIMEOUT,
@@ -117,7 +117,7 @@ export async function uploadChunkApi(formData: FormData, options: UploadRequestO
  */
 export async function mergeChunkApi(params: MergeChunkParams): Promise<UploadFileVO> {
     const { signal, folderId, ...query } = params
-    const res = await post<UploadFileVO>('/file/mergeChunk', undefined, {
+    const res = await post<UploadFileVO>('/system/file/mergeChunk', undefined, {
         flag: true,
         params: { ...query, folderId: folderId ?? undefined },
         timeout: MERGE_TIMEOUT,
@@ -133,7 +133,7 @@ export async function mergeChunkApi(params: MergeChunkParams): Promise<UploadFil
  * @returns 
  */
 export async function getFileUrlApi(id: string, isInline: string): Promise<GetFileUrlVO> {
-  const res = await get<GetFileUrlVO>('/file/getFileUrl', { flag: true, params: { id, isInline}});
+  const res = await get<GetFileUrlVO>('/system/file/getFileUrl', { flag: true, params: { id, isInline}});
   return res.data;
 }
 
@@ -141,7 +141,7 @@ export async function getFileUrlApi(id: string, isInline: string): Promise<GetFi
  * 根据md5获取文件（秒传）；命中时返回文件 id，未命中返回 null
  */
 export async function getFileByMd5Api(fileMd5: string, fileName: string, signal?: AbortSignal, folderId?: string | null): Promise<GetFileByMd5VO> {
-    const res = await get<GetFileByMd5VO>('/file/getFileByMd5', { flag: true, params: { fileMd5, fileName, folderId: folderId ?? undefined }, signal });
+    const res = await get<GetFileByMd5VO>('/system/file/getFileByMd5', { flag: true, params: { fileMd5, fileName, folderId: folderId ?? undefined }, signal });
     return res.data;
 }
 
@@ -152,7 +152,7 @@ export async function getFileByMd5Api(fileMd5: string, fileName: string, signal?
  * @returns 
  */
 export async function existFileApi(fileMd5: string, fileName: string): Promise<boolean> {
-  const res = await get<boolean>('/file/existFile', { flag: true, params: { fileMd5, fileName }});
+  const res = await get<boolean>('/system/file/existFile', { flag: true, params: { fileMd5, fileName }});
   return res.data;
 }
 
@@ -165,7 +165,7 @@ export async function getUploadProgressApi(
   chunkSize: number,
   signal?: AbortSignal
 ): Promise<ChunkProgressVO> {
-  const res = await get<ChunkProgressVO>('/file/getUploadProgress', {
+  const res = await get<ChunkProgressVO>('/system/file/getUploadProgress', {
     flag: true,
     params: { fileMd5, fileSize, chunkSize },
     signal
@@ -177,7 +177,7 @@ export async function getUploadProgressApi(
  * 取消上传时清理服务端已落盘的分片（失败也无所谓，服务端 TTL 会兜底回收）
  */
 export async function cancelChunkApi(fileMd5: string): Promise<void> {
-    await del('/file/cancelChunk', null, { params: { fileMd5 }, flag: true, silent: true })
+    await del('/system/file/cancelChunk', null, { params: { fileMd5 }, flag: true, silent: true })
 }
 
 // ==================== 文件夹 ====================
@@ -186,7 +186,7 @@ export async function cancelChunkApi(fileMd5: string): Promise<void> {
  * 获取文件夹层内容（子文件夹 + 文件分页 + 面包屑）
  */
 export async function getFileListApi(data: { folderId?: string | null; keyword?: string; pageNum: number; pageSize: number }): Promise<FolderContentVO> {
-    const res = await post('/file/list', data, { flag: true });
+    const res = await post('/system/file/list', data, { flag: true });
     return res.data;
 }
 
@@ -194,28 +194,28 @@ export async function getFileListApi(data: { folderId?: string | null; keyword?:
  * 新建文件夹
  */
 export async function addFolderApi(name: string, parentId?: string | null): Promise<void> {
-    await post('/file/folder', null, { flag: true, params: { name, parentId: parentId ?? undefined } });
+    await post('/system/file/folder', null, { flag: true, params: { name, parentId: parentId ?? undefined } });
 }
 
 /**
  * 重命名文件夹
  */
 export async function renameFolderApi(id: string, name: string): Promise<void> {
-    await put('/file/folder', null, { flag: true, params: { id, name } });
+    await put('/system/file/folder', null, { flag: true, params: { id, name } });
 }
 
 /**
  * 删除文件夹（非空禁删）
  */
 export async function deleteFolderApi(id: string): Promise<void> {
-    await del('/file/folder', null, { params: { id }, flag: true });
+    await del('/system/file/folder', null, { params: { id }, flag: true });
 }
 
 /**
  * 获取全部文件夹树
  */
 export async function getFolderTreeApi(): Promise<FolderTreeNodeVO[]> {
-    const res = await get<FolderTreeNodeVO[]>('/file/folderTree', { flag: true });
+    const res = await get<FolderTreeNodeVO[]>('/system/file/folderTree', { flag: true });
     return res.data;
 }
 
@@ -223,5 +223,5 @@ export async function getFolderTreeApi(): Promise<FolderTreeNodeVO[]> {
  * 移动文件到目标文件夹（folderId 为空时后端归入系统文件夹）
  */
 export async function moveFileApi(id: string, folderId?: string | null): Promise<void> {
-    await put('/file/move', null, { flag: true, params: { id, folderId: folderId ?? undefined } });
+    await put('/system/file/move', null, { flag: true, params: { id, folderId: folderId ?? undefined } });
 }

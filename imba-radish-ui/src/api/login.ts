@@ -5,7 +5,7 @@ import { post, get } from '@/utils/http';
  * 获取登录页公告（仅已发布，按公布时间倒序最多 5 条）
  */
 export async function getLoginAnnouncementsApi(): Promise<LoginAnnouncementVO[]> {
-  const res = await get<LoginAnnouncementVO[]>('/auth/loginAnnouncements', { flag: false, silent: true });
+  const res = await get<LoginAnnouncementVO[]>('/system/auth/loginAnnouncements', { flag: false, silent: true });
   return res.data || [];
 }
 
@@ -13,7 +13,7 @@ export async function getLoginAnnouncementsApi(): Promise<LoginAnnouncementVO[]>
  * 获取滑块验证码
  */
 export async function getSliderCaptcha(uuid: string): Promise<SliderCaptchaVO> {
-  const res = await get<SliderCaptchaVO>('/auth/getSliderCaptcha', { flag: false, params: { uuid }, silent: true });
+  const res = await get<SliderCaptchaVO>('/system/auth/getSliderCaptcha', { flag: false, params: { uuid }, silent: true });
   return res.data;
 }
 
@@ -21,7 +21,7 @@ export async function getSliderCaptcha(uuid: string): Promise<SliderCaptchaVO> {
  * 校验滑块验证码（失败时由组件自行提示，不弹全局 toast）
  */
 export async function verifySliderCaptcha(uuid: string, x: number): Promise<void> {
-  await post('/auth/verifySliderCaptcha', { uuid, x }, { flag: false, silent: true });
+  await post('/system/auth/verifySliderCaptcha', { uuid, x }, { flag: false, silent: true });
 }
 
 /**
@@ -30,7 +30,7 @@ export async function verifySliderCaptcha(uuid: string, x: number): Promise<void
  * @param passEncode 加密密码
  */
 export async function login(data: LoginDTO): Promise<LoginVO> {
-  const res = await post<LoginVO>('/auth/login', data, { flag: false });
+  const res = await post<LoginVO>('/system/auth/login', data, { flag: false });
   return res.data;
 }
 
@@ -38,7 +38,7 @@ export async function login(data: LoginDTO): Promise<LoginVO> {
 * 退出登录
 */
 export async function logouted(): Promise<any> {
-  const res = await get('/logout', { flag: true });
+  const res = await get('/system/logout', { flag: true });
   return res.data
 }
 
@@ -47,7 +47,7 @@ export async function logouted(): Promise<any> {
  * @param email 
  */
 export async function sendCaptchaApi(email: string): Promise<string> {
-  const res = await get('/message/sendLoginCaptcha', { flag: false, params: { email } })
+  const res = await get('/system/message/sendLoginCaptcha', { flag: false, params: { email } })
   return res.msg
 }
 /**
@@ -55,7 +55,7 @@ export async function sendCaptchaApi(email: string): Promise<string> {
  * @param email
  */
 export async function sendForgotPasswordCaptchaApi(email: string): Promise<string> {
-  const res = await get('/message/sendForgotPasswordCaptcha', { flag: false, params: { email } })
+  const res = await get('/system/message/sendForgotPasswordCaptcha', { flag: false, params: { email } })
   return res.msg
 }
 
@@ -66,6 +66,6 @@ export async function sendForgotPasswordCaptchaApi(email: string): Promise<strin
  * @param password RSA 加密后的新密码
  */
 export async function forgotPasswordApi(email: string, verificationCode: string, password: string): Promise<string> {
-  const res = await post('/auth/forgotPassword', { email, verificationCode, password }, { flag: false, silent: true })
+  const res = await post('/system/auth/forgotPassword', { email, verificationCode, password }, { flag: false, silent: true })
   return res.msg
 }

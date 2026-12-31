@@ -19,7 +19,7 @@ import { del, get, post } from '@/utils/http';
  * @returns
  */
 export async function getWorkflowTodosApi(data: GetWorkflowTasksDTO): Promise<PaginatedData<WfTasksVO>> {
-    const res = await post<PaginatedData<WfTasksVO>>('/workflow/getTodos', data, { flag: true });
+    const res = await post<PaginatedData<WfTasksVO>>('/system/workflow/getTodos', data, { flag: true });
     return res.data;
 }
 
@@ -29,7 +29,7 @@ export async function getWorkflowTodosApi(data: GetWorkflowTasksDTO): Promise<Pa
  * @returns
  */
 export async function getWorkflowDonesApi(data: GetWorkflowTasksDTO): Promise<PaginatedData<WfTasksVO>> {
-    const res = await post<PaginatedData<WfTasksVO>>('/workflow/getDones', data, { flag: true });
+    const res = await post<PaginatedData<WfTasksVO>>('/system/workflow/getDones', data, { flag: true });
     return res.data;
 }
 
@@ -39,7 +39,7 @@ export async function getWorkflowDonesApi(data: GetWorkflowTasksDTO): Promise<Pa
  * @returns
  */
 export async function getMyWorkflowInstancesApi(data: GetMyInstancesDTO): Promise<PaginatedData<WfInstancesVO>> {
-    const res = await post<PaginatedData<WfInstancesVO>>('/workflow/getMyInstances', data, { flag: true });
+    const res = await post<PaginatedData<WfInstancesVO>>('/system/workflow/getMyInstances', data, { flag: true });
     return res.data;
 }
 
@@ -49,7 +49,7 @@ export async function getMyWorkflowInstancesApi(data: GetMyInstancesDTO): Promis
  * @returns
  */
 export async function getWorkflowTraceApi(id: string): Promise<WfTraceVO> {
-    const res = await get<WfTraceVO>('/workflow/getTrace', { flag: true, params: { id } });
+    const res = await get<WfTraceVO>('/system/workflow/getTrace', { flag: true, params: { id } });
     return res.data;
 }
 
@@ -58,7 +58,7 @@ export async function getWorkflowTraceApi(id: string): Promise<WfTraceVO> {
  * @returns
  */
 export async function getApproverOptionsApi(): Promise<WfUserOptionVO[]> {
-    const res = await get<WfUserOptionVO[]>('/workflow/getApproverOptions', { flag: true });
+    const res = await get<WfUserOptionVO[]>('/system/workflow/getApproverOptions', { flag: true });
     return res.data;
 }
 
@@ -67,7 +67,7 @@ export async function getApproverOptionsApi(): Promise<WfUserOptionVO[]> {
  * @param data
  */
 export async function startWorkflowApi(data: StartWorkflowDTO) {
-    await post('/workflow/start', data, { flag: true });
+    await post('/system/workflow/start', data, { flag: true });
 }
 
 /**
@@ -75,7 +75,7 @@ export async function startWorkflowApi(data: StartWorkflowDTO) {
  * @param id 流程实例id
  */
 export async function deleteWorkflowInstanceApi(id: string) {
-    await del('/workflow/delete', null, { flag: true, params: { id } });
+    await del('/system/workflow/delete', null, { flag: true, params: { id } });
 }
 
 /**
@@ -83,7 +83,7 @@ export async function deleteWorkflowInstanceApi(id: string) {
  * @param data
  */
 export async function approveWorkflowApi(data: HandleWorkflowDTO) {
-    await post('/workflow/approve', data, { flag: true });
+    await post('/system/workflow/approve', data, { flag: true });
 }
 
 /**
@@ -91,7 +91,7 @@ export async function approveWorkflowApi(data: HandleWorkflowDTO) {
  * @param data
  */
 export async function rejectWorkflowApi(data: HandleWorkflowDTO) {
-    await post('/workflow/reject', data, { flag: true });
+    await post('/system/workflow/reject', data, { flag: true });
 }
 
 /**
@@ -99,7 +99,7 @@ export async function rejectWorkflowApi(data: HandleWorkflowDTO) {
  * @param taskId 当前待办任务id
  */
 export async function getRejectNodesApi(taskId: string): Promise<WfRejectNodeVO[]> {
-    const res = await get<WfRejectNodeVO[]>('/workflow/getRejectNodes', { flag: true, params: { taskId } });
+    const res = await get<WfRejectNodeVO[]>('/system/workflow/getRejectNodes', { flag: true, params: { taskId } });
     return res.data;
 }
 
@@ -108,5 +108,5 @@ export async function getRejectNodesApi(taskId: string): Promise<WfRejectNodeVO[
  * @param data
  */
 export async function transferWorkflowApi(data: TransferWorkflowDTO) {
-    await post('/workflow/transfer', data, { flag: true });
+    await post('/system/workflow/transfer', data, { flag: true });
 }

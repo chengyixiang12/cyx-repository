@@ -6,7 +6,7 @@ import type { SaveSystemConfigItemDTO, SaveSystemConfigsDTO, SystemConfigItemVO 
  * 静默请求：失败时由调用方回退默认值/缓存，不弹全局提示
  */
 export async function getPublicSystemConfigApi(timeout = 1500): Promise<Record<string, string>> {
-    const res = await get<Record<string, string>>('/systemConfig/public', { silent: true, timeout });
+    const res = await get<Record<string, string>>('/system/systemConfig/public', { silent: true, timeout });
     return res.data;
 }
 
@@ -14,7 +14,7 @@ export async function getPublicSystemConfigApi(timeout = 1500): Promise<Record<s
  * 获取系统配置列表（含配置项元数据与当前值）
  */
 export async function getSystemConfigListApi(): Promise<SystemConfigItemVO[]> {
-    const res = await get<SystemConfigItemVO[]>('/systemConfig/list');
+    const res = await get<SystemConfigItemVO[]>('/system/systemConfig/list');
     return res.data;
 }
 
@@ -22,15 +22,15 @@ export async function getSystemConfigListApi(): Promise<SystemConfigItemVO[]> {
  * 批量保存系统配置
  */
 export async function saveSystemConfigsApi(data: SaveSystemConfigsDTO): Promise<void> {
-    await put('/systemConfig', data);
+    await put('/system/systemConfig', data);
 }
 
 /** 新增系统配置项（含元数据） */
 export async function createSystemConfigItemApi(data: SaveSystemConfigItemDTO): Promise<void> {
-    await post('/systemConfig/item', data);
+    await post('/system/systemConfig/item', data);
 }
 
 /** 编辑系统配置项（含元数据与启停状态） */
 export async function updateSystemConfigItemApi(data: SaveSystemConfigItemDTO): Promise<void> {
-    await put('/systemConfig/item', data);
+    await put('/system/systemConfig/item', data);
 }

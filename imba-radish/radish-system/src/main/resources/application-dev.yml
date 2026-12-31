@@ -14,8 +14,8 @@ spring:
         username: nacos
         password: nacos
         namespace: e6515e90-9528-47fc-94ae-5751463f8b5a
-        ip: 172.16.0.79
+        ip: 192.168.10.19
   config:
     import:
-      - optional:nacos:radish-common.yaml?group=RADISH_GROUP&refreshEnabled=true
-      - optional:nacos:radish-system.yaml?group=RADISH_GROUP&refreshEnabled=true
+      - optional:nacos:radish-common.yml?group=RADISH_GROUP&refreshEnabled=true
+      - optional:nacos:radish-system.yml?group=RADISH_GROUP&refreshEnabled=true

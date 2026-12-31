@@ -7,7 +7,7 @@ import { PaginatedData } from '@/types/api';
  * @returns 获取部门树
  */
 export async function getDeptTreeApi(id: string | null): Promise<DeptTreeVO[]> {
-  const res = await get('/dept/getDeptTree', { flag: true, params: { id }});
+  const res = await get('/system/dept/getDeptTree', { flag: true, params: { id }});
   return res.data;
 }
 
@@ -17,7 +17,7 @@ export async function getDeptTreeApi(id: string | null): Promise<DeptTreeVO[]> {
  * @returns 
  */
 export async function getDeptsApi(data: GetDeptsDTO): Promise<PaginatedData<GetDeptsVO>> {
-  const res = await post('/dept/getDepts', data, { flag: true });
+  const res = await post('/system/dept/getDepts', data, { flag: true });
   return res.data;
 }
 
@@ -26,7 +26,7 @@ export async function getDeptsApi(data: GetDeptsDTO): Promise<PaginatedData<GetD
  * @param id 
  */
 export async function deleteDeptApi(id: string) {
-  await del('/dept', null, { flag: true, params: { id } })
+  await del('/system/dept', null, { flag: true, params: { id } })
 }
 
 /**
@@ -34,7 +34,7 @@ export async function deleteDeptApi(id: string) {
  * @param data 
  */
 export async function saveDeptApi(data: SaveDeptDTO) {
-  await post('/dept', data, { flag: true })
+  await post('/system/dept', data, { flag: true })
 }
 
 /**
@@ -42,7 +42,7 @@ export async function saveDeptApi(data: SaveDeptDTO) {
  * @param data 
  */
 export async function updateDeptApi(data: SaveDeptDTO) {
-  await put('/dept', data, { flag: true })
+  await put('/system/dept', data, { flag: true })
 }
 
 /**
@@ -50,7 +50,7 @@ export async function updateDeptApi(data: SaveDeptDTO) {
  * @param id 
  */
 export async function getDeptApi(id: string): Promise<DeptVO> {
-  const res = await get('/dept', { params: { id }, flag: true })
+  const res = await get('/system/dept', { params: { id }, flag: true })
   return res.data;
 }
 
@@ -59,6 +59,6 @@ export async function getDeptApi(id: string): Promise<DeptVO> {
  * @param ids 
  */
 export async function exportDept(ids: string[], fileName: string): Promise<ExportDeptFile> {
-  const { blob, filename } = await postBlob<Blob>('/dept/exportDept', { ids, fileName }, { flag: true })
+  const { blob, filename } = await postBlob<Blob>('/system/dept/exportDept', { ids, fileName }, { flag: true })
   return { blob, filename };
 }

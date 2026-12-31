@@ -36,4 +36,31 @@ public final class WebSocketConstant {
      * allowed-origins 未配置时的兜底来源（配置中心不可达时避免启动 NPE）
      */
     public final static String DEFAULT_ALLOWED_ORIGIN = "*";
+
+    /**
+     * 唯一持有长连接的服务名（服务间 lb:// 调用与 Nacos 服务发现共用）
+     */
+    public final static String WS_SERVICE_NAME = "radish-websocket";
+
+    /**
+     * 承载业务逻辑的服务名（WS 连接服务把上行业务指令转发至此）
+     */
+    public final static String SYSTEM_SERVICE_NAME = "radish-system";
+
+    /**
+     * WS 服务内部接口基础路径，仅服务间调用，网关不对外暴露
+     */
+    public final static String INTERNAL_BASE_PATH = "/internal/ws";
+
+    public final static String INTERNAL_PATH_SEND_TO_USER = "/sendToUser";
+    public final static String INTERNAL_PATH_SEND_TO_DEVICE = "/sendToDevice";
+    public final static String INTERNAL_PATH_KICK = "/kick";
+    public final static String INTERNAL_PATH_ONLINE = "/online";
+    public final static String INTERNAL_PATH_ONLINE_ANY = "/onlineAny";
+    public final static String INTERNAL_PATH_CLOSE_DEVICE = "/closeDevice";
+    public final static String INTERNAL_PATH_CLOSE_SESSIONS = "/closeSessions";
+    public final static String INTERNAL_PATH_CLOSE_ALL = "/closeAll";
+    public final static String INTERNAL_PATH_SESSION_KEYS = "/sessionKeys";
+    public final static String INTERNAL_PATH_UPSTREAM = "/upstream";
+    public final static String INTERNAL_PATH_UPDATE_TOKEN = "/updateToken";
 }

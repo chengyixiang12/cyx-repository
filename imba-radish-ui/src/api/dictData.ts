@@ -7,7 +7,7 @@ import { get, post, put, del } from '@/utils/http'
  * @param dictType 字典类型
  */
 export async function getDictMapApi(dictType: string): Promise<Record<string, string>> {
-    const res = await get<Record<string, string>>('/dictData/getDictMap', { flag: true, params: { dictType } });
+    const res = await get<Record<string, string>>('/system/dictData/getDictMap', { flag: true, params: { dictType } });
     return res.data;
 }
 
@@ -16,7 +16,7 @@ export async function getDictMapApi(dictType: string): Promise<Record<string, st
  * @param data 
  */
 export async function getDictDatasApi(data: DictDatasDTO): Promise<PaginatedData<DictDatasVO>> {
-    const res = await post<PaginatedData<DictDatasVO>>('/dictData/getDictDatas', data, { flag: true });
+    const res = await post<PaginatedData<DictDatasVO>>('/system/dictData/getDictDatas', data, { flag: true });
     return res.data;
 }
 
@@ -25,7 +25,7 @@ export async function getDictDatasApi(data: DictDatasDTO): Promise<PaginatedData
  * @param id 
  */
 export async function deleteDictDataApi(id: string) {
-    await del('/dictData', null, { flag: true, params: { id } })
+    await del('/system/dictData', null, { flag: true, params: { id } })
 }
 
 /**
@@ -33,7 +33,7 @@ export async function deleteDictDataApi(id: string) {
  * @param id 
  */
 export async function enableDictDataApi(id: string) {
-    await get('/dictData/enableDictData', { flag: true, params: { id } });
+    await get('/system/dictData/enableDictData', { flag: true, params: { id } });
 }
 
 /**
@@ -41,7 +41,7 @@ export async function enableDictDataApi(id: string) {
  * @param id 
  */
 export async function forbiddenDictDataApi(id: string) {
-    await get('/dictData/forbiddenDictData', { flag: true, params: { id } });
+    await get('/system/dictData/forbiddenDictData', { flag: true, params: { id } });
 }
 
 /**
@@ -49,7 +49,7 @@ export async function forbiddenDictDataApi(id: string) {
  * @param data 
  */
 export async function saveDictDataApi(data: SaveDictDataDTO) {
-    await post('/dictData', data, { flag: true });
+    await post('/system/dictData', data, { flag: true });
 }
 
 /**
@@ -57,7 +57,7 @@ export async function saveDictDataApi(data: SaveDictDataDTO) {
  * @param data 
  */
 export async function editDictDataApi(data: SaveDictDataDTO) {
-    await put('/dictData', data, { flag: true });
+    await put('/system/dictData', data, { flag: true });
 }
 
 /**
@@ -65,7 +65,7 @@ export async function editDictDataApi(data: SaveDictDataDTO) {
  * @param id 
  */
 export async function getDictDataApi(id: string): Promise<DictDataVO> {
-    const res = await get('/dictData', { flag: true, params: { id } });
+    const res = await get('/system/dictData', { flag: true, params: { id } });
     return res.data;
 }
 
@@ -75,5 +75,5 @@ export async function getDictDataApi(id: string): Promise<DictDataVO> {
  * @param dictType 
  */
 export async function setDefaultRoleApi(id: string, dictTypeId: string) {
-    await get('/dictData/setDefaultData', { flag: true, params: { id, dictTypeId } })
+    await get('/system/dictData/setDefaultData', { flag: true, params: { id, dictTypeId } })
 }

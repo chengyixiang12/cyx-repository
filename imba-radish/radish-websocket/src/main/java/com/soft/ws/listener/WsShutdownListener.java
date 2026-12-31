@@ -1,30 +1,27 @@
-package com.soft.sys.core.listener;
+package com.soft.ws.listener;
 
 import com.soft.websocket.api.WebSocketPresenceService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.core.Ordered;
 import org.springframework.stereotype.Component;
 
 /**
- * @author cyq
- * @date 2025/8/17
- * @description 服务关闭事件监听器
+ * WS 服务关闭时清理长连接（由 system 的 ApplicationShutdownListener 迁移而来）。
+ *
+ * @author cyx
  */
-
 @Component
 @Slf4j
 @RequiredArgsConstructor
-public class ApplicationShutdownListener implements ApplicationListener<ContextClosedEvent>, Ordered {
+public class WsShutdownListener implements ApplicationListener<ContextClosedEvent>, Ordered {
 
     private final WebSocketPresenceService webSocketPresenceService;
 
     @Override
-    public void onApplicationEvent(@NotNull ContextClosedEvent event) {
-        // 在应用上下文关闭时，首先关闭 WebSocket 连接
+    public void onApplicationEvent(ContextClosedEvent event) {
         try {
             log.info("开始清理 WebSocket 连接...");
             webSocketPresenceService.closeAll();
@@ -35,8 +32,6 @@ public class ApplicationShutdownListener implements ApplicationListener<ContextC
 
     @Override
     public int getOrder() {
-        // 确保在其他销毁操作之前执行
         return Ordered.HIGHEST_PRECEDENCE;
     }
 }
-

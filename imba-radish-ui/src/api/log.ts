@@ -7,7 +7,7 @@ import { get, del, post } from '@/utils/http'
  * @param data 
  */
 export async function getLogsApi(data: LogDTO): Promise<PaginatedData<LogsVO>> {
-    const res = await post('/log/getLogs', data, { flag: true });
+    const res = await post('/system/log/getLogs', data, { flag: true });
     return res.data;
 }
 
@@ -16,7 +16,7 @@ export async function getLogsApi(data: LogDTO): Promise<PaginatedData<LogsVO>> {
  * @param id 
  */
 export async function deleteLogApi(id: string) {
-    await del('/log', null, { flag: true, params: { id } });
+    await del('/system/log', null, { flag: true, params: { id } });
 }
 
 /**
@@ -24,6 +24,6 @@ export async function deleteLogApi(id: string) {
  * @param id 
  */
 export async function getLogDetailApi(id: string): Promise<GetLogVO> {
-    const res = await get('/log/getLog', { flag: true, params: { id } });
+    const res = await get('/system/log/getLog', { flag: true, params: { id } });
     return res.data;
 }

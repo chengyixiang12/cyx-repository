@@ -1,5 +1,6 @@
 package com.soft.sys.core.handle;
 
+import com.soft.common.constants.GatewayIdentityConstant;
 import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.constants.TokenConstant;
 import com.soft.common.exception.GlobalException;
@@ -16,7 +17,6 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.stereotype.Component;
 
@@ -36,29 +36,36 @@ public class LogoutAfterSuccessHandler implements LogoutSuccessHandler {
 
     private final RedisTemplate<String, Object> redisTemplate;
 
-    private final UserDetailsService userDetailsService;
-
     private final WebSocketPresenceService webSocketPresenceService;
 
     public LogoutAfterSuccessHandler(RedisTemplate<String, Object> redisTemplate,
-                                     UserDetailsService userDetailsService,
                                      WebSocketPresenceService webSocketPresenceService) {
         this.redisTemplate = redisTemplate;
-        this.userDetailsService = userDetailsService;
         this.webSocketPresenceService = webSocketPresenceService;
     }
 
     @Override
     public void onLogoutSuccess(HttpServletRequest request, @NonNull HttpServletResponse response, Authentication authentication) {
-        String authorization = request.getHeader(HttpHeaders.AUTHORIZATION).replaceFirst(TokenConstant.TOKEN_PREFIX, "");
+        String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
+        String authorization = authHeader == null ? null : authHeader.replaceFirst(TokenConstant.TOKEN_PREFIX, "");
         String redisKeyAuth = RedisKeyPrefix.AUTHORIZATION_USERNAME.getPrefix() + authorization;
-        String username = (String) redisTemplate.opsForValue().get(redisKeyAuth);
-
+        String username = authorization == null ? null
+                : (String) redisTemplate.opsForValue().get(redisKeyAuth);
         if (StringUtils.isBlank(username)) {
+            username = request.getHeader(GatewayIdentityConstant.HEADER_USER_NAME);
+        }
+
+        Long id = authentication != null && authentication.getPrincipal() instanceof UserDTO userDto
+                ? userDto.getId() : null;
+        if (id == null) {
+            String headerUserId = request.getHeader(GatewayIdentityConstant.HEADER_USER_ID);
+            if (StringUtils.isNotBlank(headerUserId)) {
+                id = Long.valueOf(headerUserId);
+            }
+        }
+        if (id == null || StringUtils.isBlank(username)) {
             throw new GlobalException("凭证已过期");
         }
-        UserDTO userDto = (UserDTO) userDetailsService.loadUserByUsername(username);
-        Long id = userDto.getId();
         String devicesKey = RedisKeyPrefix.USER_DEVICES.getPrefix() + id;
 
         // 反查当前 token 对应的设备类型，只清理当前设备
@@ -72,7 +79,9 @@ public class LogoutAfterSuccessHandler implements LogoutSuccessHandler {
         }
 
         Set<String> keys = new HashSet<>();
-        keys.add(redisKeyAuth);
+        if (authorization != null) {
+            keys.add(redisKeyAuth);
+        }
         keys.add(RedisKeyPrefix.USER_INFO.getPrefix() + username);
         if (deviceType != null) {
             keys.add(RedisKeyPrefix.FINGERPRINT.getPrefix() + id + ":" + deviceType);

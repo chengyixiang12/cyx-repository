@@ -8,7 +8,7 @@ import { get, post, put, del } from '@/utils/http'
  * @returns 
  */
 export async function getDictTypesApi(data: GetDictTypesDTO): Promise<PaginatedData<DictTypesVO>> {
-    const res = await post<PaginatedData<DictTypesVO>>('/dictType/getDictTypes', data, { flag: true });
+    const res = await post<PaginatedData<DictTypesVO>>('/system/dictType/getDictTypes', data, { flag: true });
     return res.data;
 }
 
@@ -17,7 +17,7 @@ export async function getDictTypesApi(data: GetDictTypesDTO): Promise<PaginatedD
  * @param id 
  */
 export async function getDictTypeApi(id: string): Promise<DictTypeVO> {
-    const res = await get('/dictType', { flag: true, params: { id } });
+    const res = await get('/system/dictType', { flag: true, params: { id } });
     return res.data;
 }
 
@@ -26,7 +26,7 @@ export async function getDictTypeApi(id: string): Promise<DictTypeVO> {
  * @param id 
  */
 export async function deleteDictTypeApi(id: string) {
-    await del(`/dictType`, null, { flag: true, params: { id } })
+    await del('/system/dictType', null, { flag: true, params: { id } })
 }
 
 /**
@@ -34,7 +34,7 @@ export async function deleteDictTypeApi(id: string) {
  * @param id 
  */
 export async function enableDictTypeApi(id: string) {
-    await get('/dictType/enableDictType', { flag: true, params: { id } })
+    await get('/system/dictType/enableDictType', { flag: true, params: { id } })
 }
 
 /**
@@ -42,7 +42,7 @@ export async function enableDictTypeApi(id: string) {
  * @param id 
  */
 export async function forbiddenDictTypeApi(id: string) {
-    await get('/dictType/forbiddenDictType', { flag: true, params: { id } })
+    await get('/system/dictType/forbiddenDictType', { flag: true, params: { id } })
 }
 
 /**
@@ -50,7 +50,7 @@ export async function forbiddenDictTypeApi(id: string) {
  * @param data 
  */
 export async function saveDictTypeApi(data: SaveDictTypeDTO) {
-    await post('/dictType', data, { flag: true });
+    await post('/system/dictType', data, { flag: true });
 }
 
 /**
@@ -58,5 +58,5 @@ export async function saveDictTypeApi(data: SaveDictTypeDTO) {
  * @param data 
  */
 export async function editDictTypeApi(data: SaveDictTypeDTO) {
-    await put('/dictType', data, { flag: true })
+    await put('/system/dictType', data, { flag: true })
 }

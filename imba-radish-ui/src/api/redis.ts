@@ -5,7 +5,7 @@ import type { RedisKeyListVO, RedisKeyValueVO, RedisOverviewVO, RedisPrefixGroup
  * Redis 实例总览
  */
 export async function getRedisOverviewApi(): Promise<RedisOverviewVO> {
-    const res = await get('/redis/overview', { flag: true });
+    const res = await get('/system/redis/overview', { flag: true });
     return res.data;
 }
 
@@ -13,7 +13,7 @@ export async function getRedisOverviewApi(): Promise<RedisOverviewVO> {
  * 按业务前缀分组统计 key 数量
  */
 export async function getRedisGroupsApi(): Promise<RedisPrefixGroupVO[]> {
-    const res = await get('/redis/groups', { flag: true });
+    const res = await get('/system/redis/groups', { flag: true });
     return res.data;
 }
 
@@ -26,7 +26,7 @@ export async function getRedisKeysApi(params: {
     page?: number;
     size?: number;
 }): Promise<RedisKeyListVO> {
-    const res = await get('/redis/keys', { flag: true, params });
+    const res = await get('/system/redis/keys', { flag: true, params });
     return res.data;
 }
 
@@ -34,6 +34,6 @@ export async function getRedisKeysApi(params: {
  * 查看单个 key 详情（敏感值脱敏）
  */
 export async function getRedisValueApi(key: string): Promise<RedisKeyValueVO> {
-    const res = await get('/redis/value', { flag: true, params: { key } });
+    const res = await get('/system/redis/value', { flag: true, params: { key } });
     return res.data;
 }

@@ -6,7 +6,7 @@ import { get, put, post, del } from '@/utils/http'
  * 获取定时任务执行类下拉选项
  */
 export async function getJobClassesApi(): Promise<JobClassVO[]> {
-  const res = await get<JobClassVO[]>('/scheduleJob/jobClasses', { flag: true });
+  const res = await get<JobClassVO[]>('/system/scheduleJob/jobClasses', { flag: true });
   return res.data;
 }
 
@@ -16,7 +16,7 @@ export async function getJobClassesApi(): Promise<JobClassVO[]> {
  * @returns 
  */
 export async function getQuartzTasksApi(data: GetQuartzTasksDTO): Promise<PaginatedData<GetQuartzTasksVO>> {
-    const res = await post<PaginatedData<GetQuartzTasksVO>>('/scheduleJob/getQuartzTasks', data, { flag: true });
+    const res = await post<PaginatedData<GetQuartzTasksVO>>('/system/scheduleJob/getQuartzTasks', data, { flag: true });
     return res.data;
 }
 
@@ -25,7 +25,7 @@ export async function getQuartzTasksApi(data: GetQuartzTasksDTO): Promise<Pagina
  * @param id 任务id
  */
 export async function startJobApi(id: string): Promise<void> {
-  await get('/scheduleJob/startJob', { flag: true, params: { id } });
+  await get('/system/scheduleJob/startJob', { flag: true, params: { id } });
 }
 
 /**
@@ -33,7 +33,7 @@ export async function startJobApi(id: string): Promise<void> {
  * @param id 任务id
  */
 export async function stopJobApi(id: string): Promise<void> {
-  await get('/scheduleJob/stopJob', { flag: true, params: { id } });
+  await get('/system/scheduleJob/stopJob', { flag: true, params: { id } });
 }
 
 /**
@@ -42,7 +42,7 @@ export async function stopJobApi(id: string): Promise<void> {
  * @returns 
  */
 export async function parseCronApi(cron: string): Promise<string[]> {
-  const res = await get<string[]>('/scheduleJob/parseCron', { flag: true, params: { cronExpress: cron } });
+  const res = await get<string[]>('/system/scheduleJob/parseCron', { flag: true, params: { cronExpress: cron } });
   return res.data;
 }
 
@@ -51,7 +51,7 @@ export async function parseCronApi(cron: string): Promise<string[]> {
  * @param data 
  */
 export async function createJobApi(data: SaveJobDTO): Promise<void> {
-  await post('/scheduleJob/createJob', data, { flag: true });
+  await post('/system/scheduleJob/createJob', data, { flag: true });
 }
 
 /**
@@ -60,7 +60,7 @@ export async function createJobApi(data: SaveJobDTO): Promise<void> {
  * @returns 
  */
 export async function getJobApi(id: number): Promise<GetJobVO> {
-  const res = await get<GetJobVO>('/scheduleJob/getJob', { flag: true, params: { id } });
+  const res = await get<GetJobVO>('/system/scheduleJob/getJob', { flag: true, params: { id } });
   return res.data;
 }
 
@@ -69,7 +69,7 @@ export async function getJobApi(id: number): Promise<GetJobVO> {
  * @param data 
  */
 export async function editJobApi(data: SaveJobDTO): Promise<void> {
-  await put('/scheduleJob/editJob', data, { flag: true });
+  await put('/system/scheduleJob/editJob', data, { flag: true });
 }
 
 /**
@@ -77,7 +77,7 @@ export async function editJobApi(data: SaveJobDTO): Promise<void> {
  * @param param 任务id
  */
 export async function deleteJobApi(id: string): Promise<void> {
-  await del('/scheduleJob/deleteJob', null, { flag: true, params: { id } });
+  await del('/system/scheduleJob/deleteJob', null, { flag: true, params: { id } });
 }
 
 /**
@@ -85,5 +85,5 @@ export async function deleteJobApi(id: string): Promise<void> {
  * @param id 
  */
 export async function execImmediately(id: string): Promise<void> {
-  await get('/scheduleJob/execImmediately', { flag: true, params: { id } });
+  await get('/system/scheduleJob/execImmediately', { flag: true, params: { id } });
 }
