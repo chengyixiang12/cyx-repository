@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.soft</groupId>
-        <artifactId>radish-common-parent</artifactId>
+        <artifactId>radish-common</artifactId>
         <version>1.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
@@ -18,7 +18,7 @@
         依赖方向单向：common-security -> radish-common，绝不反向依赖业务模块。
         业务模块只需引入本依赖（自动装配生效），再通过实现 api 包的 SPI 注入业务能力。
 
-        与 common-websocket 的差别：spring-boot-starter-security 是本模块的核心能力，作为硬依赖传递，
+        与 radish-websocket-api 的差别：spring-boot-starter-security 是本模块的核心能力，作为硬依赖传递，
         使用方无需重复声明；servlet-api 仍为 provided + optional（容器提供）。
         网关（WebFlux）与 WS 服务刻意不引入本模块，classpath 不会出现 spring-security。
     -->

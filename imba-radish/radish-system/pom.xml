@@ -13,7 +13,7 @@
     <packaging>pom</packaging>
     <description>system 业务聚合模块：api 对外契约 + system 业务实现（可独立运行 :8081）</description>
     <modules>
-        <module>api</module>
+        <module>system-api</module>
         <module>system</module>
     </modules>
 

@@ -17,9 +17,9 @@
     </parent>
 
     <modules>
-        <!-- 聚合父模块：下有 common（radish-common）与 common-websocket 两个库 -->
+        <!-- 聚合父模块：下有 common（radish-common 基础库）与 common-security 两个库 -->
         <module>radish-common</module>
-        <!-- WebSocket 连接服务（原 radish-ws）：唯一持有长连接，依赖 common-websocket 内核 -->
+        <!-- WS 连接服务聚合父：radish-websocket-api（对外契约）+ app（唯一持有长连接，内含内核实现） -->
         <module>radish-websocket</module>
         <module>radish-system</module>
         <module>radish-gateway</module>
@@ -88,7 +88,7 @@
             </dependency>
             <dependency>
                 <groupId>com.soft</groupId>
-                <artifactId>common-websocket</artifactId>
+                <artifactId>websocket-api</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -103,7 +103,7 @@
             </dependency>
             <dependency>
                 <groupId>com.soft</groupId>
-                <artifactId>api</artifactId>
+                <artifactId>system-api</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

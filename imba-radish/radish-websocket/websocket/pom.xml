@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>radish-websocket</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>websocket</artifactId>
+    <description>WebSocket 连接服务：唯一建立并持有长连接，内含 WebSocket 内核实现（:8082）</description>
+
+    <!--
+        本模块是「应用」，与 radish-gateway / radish-monolithic 平级，可独立打 fat jar 启动。
+        （原 radish-ws 改名而来；WebSocket 内核实现已从 common-websocket 并入本模块。）
+
+        职责单一：唯一持有 WebSocket 长连接与 WebSocketSessionManager 静态会话表。
+        Spring Cloud Gateway（WebFlux/Netty）不兼容 Servlet 栈的 @EnableWebSocket，
+        因此由网关用 ws:// 路由把握手代理到本服务，本服务跑 Servlet/Tomcat 栈。
+
+        不引入 spring-boot-starter-security、不搬业务 handler、不依赖 radish-gateway
+        （身份解析在本模块内自实现，避免 ws -> gateway 的反向依赖）。
+        依赖方向单向：radish-websocket(app) -> radish-websocket-api -> radish-common。
+        对外契约在同级 api 模块，其它模块只依赖 api，拿不到内核实现类。
+    -->
+    <dependencies>
+        <!-- ==================== 日志栈 ==================== -->
+        <!-- logback-spring.xml 需要 logback-classic + slf4j 桥接；版本由 Boot BOM 管理。
+             父 POM 已为所有子模块统一提供，此处显式声明以便启动模块独立演进。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-logging</artifactId>
+        </dependency>
+
+        <!-- ==================== 内部模块 ==================== -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>radish-common</artifactId>
+        </dependency>
+
+        <!-- ==================== Servlet / WebSocket ==================== -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <!-- ==================== Nacos 配置中心（2025.1.x 只支持 spring.config.import）==================== -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+
+        <!-- 服务注册与发现：注册到 Nacos 服务列表，供后续 lb:// 路由使用 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
+        <!-- ==================== Redis（与 system 服务共用缓存与序列化方式）==================== -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <!-- ==================== 监控 ==================== -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- ==================== 运行期必需的库（radish-common / radish-websocket-api 中是 optional）==================== -->
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>websocket-api</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
