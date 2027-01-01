@@ -1,7 +1,7 @@
 package com.soft.sys.websocket.handler;
 
 import com.alibaba.fastjson2.JSON;
-import com.soft.common.api.WsInternalApi;
+import com.soft.websocket.internal.WsInternalApi;
 import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.utils.TokenIdentityUtil;
 import com.soft.sys.enums.WebSocketOrderEnum;

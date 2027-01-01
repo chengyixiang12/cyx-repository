@@ -7,9 +7,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 /**
  * business 业务服务启动类（Servlet/Tomcat 栈）。
  *
- * <p>包扫描 {@code com.soft.module}（本模块的扩展业务代码，如高德天气 {@code ThirdInterface}、
- * {@code TestController}）与 {@code com.soft.common}（{@code HttpUtil} 等公共 {@code @Component}，
- * 构造器注入 WebClient，故本模块显式引入 spring-webflux / reactor-netty-http）。</p>
+ * <p>包扫描 {@code com.soft.module}（本模块业务代码，如高德天气 {@code ThirdInterface}、
+ * {@code TestController}）与 {@code com.soft.common}（{@code GlobalExceptionHandler}、
+ * {@code HttpUtil}、{@code WebClientConfig} 等公共组件）。因 common 的 WebClient 相关依赖为
+ * optional，本模块显式引入 spring-webflux / reactor-netty-http / hutool-cache，
+ * 使 {@code web-client.*} 对 {@code HttpUtil} 生效。</p>
  *
  * <p>{@code common-security} 通过 {@code AutoConfiguration.imports} 自动装配，
  * 无需把 {@code com.soft.security} 加入扫描范围；不扫 {@code com.soft.sys} / {@code com.soft.websocket}，

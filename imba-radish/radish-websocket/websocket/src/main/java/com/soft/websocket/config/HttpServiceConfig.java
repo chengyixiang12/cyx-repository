@@ -1,6 +1,6 @@
 package com.soft.websocket.config;
 
-import com.soft.common.api.SystemUpstreamApi;
+import com.soft.sys.internal.SystemUpstreamApi;
 import com.soft.common.http.HttpServiceClientFactory;
 import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.context.annotation.Bean;

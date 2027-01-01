@@ -1,7 +1,6 @@
 package com.soft.common.utils;
 
 import com.soft.common.exception.GlobalException;
-import org.springframework.stereotype.Component;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;

@@ -13,7 +13,7 @@ import org.springframework.data.redis.serializer.SerializationException;
 /**
  * 缓存读失败自愈。
  *
- * <p>{@code RedisConfig} 的 JSON 序列化开启了 default typing，会把 {@code @class} 写进缓存值。
+ * <p>公共 {@code RedisAutoConfiguration} 的 JSON 序列化开启了 default typing，会把 {@code @class} 写进缓存值。
  * 一旦类改名/换包（如 {@code UserDTO} 历史包名变化）或缓存由旧版本进程写入，
  * 反序列化会抛 {@link SerializationException}，进而导致登录 500、网关身份头校验 401。
  *

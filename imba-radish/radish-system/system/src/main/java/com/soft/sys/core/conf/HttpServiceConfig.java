@@ -1,6 +1,6 @@
 package com.soft.sys.core.conf;
 
-import com.soft.common.api.WsInternalApi;
+import com.soft.websocket.internal.WsInternalApi;
 import com.soft.common.http.HttpServiceClientFactory;
 import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.context.annotation.Bean;
@@ -13,8 +13,8 @@ import org.springframework.context.annotation.Configuration;
  * {@link HttpServiceClientFactory} 生成单例代理；服务实例经
  * {@code ServiceDiscoveryInterceptor} 逐请求从 Nacos 解析。</p>
  *
- * <p>与 {@link WebClientConfig} 的分工：后者只服务于 {@code HttpUtil} 的外部第三方
- * HTTP 调用，不再承担模块间调用。</p>
+ * <p>与 common 的 {@code WebClientConfig} 分工：后者提供全局 {@code WebClient.Builder}，
+ * 面向外部第三方 HTTP 调用（{@code HttpUtil}），不承担模块间调用。</p>
  *
  * @author cyx
  */

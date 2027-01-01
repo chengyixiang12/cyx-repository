@@ -14,8 +14,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * <p>包扫描收窄到 {@code com.soft.websocket}（本模块内的内核实现与 SPI 实现类，
  * 契约接口在 {@code radish-websocket-api}）：
  * <ul>
- *   <li>不扫 {@code com.soft.common} —— 其中 {@code HttpUtil} 是 {@code @Component} 且依赖
- *       WebClient（spring-webflux），本服务不引 webflux；</li>
+ *   <li>不扫 {@code com.soft.common} —— 本服务只需 common 的 R / 常量 / 枚举 / 工具类，
+ *       按类直接引用即可，不装载 {@code WebClientConfig} / {@code GlobalExceptionHandler}
+ *       等 Servlet 业务服务的公共组件；</li>
  *   <li>不扫 {@code com.soft.sys} / {@code com.soft.gateway} —— 业务代码与网关代码均不进本服务。</li>
  * </ul></p>
  *

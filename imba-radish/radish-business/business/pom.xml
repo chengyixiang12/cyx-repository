@@ -28,7 +28,7 @@
             <groupId>com.soft</groupId>
             <artifactId>business-api</artifactId>
         </dependency>
-        <!-- R 统一响应、HttpUtil（syncMonoGet） -->
+        <!-- R 统一响应、异常/拦截器等公共能力 -->
         <dependency>
             <groupId>com.soft</groupId>
             <artifactId>common</artifactId>
@@ -62,7 +62,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
-        <!-- HttpUtil 依赖 WebClient；radish-common 中 spring-webflux 为 optional，使用方须显式提供 -->
+        <!-- 运行期提供 common 中 HttpUtil / WebClientConfig 所需的 optional 依赖 -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-webflux</artifactId>
@@ -70,6 +70,10 @@
         <dependency>
             <groupId>io.projectreactor.netty</groupId>
             <artifactId>reactor-netty-http</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-cache</artifactId>
         </dependency>
 
         <!-- ==================== AI / 文档 ==================== -->

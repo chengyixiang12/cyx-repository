@@ -10,7 +10,7 @@
     </parent>
 
     <artifactId>system-api</artifactId>
-    <description>system 对外数据契约：实体、枚举、DTO/VO（纯模型，不含业务 Service 接口）</description>
+    <description>system 对外契约：DTO/VO、枚举与内部端点声明式 HTTP 接口（纯契约，不含实现）</description>
 
     <!-- 库模块：不声明 spring-boot-maven-plugin，不带 application.yml / logback-spring.xml -->
     <dependencies>
@@ -42,6 +42,13 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
+        </dependency>
+
+        <!-- @PostExchange 等声明式内部端点契约注解；由使用方提供运行期依赖 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+            <optional>true</optional>
         </dependency>
 
     </dependencies>

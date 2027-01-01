@@ -1,7 +1,6 @@
 package com.soft.common.utils;
 
 import com.soft.common.constants.BaseConstant;
-import org.springframework.stereotype.Component;
 
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;

@@ -23,7 +23,7 @@
 
         不引入 spring-boot-starter-security、不搬业务 handler、不依赖 radish-gateway
         （身份解析在本模块内自实现，避免 ws -> gateway 的反向依赖）。
-        依赖方向单向：radish-websocket(app) -> radish-websocket-api -> radish-common。
+        依赖方向：radish-websocket(app) -> websocket-api / system-api -> radish-common（两个 api 库之间无依赖）。
         对外契约在同级 api 模块，其它模块只依赖 api，拿不到内核实现类。
     -->
     <dependencies>
@@ -99,6 +99,11 @@
         <dependency>
             <groupId>com.soft</groupId>
             <artifactId>websocket-api</artifactId>
+        </dependency>
+        <!-- SystemUpstreamApi 契约所在库：上行指令转发到 radish-system -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>system-api</artifactId>
         </dependency>
     </dependencies>
 

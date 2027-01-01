@@ -1,4 +1,4 @@
-package com.soft.common.api;
+package com.soft.websocket.internal;
 
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -10,8 +10,9 @@ import java.util.Set;
 /**
  * {@code radish-websocket} 的 {@code /internal/ws/**} 内部端点契约（声明式 HTTP 接口）。
  *
- * <p>由 {@code com.soft.common.http.HttpServiceClientFactory} 基于 {@code RestClient}
- * 生成代理，服务实例经服务发现拦截器解析；调用方只依赖本接口，不再自行拼 URL。</p>
+ * <p>契约归服务提供方（{@code websocket-api}），调用方依赖本接口即可，由
+ * {@code com.soft.common.http.HttpServiceClientFactory} 基于 {@code RestClient}
+ * 生成代理，服务实例经服务发现拦截器解析；调用方不再自行拼 URL。</p>
  *
  * <p>显式声明 {@code @RequestParam} 名称，避免依赖 {@code -parameters} 编译选项；
  * 文本负载统一 UTF-8，防止 {@code StringHttpMessageConverter} 落到默认 ISO-8859-1 导致中文乱码。</p>

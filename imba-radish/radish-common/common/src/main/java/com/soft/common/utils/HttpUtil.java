@@ -11,11 +11,17 @@ import java.net.URI;
 import java.util.Map;
 
 /**
+ * 外部第三方 HTTP 请求工具（基于 WebClient，按 baseUrl 缓存实例）。
+ *
+ * <p>只用于调用外部第三方 API（如高德天气、民政行政区划），构造器注入的
+ * {@code WebClient.Builder} 由 {@code com.soft.common.config.WebClientConfig} 提供，
+ * 超时与连接池见 {@code com.soft.common.config.WebClientProperty}（{@code web-client.*}）；
+ * 服务与服务之间的内部调用走 {@code com.soft.common.http.HttpServiceClientFactory}
+ * 生成的声明式 RestClient 代理。</p>
+ *
  * @auther cyx
- *  http请求工具类
  * @date 2024/11/28 11:35
  **/
-
 @Component
 public class HttpUtil {
 

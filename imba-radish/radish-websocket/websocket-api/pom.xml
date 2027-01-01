@@ -10,7 +10,7 @@
     </parent>
 
     <artifactId>websocket-api</artifactId>
-    <description>WS 服务对外契约：SPI 接口、WsContext、请求/响应模型、内核指令常量（纯库，不含实现）</description>
+    <description>WS 服务对外契约：SPI 接口、内部端点声明式 HTTP 契约、WsContext、请求/响应模型（纯库，不含实现）</description>
 
     <!-- 库模块：不声明 spring-boot-maven-plugin，不带 application.yml / logback-spring.xml -->
     <dependencies>

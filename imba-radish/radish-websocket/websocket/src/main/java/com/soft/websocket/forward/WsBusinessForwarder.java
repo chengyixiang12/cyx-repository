@@ -1,6 +1,6 @@
 package com.soft.websocket.forward;
 
-import com.soft.common.api.SystemUpstreamApi;
+import com.soft.sys.internal.SystemUpstreamApi;
 import com.soft.websocket.api.WebSocketBusinessForwarder;
 import com.soft.websocket.api.WsContext;
 import com.soft.websocket.send.WebSocketResponse;

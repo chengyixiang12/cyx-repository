@@ -1,6 +1,6 @@
 package com.soft.sys.websocket.remote;
 
-import com.soft.common.api.WsInternalApi;
+import com.soft.websocket.internal.WsInternalApi;
 import com.soft.websocket.api.WebSocketMessageSender;
 import com.soft.websocket.api.WsContext;
 import lombok.RequiredArgsConstructor;

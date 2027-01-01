@@ -54,6 +54,8 @@
         <okhttp.version>4.12.0</okhttp.version>
         <jackson-databind.version>3.1.5</jackson-databind.version>
         <swagger-annotations.version>2.2.38</swagger-annotations.version>
+        <!-- 默认跳过测试；需要执行时用 -DskipTests=false 覆盖 -->
+        <skipTests>true</skipTests>
     </properties>
 
     <dependencyManagement>
@@ -283,10 +285,10 @@
 
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-surefire-plugin</artifactId>
-                    <configuration>
-                        <skipTests>true</skipTests>
-                    </configuration>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <skipTests>${skipTests}</skipTests>
+                </configuration>
                 </plugin>
 
                 <plugin>
