@@ -1,11 +1,10 @@
 package com.soft.sys.websocket.remote;
 
-import com.soft.common.constants.WebSocketConstant;
+import com.soft.common.api.WsInternalApi;
 import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.websocket.api.WebSocketPresenceService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -23,55 +22,51 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class RemoteWebSocketPresenceService implements WebSocketPresenceService {
 
-    private final RemoteWsClient remoteWsClient;
+    private final WsInternalApi wsInternalApi;
 
     private final RedisTemplate<String, Object> redisTemplate;
 
     @Override
     public boolean isOnline(Long userId, String deviceType) {
-        return Boolean.TRUE.equals(remoteWsClient.get(WebSocketConstant.INTERNAL_PATH_ONLINE,
-                uri -> uri.queryParam("userId", userId).queryParam("deviceType", deviceType),
-                new ParameterizedTypeReference<Boolean>() {}));
+        return RemoteWsFallback.get("/online",
+                () -> wsInternalApi.isOnline(userId, deviceType), false);
     }
 
     @Override
     public boolean isOnlineAnyDevice(Long userId) {
-        return Boolean.TRUE.equals(remoteWsClient.get(WebSocketConstant.INTERNAL_PATH_ONLINE_ANY,
-                uri -> uri.queryParam("userId", userId),
-                new ParameterizedTypeReference<Boolean>() {}));
+        return RemoteWsFallback.get("/onlineAny",
+                () -> wsInternalApi.isOnlineAnyDevice(userId), false);
     }
 
     @Override
     public void closeDevice(Long userId, String deviceType) {
-        remoteWsClient.post(WebSocketConstant.INTERNAL_PATH_CLOSE_DEVICE,
-                uri -> uri.queryParam("userId", userId).queryParam("deviceType", deviceType));
+        RemoteWsFallback.run("/closeDevice",
+                () -> wsInternalApi.closeDevice(userId, deviceType));
     }
 
     @Override
     public void closeSessions(Long userId) {
-        remoteWsClient.post(WebSocketConstant.INTERNAL_PATH_CLOSE_SESSIONS,
-                uri -> uri.queryParam("userId", userId));
+        RemoteWsFallback.run("/closeSessions",
+                () -> wsInternalApi.closeSessions(userId));
     }
 
     @Override
     public void closeAll() {
-        remoteWsClient.post(WebSocketConstant.INTERNAL_PATH_CLOSE_ALL, uri -> uri);
+        RemoteWsFallback.run("/closeAll", wsInternalApi::closeAll);
     }
 
     @Override
     public Set<String> sessionKeys() {
-        Set<String> keys = remoteWsClient.get(WebSocketConstant.INTERNAL_PATH_SESSION_KEYS,
-                uri -> uri, new ParameterizedTypeReference<Set<String>>() {});
-        return keys == null ? Set.of() : keys;
+        return RemoteWsFallback.get("/sessionKeys",
+                wsInternalApi::sessionKeys, Set.<String>of());
     }
 
     @Override
     public void kick(Long userId, String deviceType, String msg) throws IOException {
         // 先通知 WS 服务下发 FORCE_OFFLINE 并关闭会话，再清理认证域数据
-        remoteWsClient.post(WebSocketConstant.INTERNAL_PATH_KICK, uri -> uri
-                .queryParam("userId", userId)
-                .queryParam("deviceType", StringUtils.defaultString(deviceType))
-                .queryParam("msg", StringUtils.defaultString(msg)));
+        RemoteWsFallback.run("/kick",
+                () -> wsInternalApi.kick(userId,
+                        StringUtils.defaultString(deviceType), StringUtils.defaultString(msg)));
         cleanupAuth(userId, deviceType);
     }
 

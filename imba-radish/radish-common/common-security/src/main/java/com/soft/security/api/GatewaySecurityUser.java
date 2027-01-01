@@ -1,6 +1,5 @@
 package com.soft.security.api;
 
-import com.soft.security.constant.SecurityConstant;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 
@@ -19,7 +18,7 @@ public class GatewaySecurityUser extends User implements SecurityUser {
     private final Long id;
 
     public GatewaySecurityUser(Long id, String username, Collection<? extends GrantedAuthority> authorities) {
-        super(username, SecurityConstant.GATEWAY_USER_PASSWORD_PLACEHOLDER, authorities);
+        super(username, "", authorities);
         this.id = id;
     }
 

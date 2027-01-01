@@ -32,10 +32,6 @@ public class WebSocketHandler extends AbstractWebSocketHandler {
     private final WebSocketProperty webSocketProperty;
     private final WebSocketBusinessForwarder businessForwarder;
 
-    public WebSocketHandler(WebSocketProperty webSocketProperty) {
-        this(webSocketProperty, null);
-    }
-
     public WebSocketHandler(WebSocketProperty webSocketProperty,
                             WebSocketBusinessForwarder businessForwarder) {
         this.webSocketProperty = webSocketProperty;

@@ -1,6 +1,5 @@
 package com.soft.security.config;
 
-import com.soft.common.constants.WebSocketConstant;
 import com.soft.security.api.PermissionProvider;
 import com.soft.security.api.SecurityFilterChainCustomizer;
 import com.soft.security.api.SecurityLogoutHandler;
@@ -144,7 +143,7 @@ public class SecurityAutoConfiguration {
 
                 .authorizeHttpRequests(auth -> auth
                         // 服务间内网接口（网关不对外路由 /internal/**），由 WS 服务传递已鉴权的 userId/deviceType
-                        .requestMatchers(WebSocketConstant.INTERNAL_BASE_PATH + "/**").permitAll()
+                        .requestMatchers("/internal/ws/**").permitAll()
                         .requestMatchers(authorizationIgnoreProperty.getUrl().toArray(String[]::new)).permitAll()
                         .anyRequest().authenticated()
                 )
@@ -155,7 +154,7 @@ public class SecurityAutoConfiguration {
                 )
 
                 .logout(logout -> logout
-                        .logoutUrl(SecurityConstant.LOGOUT_URL)
+                        .logoutUrl("/logout")
                         .logoutSuccessHandler(resolveLogoutSuccessHandler(logoutHandlers))
                 )
 

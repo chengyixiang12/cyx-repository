@@ -1,4 +1,4 @@
-package com.soft.websocket.service;
+package com.soft.ws;
 
 import com.soft.websocket.api.WebSocketMessageSender;
 import com.soft.websocket.api.WsContext;
@@ -10,7 +10,12 @@ import org.springframework.web.socket.WebSocketSession;
 import java.io.IOException;
 
 /**
- * 单体阶段的本地下发实现：直接向内存会话发帧。
+ * 连接服务侧的本地下发实现：直接向本进程内存会话表发帧。
+ *
+ * <p>本服务是唯一持有 {@link WebSocketSessionManager} 的进程，因此由它提供
+ * {@link WebSocketMessageSender} 的本地实现，把 {@code /internal/ws/**} 的远程下发请求
+ * 落到实际连接上；业务服务侧则由 {@code RemoteWebSocketMessageSender} 提供远程实现。
+ * 与内核其它 SPI 一致，实现放在使用方模块，不在 {@code common-websocket} 内核内。</p>
  *
  * @author cyx
  */

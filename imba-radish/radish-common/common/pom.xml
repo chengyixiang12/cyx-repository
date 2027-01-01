@@ -88,6 +88,13 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- @HttpExchange 契约接口与服务发现拦截器的 LoadBalancerClient / ServiceInstance -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-commons</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- R 上的 @Schema -->
         <dependency>
             <groupId>io.swagger.core.v3</groupId>

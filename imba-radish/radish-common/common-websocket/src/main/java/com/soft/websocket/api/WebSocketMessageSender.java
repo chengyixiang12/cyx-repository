@@ -4,7 +4,8 @@ package com.soft.websocket.api;
  * 下行消息门面。
  *
  * <p>业务侧只依赖本接口下发指令，不接触 WebSocketSession / WebSocketSessionManager。
- * 单体阶段由本地实现直发；微服务阶段可替换为 Redis Pub/Sub 等远程投递实现。</p>
+ * 实现由使用方提供：连接服务侧用本地实现直发内存会话，业务服务侧用远程门面投递到
+ * 连接服务的 {@code /internal/ws/**}；两者共用本契约，内核只保留接口。</p>
  *
  * @author cyx
  */

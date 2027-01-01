@@ -1,7 +1,6 @@
 package com.soft.security.filter;
 
 import com.soft.common.constants.GatewayIdentityConstant;
-import com.soft.common.constants.WebSocketConstant;
 import com.soft.common.enums.ResultEnum;
 import com.soft.common.resultapi.R;
 import com.soft.common.utils.ResponseUtil;
@@ -144,7 +143,7 @@ public class GatewayIdentityAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private boolean isPermit(String path) {
-        if (pathMatcher.match(WebSocketConstant.INTERNAL_BASE_PATH + "/**", path)) {
+        if (pathMatcher.match("/internal/ws/**", path)) {
             return true;
         }
         return authorizationIgnoreProperty.getUrl().stream()

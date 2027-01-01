@@ -5,7 +5,6 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.utils.TokenIdentityUtil;
-import com.soft.ws.constant.WsConstant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -80,7 +79,7 @@ public class RedisWsIdentityResolver implements WsIdentityResolver {
         }
         try {
             JSONObject json = extractObject(JSON.parse(raw));
-            return json == null ? null : json.getLong(WsConstant.USER_INFO_ID_FIELD);
+            return json == null ? null : json.getLong("id");
         } catch (Exception e) {
             log.warn("解析用户身份缓存失败: {}", e.getMessage());
             return null;

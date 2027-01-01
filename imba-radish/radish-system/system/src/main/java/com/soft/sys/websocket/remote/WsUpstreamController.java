@@ -1,7 +1,6 @@
 package com.soft.sys.websocket.remote;
 
 import com.alibaba.fastjson2.JSON;
-import com.soft.common.constants.WebSocketConstant;
 import com.soft.websocket.api.WebSocketMessageSender;
 import com.soft.websocket.api.WsUpstreamContext;
 import com.soft.websocket.api.WsUpstreamHandler;
@@ -18,14 +17,14 @@ import java.util.List;
 /**
  * 接收 WS 连接服务转发的上行业务指令，按 order 分发给业务侧 {@link WsUpstreamHandler}。
  *
- * <p>仅服务间通过 {@code lb://radish-system} 调用；userId / deviceType 已由 WS 服务
+ * <p>仅服务间经 {@code SystemUpstreamApi} 声明式契约调用；userId / deviceType 已由 WS 服务
  * 握手鉴权确认，网关不对外暴露 {@code /internal/**}。</p>
  *
  * @author cyx
  */
 @Slf4j
 @RestController
-@RequestMapping(WebSocketConstant.INTERNAL_BASE_PATH)
+@RequestMapping("/internal/ws")
 @RequiredArgsConstructor
 public class WsUpstreamController {
 
@@ -33,7 +32,7 @@ public class WsUpstreamController {
 
     private final WebSocketMessageSender webSocketMessageSender;
 
-    @PostMapping(WebSocketConstant.INTERNAL_PATH_UPSTREAM)
+    @PostMapping("/upstream")
     @SuppressWarnings("unchecked")
     public void upstream(@RequestParam Long userId,
                          @RequestParam String deviceType,

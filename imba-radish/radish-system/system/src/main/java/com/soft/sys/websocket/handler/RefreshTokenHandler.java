@@ -1,12 +1,12 @@
 package com.soft.sys.websocket.handler;
 
 import com.alibaba.fastjson2.JSON;
-import com.soft.common.constants.WebSocketConstant;
+import com.soft.common.api.WsInternalApi;
 import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.utils.TokenIdentityUtil;
 import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.properties.RadishProperty;
-import com.soft.sys.websocket.remote.RemoteWsClient;
+import com.soft.sys.websocket.remote.RemoteWsFallback;
 import com.soft.websocket.api.WsUpstreamContext;
 import com.soft.websocket.api.WsUpstreamHandler;
 import com.soft.websocket.receive.RefreshTokenRequest;
@@ -35,7 +35,7 @@ public class RefreshTokenHandler implements WsUpstreamHandler<String> {
 
     private final RadishProperty radishProperty;
     private final RedisTemplate<String, Object> redisTemplate;
-    private final RemoteWsClient remoteWsClient;
+    private final WsInternalApi wsInternalApi;
 
     @Override
     public void handle(WsUpstreamContext context, String message) {
@@ -78,10 +78,8 @@ public class RefreshTokenHandler implements WsUpstreamHandler<String> {
             redisTemplate.delete(RedisKeyPrefix.AUTHORIZATION_USERNAME.concat(oldToken));
         }
 
-        remoteWsClient.post(WebSocketConstant.INTERNAL_PATH_UPDATE_TOKEN,
-                uri -> uri.queryParam("userId", userId)
-                        .queryParam("deviceType", deviceType)
-                        .queryParam("token", token));
+        RemoteWsFallback.run("/updateToken",
+                () -> wsInternalApi.updateToken(userId, deviceType, token));
 
         log.info("{} token refreshed, deviceType={}", username, deviceType);
         response.setToken(token);
