@@ -16,11 +16,6 @@
         <relativePath/>
     </parent>
 
-    <!--
-        <module> 填的是「目录名」（相对本 POM 的相对路径），不是 artifactId。
-        聚合父 artifactId 统一用 -parent 后缀避免与子模块坐标混淆，但目录名保持简短，
-        两者解耦；若把这里改成 -parent，Maven 会去找不存在的目录而直接构建失败。
-    -->
     <modules>
         <!-- 目录 radish-common（坐标 radish-common-parent）：下有 common（radish-common 基础库）、common-security 两个库 -->
         <module>radish-common</module>
@@ -50,9 +45,7 @@
         <tika.version>3.2.3</tika.version>
         <jansi.version>2.4.0</jansi.version>
         <spring.ai.version>2.0.0</spring.ai.version>
-        <!-- Spring Boot 4.0.x 对应 Spring Cloud 2025.1.x（Oakwood），Gateway 5.0.0 -->
         <spring.cloud.version>2025.1.0</spring.cloud.version>
-        <!-- Spring Cloud Alibaba 2025.1.0.0 适配 Boot 4.0.x / Cloud 2025.1.x，内置 nacos-client 3.1.1 -->
         <spring.cloud.alibaba.version>2025.1.0.0</spring.cloud.alibaba.version>
         <postgresql.version>42.7.10</postgresql.version>
         <easyexcel.version>4.0.3</easyexcel.version>
@@ -93,7 +86,7 @@
             <!-- ==================== 内部模块 ==================== -->
             <dependency>
                 <groupId>com.soft</groupId>
-                <artifactId>radish-common</artifactId>
+                <artifactId>common</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

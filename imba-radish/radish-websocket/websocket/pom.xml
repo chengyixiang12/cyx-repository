@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.soft</groupId>
-        <artifactId>radish-websocket-parent</artifactId>
+        <artifactId>radish-websocket</artifactId>
         <version>1.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
@@ -38,7 +38,7 @@
         <!-- ==================== 内部模块 ==================== -->
         <dependency>
             <groupId>com.soft</groupId>
-            <artifactId>radish-common</artifactId>
+            <artifactId>common</artifactId>
         </dependency>
 
         <!-- ==================== Servlet / WebSocket ==================== -->

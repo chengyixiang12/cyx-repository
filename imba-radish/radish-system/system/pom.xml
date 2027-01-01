@@ -34,7 +34,7 @@
         <!-- ==================== 内部模块 ==================== -->
         <dependency>
             <groupId>com.soft</groupId>
-            <artifactId>radish-common</artifactId>
+            <artifactId>common</artifactId>
         </dependency>
         <!-- WS 服务对外契约（SPI 与请求/响应模型），不依赖其内核实现 -->
         <dependency>

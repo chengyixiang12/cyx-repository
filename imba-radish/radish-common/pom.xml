@@ -10,7 +10,7 @@
     </parent>
 
     <!-- 聚合父模块：artifactId 用 -parent，避免与子模块 common 的 radish-common 坐标冲突 -->
-    <artifactId>radish-common-parent</artifactId>
+    <artifactId>radish-common</artifactId>
     <packaging>pom</packaging>
     <description>公共库聚合模块：common（radish-common 基础库）、common-security（Spring Security 内核库）；WebSocket 内核已并入 radish-websocket/app</description>
 

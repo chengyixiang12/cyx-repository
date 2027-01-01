@@ -5,13 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.soft</groupId>
-        <artifactId>radish-common-parent</artifactId>
+        <artifactId>radish-common</artifactId>
         <version>1.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <!-- 沿用 radish-common 坐标，所有使用方无需改依赖 -->
-    <artifactId>radish-common</artifactId>
+    <artifactId>common</artifactId>
     <description>公共基础库：统一响应、异常、常量、枚举、工具、注解</description>
 
     <!--

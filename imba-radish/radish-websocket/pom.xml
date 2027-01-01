@@ -9,7 +9,7 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>radish-websocket-parent</artifactId>
+    <artifactId>radish-websocket</artifactId>
     <packaging>pom</packaging>
     <description>WS 连接服务聚合模块：websocket-api 对外契约 + websocket 唯一持有长连接（:8082）</description>
 

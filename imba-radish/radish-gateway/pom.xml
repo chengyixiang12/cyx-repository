@@ -44,7 +44,7 @@
         <!-- ==================== 内部模块 ==================== -->
         <dependency>
             <groupId>com.soft</groupId>
-            <artifactId>radish-common</artifactId>
+            <artifactId>common</artifactId>
         </dependency>
 
         <!-- ==================== Spring Cloud Gateway（Server WebFlux）==================== -->

@@ -31,7 +31,7 @@
         <!-- R 统一响应、HttpUtil（syncMonoGet） -->
         <dependency>
             <groupId>com.soft</groupId>
-            <artifactId>radish-common</artifactId>
+            <artifactId>common</artifactId>
         </dependency>
         <!-- Spring Security 公共内核，自动装配生效；业务能力通过 com.soft.security.api SPI 注入 -->
         <dependency>
