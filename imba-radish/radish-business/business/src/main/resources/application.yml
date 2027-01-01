@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: radish-business
+  main:
+    web-application-type: servlet
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}

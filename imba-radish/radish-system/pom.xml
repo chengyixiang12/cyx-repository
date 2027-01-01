@@ -9,9 +9,11 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>radish-system</artifactId>
+    <artifactId>radish-system-parent</artifactId>
     <packaging>pom</packaging>
-    <description>system 业务聚合模块：api 对外契约 + system 业务实现（可独立运行 :8081）</description>
+    <description>system 业务聚合模块：system-api 对外契约 + system 业务实现（可独立运行 :8081）</description>
+
+    <!-- 聚合父坐标用 -parent 后缀，避免与子模块坐标混淆（同 radish-common-parent / radish-websocket-parent） -->
     <modules>
         <module>system-api</module>
         <module>system</module>

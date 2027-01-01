@@ -11,8 +11,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * <p>唯一持有 WebSocket 长连接的服务：客户端握手由 {@code radish-gateway} 的
  * {@code WebsocketRoutingFilter} 以 {@code ws://} 路由代理到本服务，本服务注册 {@code /ws} 端点。</p>
  *
- * <p>包扫描收窄到 {@code com.soft.ws} 与 {@code com.soft.websocket}（后者是本模块内的
- * 内核实现类，契约接口在 {@code radish-websocket-api}）：
+ * <p>包扫描收窄到 {@code com.soft.websocket}（本模块内的内核实现与 SPI 实现类，
+ * 契约接口在 {@code radish-websocket-api}）：
  * <ul>
  *   <li>不扫 {@code com.soft.common} —— 其中 {@code HttpUtil} 是 {@code @Component} 且依赖
  *       WebClient（spring-webflux），本服务不引 webflux；</li>
@@ -25,7 +25,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  *
  * @author cyx
  */
-@SpringBootApplication(scanBasePackages = {"com.soft.ws", "com.soft.websocket"})
+@SpringBootApplication(scanBasePackages = {"com.soft.websocket"})
 @EnableScheduling
 @Slf4j
 public class WebSocketApplication {

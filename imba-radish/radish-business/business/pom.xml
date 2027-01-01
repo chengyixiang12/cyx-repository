@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>radish-business-parent</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>radish-business</artifactId>
+
+    <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!--
+        business 业务实现：与 system 同构，依赖「本聚合父的 api 契约 + 公共库 + 公共内核」。
+        lombok / logging / starter-test 由根 POM 的 <dependencies> 统一提供，此处不重复声明。
+    -->
+    <dependencies>
+        <!-- ==================== 对外契约与公共库 ==================== -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>business-api</artifactId>
+        </dependency>
+        <!-- R 统一响应、HttpUtil（syncMonoGet） -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>radish-common</artifactId>
+        </dependency>
+        <!-- Spring Security 公共内核，自动装配生效；业务能力通过 com.soft.security.api SPI 注入 -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-security</artifactId>
+        </dependency>
+
+        <!-- ==================== 日志栈 ==================== -->
+        <!-- logback-spring.xml 需要 logback-classic + slf4j 桥接；父 POM 已统一提供，显式声明便于启动模块独立演进 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-logging</artifactId>
+        </dependency>
+
+        <!-- ==================== Nacos 配置中心与服务发现 ==================== -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <!-- ==================== Web / 通信 ==================== -->
+        <!-- @RestController / @GetMapping / @RequestParam -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <!-- HttpUtil 依赖 WebClient；radish-common 中 spring-webflux 为 optional，使用方须显式提供 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webflux</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.projectreactor.netty</groupId>
+            <artifactId>reactor-netty-http</artifactId>
+        </dependency>
+
+        <!-- ==================== AI / 文档 ==================== -->
+        <!-- ThirdInterface 的 @Tool / @ToolParam，版本由 spring-ai-bom 管理 -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-model</artifactId>
+        </dependency>
+        <!-- @Tag；radish-common 中 swagger-annotations-jakarta 为 optional，使用方须显式提供 -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+
+        <!-- ==================== 监控 ==================== -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 打成可执行 fat jar -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

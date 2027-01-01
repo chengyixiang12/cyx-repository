@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>imba-radish</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>radish-business-parent</artifactId>
+    <packaging>pom</packaging>
+    <description>business 业务聚合模块：business-api 对外契约 + business 业务实现</description>
+
+    <!-- 与 radish-system-parent / radish-websocket-parent 同构，聚合父坐标统一用 -parent 后缀 -->
+    <modules>
+        <module>business-api</module>
+        <module>business</module>
+    </modules>
+
+</project>

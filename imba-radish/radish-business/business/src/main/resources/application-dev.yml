@@ -1,0 +1,21 @@
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: true
+        server-addr: 192.168.226.130:8848
+        username: nacos
+        password: nacos
+        namespace: e6515e90-9528-47fc-94ae-5751463f8b5a
+        group: RADISH_GROUP
+      discovery:
+        enabled: true
+        server-addr: 192.168.226.130:8848
+        username: nacos
+        password: nacos
+        namespace: e6515e90-9528-47fc-94ae-5751463f8b5a
+        ip: 192.168.10.19
+  config:
+    import:
+      - optional:nacos:radish-common.yml?group=RADISH_GROUP&refreshEnabled=true
+      - optional:nacos:radish-business.yml?group=RADISH_GROUP&refreshEnabled=true

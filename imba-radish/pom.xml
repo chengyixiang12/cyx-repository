@@ -16,13 +16,23 @@
         <relativePath/>
     </parent>
 
+    <!--
+        <module> 填的是「目录名」（相对本 POM 的相对路径），不是 artifactId。
+        聚合父 artifactId 统一用 -parent 后缀避免与子模块坐标混淆，但目录名保持简短，
+        两者解耦；若把这里改成 -parent，Maven 会去找不存在的目录而直接构建失败。
+    -->
     <modules>
-        <!-- 聚合父模块：下有 common（radish-common 基础库）与 common-security 两个库 -->
+        <!-- 目录 radish-common（坐标 radish-common-parent）：下有 common（radish-common 基础库）、common-security 两个库 -->
         <module>radish-common</module>
-        <!-- WS 连接服务聚合父：radish-websocket-api（对外契约）+ app（唯一持有长连接，内含内核实现） -->
+        <!-- 目录 radish-websocket（坐标 radish-websocket-parent）：websocket-api（对外契约）+ websocket（唯一持有长连接，内含内核实现） -->
         <module>radish-websocket</module>
+        <!-- 目录 radish-system（坐标 radish-system-parent）：system-api（对外契约）+ system（业务实现） -->
         <module>radish-system</module>
+        <!-- 目录 radish-gateway（坐标 radish-gateway）：网关可执行服务 -->
         <module>radish-gateway</module>
+        <!-- 目录 radish-business（坐标 radish-business-parent）：business-api（对外契约）+ business（业务实现）。
+             其子模块已由该聚合父的 <modules> 声明，这里不可重复列出，否则同一模块会进 reactor 两次 -->
+        <module>radish-business</module>
     </modules>
 
     <properties>
@@ -98,12 +108,12 @@
             </dependency>
             <dependency>
                 <groupId>com.soft</groupId>
-                <artifactId>radish-system</artifactId>
+                <artifactId>system-api</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.soft</groupId>
-                <artifactId>system-api</artifactId>
+                <artifactId>business-api</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

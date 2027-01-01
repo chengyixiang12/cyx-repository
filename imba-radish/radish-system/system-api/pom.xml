@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.soft</groupId>
-        <artifactId>radish-system</artifactId>
+        <artifactId>radish-system-parent</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
 

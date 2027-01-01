@@ -9,15 +9,16 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>radish-websocket</artifactId>
+    <artifactId>radish-websocket-parent</artifactId>
     <packaging>pom</packaging>
-    <description>WS 连接服务聚合模块：radish-websocket-api 对外契约 + app 唯一持有长连接（:8082）</description>
+    <description>WS 连接服务聚合模块：websocket-api 对外契约 + websocket 唯一持有长连接（:8082）</description>
 
     <!--
-        与 radish-system 的「api 契约 + 实现」二分同构。
-        api 只放跨模块契约（SPI 接口、WsContext、请求/响应模型、内核指令常量），
-        app 持有 WebSocket 内核实现与 /ws 端点，其它模块只依赖 api，不接触内核实现。
-        app 的 artifactId 保持 radish-websocket，spring.application.name / Nacos dataId 不变。
+        与 radish-system 的「契约 + 实现」二分同构；聚合父坐标统一用 -parent 后缀，
+        避免与子模块坐标混淆（同 radish-common-parent）。
+        websocket-api 只放跨模块契约（SPI 接口、WsContext、请求/响应模型、内核指令常量），
+        websocket 持有内核实现与 /ws 端点，其它模块只依赖契约库，不接触内核实现。
+        spring.application.name（radish-ws）/ Nacos dataId（radish-ws.yml）与 Maven 坐标解耦，保持不变。
     -->
     <modules>
         <module>websocket-api</module>

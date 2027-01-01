@@ -3,7 +3,6 @@ package com.soft.sys.websocket.handler;
 import com.alibaba.fastjson2.JSON;
 import com.soft.common.constants.BaseConstant;
 import com.soft.common.enums.ResultEnum;
-import com.soft.module.thirdapi.gaode.ThirdInterface;
 import com.soft.sys.entity.SysDialogueDetails;
 import com.soft.sys.enums.WebSocketOrderEnum;
 import com.soft.sys.service.DialogueContextService;
@@ -42,7 +41,6 @@ public class AIHandler implements WsUpstreamHandler<String> {
     private final SysDialogueDetailsService sysDialogueDetailsService;
     private final SysDialogueService sysDialogueService;
     private final DialogueContextService dialogueContextService;
-    private final ThirdInterface thirdInterface;
 
     @Override
     public void handle(WsUpstreamContext context, String message) {
@@ -81,7 +79,6 @@ public class AIHandler implements WsUpstreamHandler<String> {
 
         chatClientBuilder.build()
                 .prompt(dialogueContextService.buildSystemPrompt(chatRecParam.getDialogueId()))
-                .tools(thirdInterface)
                 .messages(dialogueContextService.buildMessages(chatRecParam.getDialogueId()))
                 .stream()
                 .content()

@@ -1,4 +1,4 @@
-package com.soft.ws;
+package com.soft.websocket;
 
 import com.soft.websocket.api.WebSocketMessageSender;
 import com.soft.websocket.api.WebSocketPresenceService;

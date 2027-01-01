@@ -1,4 +1,4 @@
-package com.soft.ws;
+package com.soft.websocket;
 
 import com.soft.common.constants.WebSocketConstant;
 import com.soft.common.enums.DeviceTypeEnum;
