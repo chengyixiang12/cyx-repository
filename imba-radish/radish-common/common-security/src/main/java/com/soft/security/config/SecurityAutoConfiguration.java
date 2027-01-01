@@ -45,6 +45,10 @@ import org.springframework.security.web.context.RequestAttributeSecurityContextR
  *
  * <p>刻意不引 spring-security 的网关 / WS 服务不依赖本模块，classpath 保持干净。</p>
  *
+ * <p>安全边界：认证唯一入口是网关，网关校验 token 后剥离客户端伪造的身份头并注入可信值；
+ * 业务服务仅部署内网、不对外暴露，本内核不做 URL 层二次认证判定。因此内网隔离是唯一硬边界，
+ * 部署时须保证业务服务端口不可绕过网关直连（否则伪造两个身份头即可冒充任意用户）。</p>
+ *
  * @author cyx
  */
 @AutoConfiguration(beforeName = "org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration")
@@ -113,17 +117,20 @@ public class SecurityAutoConfiguration {
     }
 
     /**
-     * 无状态过滤器链：白名单放行、内部接口放行、其余全部认证
+     * 无状态过滤器链：认证统一由网关完成，URL 层全部放行。
+     *
+     * <p>身份上下文由 {@code GatewayIdentityAuthenticationFilter} 依据网关注入的身份头装配，
+     * 授权交给 {@code @PreAuthorize} 方法级判定；本链不再做二次认证判定，
+     * 业务模块也无需再维护与网关成对的免鉴权路径。</p>
      */
     @Bean
     @ConditionalOnMissingBean(SecurityFilterChain.class)
     public SecurityFilterChain filterChain(HttpSecurity http,
-                                           AuthorizationIgnoreProperty authorizationIgnoreProperty,
                                            ObjectProvider<UserDetailsService> userDetailsService,
                                            ObjectProvider<SecurityLogoutHandler> logoutHandlers,
                                            ObjectProvider<SecurityFilterChainCustomizer> customizers,
                                            AuthenticationEntryPoint authenticationEntryPoint,
-                                           AccessDeniedHandler accessDeniedHandler) throws Exception {
+                                           AccessDeniedHandler accessDeniedHandler) {
         http
                 // 前后端分离：禁用表单登录、HTTP Basic、CSRF
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -141,12 +148,9 @@ public class SecurityAutoConfiguration {
                 .headers(headers -> headers
                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
 
-                .authorizeHttpRequests(auth -> auth
-                        // 服务间内网接口（网关不对外路由 /internal/**），由 WS 服务传递已鉴权的 userId/deviceType
-                        .requestMatchers("/internal/ws/**").permitAll()
-                        .requestMatchers(authorizationIgnoreProperty.getUrl().toArray(String[]::new)).permitAll()
-                        .anyRequest().authenticated()
-                )
+                // 认证唯一入口是网关：网关校验 token 并注入/剥离身份头，业务服务只信任该头。
+                // URL 层不再重复判定，身份上下文装配由下方 Filter 负责，授权由方法级 @PreAuthorize 承担
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
 
                 .exceptionHandling(exc -> exc
                         .authenticationEntryPoint(authenticationEntryPoint)
@@ -159,7 +163,7 @@ public class SecurityAutoConfiguration {
                 )
 
                 .addFilterBefore(
-                        new GatewayIdentityAuthenticationFilter(userDetailsService, authorizationIgnoreProperty),
+                        new GatewayIdentityAuthenticationFilter(userDetailsService),
                         UsernamePasswordAuthenticationFilter.class);
 
         // 业务模块扩展点（如 system 的登录日志 Filter），按 @Order 顺序执行

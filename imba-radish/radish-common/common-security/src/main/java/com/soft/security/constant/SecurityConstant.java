@@ -11,9 +11,9 @@ public final class SecurityConstant {
     }
 
     /**
-     * 鉴权白名单配置前缀（Nacos 下发 spring.security.permit.url）
+     * 免鉴权路径标记的配置前缀（Nacos 下发 security.permit.url）
      */
-    public static final String PERMIT_PROPERTY_PREFIX = "spring.security.permit";
+    public static final String PERMIT_PROPERTY_PREFIX = "security.permit";
 
     /**
      * 权限判定 Bean 名，供 {@code @PreAuthorize("@cps.hasPermission('...')")} 使用

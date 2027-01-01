@@ -9,7 +9,7 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>radish-business-parent</artifactId>
+    <artifactId>radish-business</artifactId>
     <packaging>pom</packaging>
     <description>business 业务聚合模块：business-api 对外契约 + business 业务实现</description>
 

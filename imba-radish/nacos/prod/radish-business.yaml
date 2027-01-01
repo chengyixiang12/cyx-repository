@@ -1,0 +1,30 @@
+# namespace radish-prod / group RADISH_GROUP / dataId radish-business.yaml
+# 认证已统一由网关完成（common-security 为 anyRequest().permitAll()），
+# 业务侧不再需要 spring.security.permit.url 白名单。
+
+server:
+  port: 8083                    # 上线前确认不与 radish-system 实际端口冲突
+  tomcat:
+    threads:
+      max: 200
+    max-connections: 8192
+
+# ThirdInterface 的 @Value("${geo.gao-de.api-key}")
+geo:
+  gao-de:
+    api-key: ${GAO_DE_API_KEY:}
+
+logging:
+  config: classpath:logback-spring.xml
+  level:
+    root: INFO
+
+radish:
+  log:
+    location: logs/radish-business
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

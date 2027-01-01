@@ -8,10 +8,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 鉴权白名单（{@code spring.security.permit.url}，由 Nacos 下发）。
+ * 免鉴权路径标记（{@code spring.security.permit.url}，由 Nacos 下发）。
  *
- * <p>网关侧与业务侧沿用同一前缀，但路径不同：网关带 {@code /system} 入口前缀，
- * 业务服务为网关剥离后的原路径。本类由自动装配注册，不依赖包扫描。</p>
+ * <p>认证改由网关统一完成后，本类不再用于 URL 放行或身份头过滤：业务服务的过滤器链
+ * 已是 {@code anyRequest().permitAll()}，身份头过滤器只依据头本身装配上下文。
+ * 当前用途是供业务模块（如 system 的 Knife4jConfig）标记接口文档中的 Authorization 参数。</p>
+ *
+ * <p>与网关侧并非同一前缀：网关的 {@code AuthorizationIgnoreProperty} 用
+ * {@code security.permit}（无 {@code spring.}），此处为 {@code spring.security.permit}。
+ * 本类由自动装配注册，不依赖包扫描；未配置时 url 为空集合。</p>
  *
  * @author cyx
  */
