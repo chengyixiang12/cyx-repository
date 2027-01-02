@@ -20,10 +20,6 @@ public class RadishProperty {
 
     private Token token = new Token();
 
-    private Lock lock = new Lock();
-
-    private Log log = new Log();
-
     private Workflow workflow = new Workflow();
 
     private Upload upload = new Upload();
@@ -80,24 +76,6 @@ public class RadishProperty {
         private Integer expireTime;
     }
 
-    @Data
-    public static class Lock {
-
-        /**
-         * 锁过期时间（秒）
-         */
-        private Integer expire;
-
-        /**
-         * 最大重试次数
-         */
-        private Integer maxRetry;
-
-        /**
-         * 重试间隔时间（毫秒）
-         */
-        private Integer retryIntervalTime;
-    }
 
     @Data
     public static class Upload {
@@ -128,17 +106,4 @@ public class RadishProperty {
         private Boolean cleanupLegacy;
     }
 
-    @Data
-    public static class Log {
-
-        /**
-         * 是否开启日志记录
-         */
-        private Boolean enable;
-
-        /**
-         * 日志位置
-         */
-        private String location;
-    }
 }

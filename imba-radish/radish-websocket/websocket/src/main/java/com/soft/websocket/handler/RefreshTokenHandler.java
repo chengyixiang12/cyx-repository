@@ -71,7 +71,7 @@ public class RefreshTokenHandler implements WebSocketConcreteHandler<String> {
         if (StringUtils.isBlank(username)) {
             response.setMsg("token刷新失败");
             log.warn("token refresh fail: current token expired, userId={}, deviceType={}", userId, deviceType);
-            context.send(response.toJsonString());
+            context.send(JSON.toJSONString(response));
             return;
         }
 
@@ -90,7 +90,7 @@ public class RefreshTokenHandler implements WebSocketConcreteHandler<String> {
 
         log.info("{} token refreshed, deviceType={}", username, deviceType);
         response.setToken(token);
-        context.send(response.toJsonString());
+        context.send(JSON.toJSONString(response));
     }
 
     @Override

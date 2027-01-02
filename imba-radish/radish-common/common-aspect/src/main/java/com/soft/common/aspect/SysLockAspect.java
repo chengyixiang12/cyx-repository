@@ -1,12 +1,11 @@
-package com.soft.sys.core.aspect;
+package com.soft.common.aspect;
 
-import cn.hutool.core.util.IdUtil;
+import com.soft.common.annotation.SysLock;
+import com.soft.common.config.RadishLockProperty;
 import com.soft.common.constants.BaseConstant;
 import com.soft.common.enums.RedisKeyPrefix;
-import com.soft.common.annotation.SysLock;
 import com.soft.common.enums.ResultEnum;
 import com.soft.common.exception.GlobalException;
-import com.soft.sys.properties.RadishProperty;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -14,42 +13,46 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.stereotype.Component;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 全局锁切面：拦截 {@link SysLock} 注解方法，基于 Redis SETNX 实现可重试分布式锁。
+ *
+ * <p>由 {@code AspectAutoConfiguration} 在存在 {@code RedisTemplate} 时注册为 Bean。</p>
+ *
  * @auther cyx
  *  全局锁
  * @date 2025/4/12 16:32
  **/
-
 @Aspect
 @Slf4j
-@Component
 @Order(1)
 @RequiredArgsConstructor
 public class SysLockAspect {
 
-    private final RadishProperty radishProperty;
-
     private final RedisTemplate<String, Object> redisTemplate;
+
+    private final RadishLockProperty radishLockProperty;
 
     @Around("@annotation(sysLock)")
     public Object around(ProceedingJoinPoint joinPoint, SysLock sysLock) throws Throwable {
         String key = sysLock.name();
         int retryCount = BaseConstant.INTEGER_INIT_VAL;
-        String lockFlag = IdUtil.fastSimpleUUID();
+        String lockFlag = UUID.randomUUID().toString().replace("-", "");
         boolean locked = false;
         try {
-            while (retryCount < radishProperty.getLock().getMaxRetry()) {
-                Boolean success = redisTemplate.opsForValue().setIfAbsent(RedisKeyPrefix.LOCK_KEY.getPrefix() + key, lockFlag, radishProperty.getLock().getExpire(), TimeUnit.SECONDS);
+            while (retryCount < radishLockProperty.getMaxRetry()) {
+                Boolean success = redisTemplate.opsForValue().setIfAbsent(
+                        RedisKeyPrefix.LOCK_KEY.getPrefix() + key, lockFlag,
+                        radishLockProperty.getExpire(), TimeUnit.SECONDS);
                 if (Boolean.TRUE.equals(success)) {
                     locked = true;
                     break;
                 }
                 retryCount++;
-                TimeUnit.MILLISECONDS.sleep(radishProperty.getLock().getRetryIntervalTime());
+                TimeUnit.MILLISECONDS.sleep(radishLockProperty.getRetryIntervalTime());
             }
 
             if (!locked) {

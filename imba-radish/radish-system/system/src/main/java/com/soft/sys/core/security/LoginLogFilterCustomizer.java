@@ -4,7 +4,7 @@ import com.soft.security.api.SecurityFilterChainCustomizer;
 import com.soft.security.filter.GatewayIdentityAuthenticationFilter;
 import com.soft.sys.core.filter.LoginLogFilter;
 import com.soft.sys.event.SysLogPublisher;
-import com.soft.sys.properties.RadishProperty;
+import com.soft.common.config.RadishLogProperty;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.stereotype.Component;
@@ -23,11 +23,11 @@ public class LoginLogFilterCustomizer implements SecurityFilterChainCustomizer {
 
     private final SysLogPublisher sysLogProduce;
 
-    private final RadishProperty radishProperty;
+    private final RadishLogProperty radishLogProperty;
 
     @Override
     public void customize(HttpSecurity http) {
-        http.addFilterBefore(new LoginLogFilter(sysLogProduce, radishProperty),
+        http.addFilterBefore(new LoginLogFilter(sysLogProduce, radishLogProperty),
                 GatewayIdentityAuthenticationFilter.class);
     }
 }

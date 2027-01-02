@@ -1,6 +1,5 @@
 package com.soft.websocket.send;
 
-import com.alibaba.fastjson2.JSON;
 import lombok.Data;
 
 /**

@@ -1,6 +1,6 @@
 package com.soft.sys.event;
 
-import com.soft.sys.model.dto.LogDTO;
+import com.soft.common.model.dto.LogDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;

@@ -47,6 +47,34 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- @ConditionalOnClass / @ConditionalOnProperty（MinioConfig / MinioUtil / JacksonConfig） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- JacksonConfig 的 JsonMapperBuilderCustomizer（使用方有 Web/Jackson 时提供） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- MinIO 对象存储客户端（MinioConfig / MinioUtil）；使用方需自行引入 minio SDK -->
+        <dependency>
+            <groupId>io.minio</groupId>
+            <artifactId>minio</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- MinioUtil 的 DateUtil -->
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-core</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- GlobalExceptionHandler 的 DuplicateKeyException（org.springframework.dao 在 spring-tx 下） -->
         <dependency>
             <groupId>org.springframework</groupId>

@@ -99,6 +99,11 @@
             <groupId>com.soft</groupId>
             <artifactId>common-security</artifactId>
         </dependency>
+        <!-- 公共切面（@SysLog / @SysLock / @AccessControl），自动装配；本模块已有 spring-boot-starter-aspectj -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-aspect</artifactId>
+        </dependency>
 
         <!-- ==================== 数据访问 ==================== -->
         <dependency>

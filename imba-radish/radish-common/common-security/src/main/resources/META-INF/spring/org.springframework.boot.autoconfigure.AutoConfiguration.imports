@@ -1,1 +1,2 @@
 com.soft.security.config.SecurityAutoConfiguration
+com.soft.security.config.AsyncConfig

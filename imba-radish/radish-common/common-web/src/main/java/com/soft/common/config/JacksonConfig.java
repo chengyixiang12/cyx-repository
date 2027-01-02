@@ -1,6 +1,7 @@
-package com.soft.sys.core.conf;
+package com.soft.common.config;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,6 +34,7 @@ import java.util.TimeZone;
  * @date 2026-05-09
  */
 @Configuration
+@ConditionalOnClass(JsonMapperBuilderCustomizer.class)
 public class JacksonConfig {
 
     private static final String DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";

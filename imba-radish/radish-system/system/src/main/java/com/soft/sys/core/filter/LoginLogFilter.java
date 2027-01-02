@@ -6,9 +6,9 @@ import com.soft.common.enums.LogModuleEnum;
 import com.soft.common.enums.LogTypeEnum;
 import com.soft.common.enums.ResultEnum;
 import com.soft.common.utils.CommonUtil;
-import com.soft.sys.enums.LogLevelEnum;
-import com.soft.sys.model.dto.LogDTO;
-import com.soft.sys.properties.RadishProperty;
+import com.soft.common.enums.LogLevelEnum;
+import com.soft.common.model.dto.LogDTO;
+import com.soft.common.config.RadishLogProperty;
 import com.soft.sys.event.SysLogPublisher;
 import eu.bitwalker.useragentutils.UserAgent;
 import jakarta.servlet.FilterChain;
@@ -60,11 +60,11 @@ public class LoginLogFilter extends OncePerRequestFilter {
 
     private final SysLogPublisher sysLogProduce;
 
-    private final RadishProperty radishProperty;
+    private final RadishLogProperty radishLogProperty;
 
-    public LoginLogFilter(SysLogPublisher sysLogProduce, RadishProperty radishProperty) {
+    public LoginLogFilter(SysLogPublisher sysLogProduce, RadishLogProperty radishLogProperty) {
         this.sysLogProduce = sysLogProduce;
-        this.radishProperty = radishProperty;
+        this.radishLogProperty = radishLogProperty;
     }
 
     @Override
@@ -82,7 +82,7 @@ public class LoginLogFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response,
                                     @NotNull FilterChain filterChain) throws ServletException, IOException {
-        if (!Boolean.TRUE.equals(radishProperty.getLog().getEnable())) {
+        if (!Boolean.TRUE.equals(radishLogProperty.getEnable())) {
             filterChain.doFilter(request, response);
             return;
         }

@@ -1,15 +1,17 @@
-package com.soft.sys.utils;
+package com.soft.common.utils;
 
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import com.soft.common.constants.BaseConstant;
 import com.soft.common.exception.GlobalException;
-import com.soft.sys.properties.MinioProperty;
+import com.soft.common.config.MinioProperty;
 import io.minio.*;
 import io.minio.errors.*;
 import io.minio.http.Method;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
@@ -29,6 +31,8 @@ import java.util.concurrent.TimeUnit;
 @Component
 @Slf4j
 @RequiredArgsConstructor
+@ConditionalOnClass(MinioClient.class)
+@ConditionalOnProperty(prefix = "minio", name = "url")
 public class MinioUtil {
 
     private final MinioClient minioClient;

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>radish-common</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>common-aspect</artifactId>
+    <description>公共切面：操作日志（@SysLog）、分布式锁（@SysLock）、接口访问控制（@AccessControl），按需自动装配</description>
+
+    <!--
+        本模块是「库」，不是应用：不声明 spring-boot-maven-plugin，不带 application.yml / logback-spring.xml。
+        三个切面通过 AutoConfiguration.imports 自动装配（不依赖组件扫描）：
+          · 消费方 classpath 有 AspectJ 时激活；
+          · @SysLock / @AccessControl 依赖 RedisTemplate，无 Redis 的服务（如 business）不装配，仅装配 @SysLog；
+          · 消费方未提供日志监听器时，@SysLog 发布的事件会被忽略，需要落库的服务自行实现 @EventListener。
+        依赖方向：common-aspect -> common-core + common-web + common-security。
+    -->
+    <dependencies>
+        <!-- ==================== 必需 ==================== -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-web</artifactId>
+        </dependency>
+        <!-- SecurityUtil + 传递 spring-security（业务模块本来就需要 common-security） -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-security</artifactId>
+        </dependency>
+        <!-- SysLogAspect 解析 User-Agent -->
+        <dependency>
+            <groupId>eu.bitwalker</groupId>
+            <artifactId>UserAgentUtils</artifactId>
+        </dependency>
+
+        <!-- ==================== 可选（由使用方提供）==================== -->
+        <!-- @AutoConfiguration / @ConditionalOn* -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- @Aspect / @Around（使用方需引入 spring-boot-starter-aspectj 才会激活切面） -->
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- SysLockAspect / AccessControlAspect 的 RedisTemplate -->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- RequestContextHolder / MultipartFile -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- HttpServletRequest（容器提供） -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+</project>

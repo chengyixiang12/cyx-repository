@@ -1,14 +1,13 @@
-package com.soft.sys.core.aspect;
+package com.soft.common.aspect;
 
 import com.alibaba.fastjson2.JSON;
 import com.soft.common.annotation.LogIgnore;
 import com.soft.common.annotation.SysLog;
+import com.soft.common.config.RadishLogProperty;
+import com.soft.common.enums.LogLevelEnum;
+import com.soft.common.model.dto.LogDTO;
 import com.soft.common.resultapi.R;
 import com.soft.common.utils.CommonUtil;
-import com.soft.sys.enums.LogLevelEnum;
-import com.soft.sys.model.dto.LogDTO;
-import com.soft.sys.properties.RadishProperty;
-import com.soft.sys.event.SysLogPublisher;
 import com.soft.security.util.SecurityUtil;
 import eu.bitwalker.useragentutils.UserAgent;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,8 +17,8 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.annotation.Order;
-import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.multipart.MultipartFile;
@@ -33,28 +32,28 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-
 /**
- * @auther cyx
- *  日志拦截器
- * @date 2024/11/21 10:48
- **/
-
-
+ * 操作日志切面：拦截 {@link SysLog} 注解方法，组装 {@link LogDTO} 并以
+ * Spring 事件发布（由各服务自行提供监听器落库，如 system 的 MessageEventListener）。
+ *
+ * <p>由 {@code AspectAutoConfiguration} 注册为 Bean（不依赖组件扫描），
+ * 仅在消费方具备 AspectJ 时生效。</p>
+ *
+ * @author cyx
+ */
 @Slf4j
 @Aspect
-@Component
 @Order(99)
 @RequiredArgsConstructor
 public class SysLogAspect {
 
-    private final RadishProperty radishProperty;
+    private final ApplicationEventPublisher eventPublisher;
 
-    private final SysLogPublisher sysLogProduce;
+    private final RadishLogProperty radishLogProperty;
 
     @Around("@annotation(sysLog)")
     public Object around(ProceedingJoinPoint joinPoint, SysLog sysLog) throws Throwable {
-        if (!radishProperty.getLog().getEnable()) {
+        if (!Boolean.TRUE.equals(radishLogProperty.getEnable())) {
             return joinPoint.proceed();
         }
 
@@ -69,7 +68,7 @@ public class SysLogAspect {
             throw throwable;
         } finally {
             logDto.setExecutionTime(System.currentTimeMillis() - start);
-            sysLogProduce.send(logDto);
+            eventPublisher.publishEvent(logDto);
         }
     }
 
@@ -221,7 +220,7 @@ public class SysLogAspect {
     }
 
     /**
-     *  参数类型黑名单
+     * 参数类型黑名单
      */
     private static final Set<Class<?>> EXCLUDED_PARAM_TYPES = Set.of(
             MultipartFile.class

@@ -1,7 +1,7 @@
 package com.soft.sys.event;
 
 import com.soft.sys.model.dto.EmailDTO;
-import com.soft.sys.model.dto.LogDTO;
+import com.soft.common.model.dto.LogDTO;
 import com.soft.sys.properties.RadishProperty;
 import com.soft.sys.service.SysLogService;
 import jakarta.mail.internet.MimeMessage;

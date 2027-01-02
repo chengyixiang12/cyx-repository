@@ -17,7 +17,7 @@
     </parent>
 
     <modules>
-        <!-- 目录 radish-common（坐标 radish-common）：公共库按依赖谱系拆分——common-core（纯工具）、common-web、common-http、common-redis、common-monitor、common-security -->
+        <!-- 目录 radish-common（坐标 radish-common）：公共库按依赖谱系拆分——common-core（纯工具）、common-web、common-http、common-redis、common-monitor、common-security、common-aspect -->
         <module>radish-common</module>
         <!-- 目录 radish-websocket（坐标 radish-websocket-parent）：websocket-api（对外契约）+ websocket（唯一持有长连接，内含内核实现） -->
         <module>radish-websocket</module>
@@ -109,6 +109,11 @@
             <dependency>
                 <groupId>com.soft</groupId>
                 <artifactId>common-monitor</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.soft</groupId>
+                <artifactId>common-aspect</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

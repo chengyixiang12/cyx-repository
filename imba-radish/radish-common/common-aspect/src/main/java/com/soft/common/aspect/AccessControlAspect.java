@@ -1,7 +1,7 @@
-package com.soft.sys.core.aspect;
+package com.soft.common.aspect;
 
-import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.annotation.AccessControl;
+import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.exception.GlobalException;
 import com.soft.common.utils.CommonUtil;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,7 +11,6 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -19,13 +18,17 @@ import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 接口访问控制切面：拦截 {@link AccessControl} 注解方法，按「客户端 IP + key」
+ * 在 Redis 中做时间窗口计数限流。
+ *
+ * <p>由 {@code AspectAutoConfiguration} 在存在 {@code RedisTemplate} 时注册为 Bean。</p>
+ *
  * @author cyq
  * @date 2026/3/28
  * @description 接口访问控制界面
  */
 @Aspect
 @Slf4j
-@Component
 @Order(20)
 public class AccessControlAspect {
 

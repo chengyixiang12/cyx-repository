@@ -1,4 +1,4 @@
-package com.soft.sys.core.conf;
+package com.soft.common.config;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -2,7 +2,7 @@ package com.soft.sys.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.soft.sys.entity.SysLog;
-import com.soft.sys.model.dto.LogDTO;
+import com.soft.common.model.dto.LogDTO;
 import com.soft.sys.model.request.LogsDTO;
 import com.soft.sys.model.vo.GetLogVO;
 import com.soft.sys.model.vo.LogsVO;
