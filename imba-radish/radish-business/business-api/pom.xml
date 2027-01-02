@@ -19,11 +19,11 @@
     </properties>
 
     <!-- 纯契约库：只放跨模块数据契约（实体 / 枚举 / DTO / VO），不含实现；
-         与 system-api / websocket-api 同构，硬依赖仅 radish-common，不声明 spring-boot-maven-plugin -->
+         与 system-api / websocket-api 同构，硬依赖仅 common-core，不声明 spring-boot-maven-plugin -->
     <dependencies>
         <dependency>
             <groupId>com.soft</groupId>
-            <artifactId>common</artifactId>
+            <artifactId>common-core</artifactId>
         </dependency>
     </dependencies>
 

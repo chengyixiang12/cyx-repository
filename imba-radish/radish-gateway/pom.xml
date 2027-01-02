@@ -42,9 +42,25 @@
         </dependency>
 
         <!-- ==================== 内部模块 ==================== -->
+        <!-- 常量 / 枚举 / R -->
         <dependency>
             <groupId>com.soft</groupId>
-            <artifactId>common</artifactId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+        <!-- HttpServiceClientFactory：指标上报声明式 RestClient -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-http</artifactId>
+        </dependency>
+        <!-- RedisAutoConfiguration（自动装配）+ TokenIdentityUtil 身份解析 -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-redis</artifactId>
+        </dependency>
+        <!-- MetricSampler / MonitorReportApi / MetricReportProperties -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-monitor</artifactId>
         </dependency>
 
         <!-- ==================== Spring Cloud Gateway（Server WebFlux）==================== -->

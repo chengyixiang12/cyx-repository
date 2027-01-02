@@ -7,6 +7,13 @@
         <span class="status-pill" :class="overallLevel">{{ overallText }}</span>
       </div>
       <div class="right-header">
+        <el-select v-model="service" size="small" class="service-select" @change="onServiceChange">
+          <el-option v-for="item in services" :key="item" :label="item" :value="item" />
+        </el-select>
+        <el-select v-if="instances.length > 1" v-model="instance" size="small" class="instance-select"
+          placeholder="全部实例" @change="refreshAll">
+          <el-option v-for="item in instances" :key="item" :label="item" :value="item" />
+        </el-select>
         <el-radio-group v-model="range" size="small" @change="loadTrend">
           <el-radio-button v-for="item in rangeOptions" :key="item.value" :value="item.value">
             {{ item.label }}
@@ -130,8 +137,8 @@
       <div class="component-grid">
         <div class="panel">
           <div class="panel-head">
-            <span>组件状态</span>
-            <span class="panel-hint">每 60 秒探测</span>
+            <span>组件状态（radish-system）</span>
+            <span class="panel-hint">每 60 秒探测 · 仅 system 服务</span>
           </div>
           <div class="component-list">
             <div v-for="item in components.components" :key="item.component" class="component-item">
@@ -171,7 +178,13 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 import * as echarts from 'echarts'
 import dayjs from 'dayjs'
 import { Refresh } from '@element-plus/icons-vue'
-import { getMonitorComponentsApi, getMonitorOverviewApi, getMonitorTrendApi } from '@/api/actuator'
+import {
+  getMonitorComponentsApi,
+  getMonitorInstancesApi,
+  getMonitorOverviewApi,
+  getMonitorServicesApi,
+  getMonitorTrendApi
+} from '@/api/actuator'
 import type { ComponentOverviewVO, MetricOverviewVO, TrendSeriesVO } from '@/types/actuator'
 
 const REFRESH_INTERVAL = 30_000
@@ -187,6 +200,10 @@ const rangeOptions = [
 
 const range = ref('15m')
 const loading = ref(false)
+const service = ref('radish-system')
+const services = ref<string[]>(['radish-system'])
+const instance = ref('')
+const instances = ref<string[]>([])
 
 const overview = reactive<MetricOverviewVO>({})
 const components = reactive<ComponentOverviewVO>({ components: [], changes: [] })
@@ -270,8 +287,9 @@ const hasRequestData = computed(() => requestSeries.value.some(item => item.poin
 // ==================== 数据加载 ====================
 
 const loadOverview = async () => {
-  const data = await getMonitorOverviewApi()
+  const data = await getMonitorOverviewApi(service.value, instance.value || undefined)
   if (data) {
+    Object.keys(overview).forEach(key => delete (overview as Record<string, unknown>)[key])
     Object.assign(overview, data)
   }
 }
@@ -286,9 +304,29 @@ const loadComponents = async () => {
 
 const loadTrend = async () => {
   const metrics = 'cpu_usage,heap_usage,qps,p95_ms'
-  seriesList.value = await getMonitorTrendApi(range.value, metrics)
+  seriesList.value = await getMonitorTrendApi(range.value, metrics, service.value, instance.value || undefined)
   await nextTick()
   renderCharts()
+}
+
+const loadServices = async () => {
+  const list = await getMonitorServicesApi()
+  if (list.length > 0) {
+    services.value = list
+  }
+}
+
+const loadInstances = async () => {
+  instances.value = await getMonitorInstancesApi(service.value)
+  if (instance.value && !instances.value.includes(instance.value)) {
+    instance.value = ''
+  }
+}
+
+const onServiceChange = async () => {
+  instance.value = ''
+  await loadInstances()
+  await refreshAll()
 }
 
 const refreshAll = async () => {
@@ -418,6 +456,8 @@ const handleResize = () => {
 }
 
 onMounted(async () => {
+  await loadServices()
+  await loadInstances()
   await refreshAll()
   window.addEventListener('resize', handleResize)
   timer = window.setInterval(() => {
@@ -447,6 +487,14 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.service-select {
+  width: 168px;
+}
+
+.instance-select {
+  width: 188px;
 }
 
 .status-pill {

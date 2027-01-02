@@ -24,9 +24,15 @@
     -->
     <dependencies>
         <!-- ==================== 必需 ==================== -->
+        <!-- 公共常量 / 枚举 / R -->
         <dependency>
             <groupId>com.soft</groupId>
-            <artifactId>common</artifactId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+        <!-- 统一异常响应写出 ResponseUtil -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-web</artifactId>
         </dependency>
         <!-- 传递 spring-security-core / web / config 与 spring-boot-starter（含 autoconfigure），
              使用方加一个依赖即可获得完整能力 -->

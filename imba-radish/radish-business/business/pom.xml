@@ -28,10 +28,25 @@
             <groupId>com.soft</groupId>
             <artifactId>business-api</artifactId>
         </dependency>
-        <!-- R 统一响应、异常/拦截器等公共能力 -->
+        <!-- R 统一响应、常量、纯工具 -->
         <dependency>
             <groupId>com.soft</groupId>
-            <artifactId>common</artifactId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+        <!-- GlobalExceptionHandler / HttpUtil / WebClientConfig（扫描 com.soft.common 装载） -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-web</artifactId>
+        </dependency>
+        <!-- HttpServiceClientFactory：MonitorReportApi 声明式代理 -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-http</artifactId>
+        </dependency>
+        <!-- MetricSampler / MonitorReportApi / MetricReportProperties -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-monitor</artifactId>
         </dependency>
         <!-- Spring Security 公共内核，自动装配生效；业务能力通过 com.soft.security.api SPI 注入 -->
         <dependency>
@@ -54,6 +69,11 @@
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <!-- 监控上报声明式 RestClient 的服务发现与负载均衡 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
         </dependency>
 
         <!-- ==================== Web / 通信 ==================== -->

@@ -32,9 +32,30 @@
         </dependency>
 
         <!-- ==================== 内部模块 ==================== -->
+        <!-- 常量 / 枚举 / R / 异常 / 纯工具 / 工作流 DSL -->
         <dependency>
             <groupId>com.soft</groupId>
-            <artifactId>common</artifactId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+        <!-- GlobalExceptionHandler / ResponseUtil / HttpUtil / WebClientConfig（扫描 com.soft.common 装载） -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-web</artifactId>
+        </dependency>
+        <!-- HttpServiceClientFactory：WsInternalApi 声明式代理 -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-http</artifactId>
+        </dependency>
+        <!-- RedisAutoConfiguration + TokenIdentityUtil -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-redis</artifactId>
+        </dependency>
+        <!-- MetricSampler / MonitorReportApi / MetricReportProperties -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-monitor</artifactId>
         </dependency>
         <!-- WS 服务对外契约（SPI 与请求/响应模型），不依赖其内核实现 -->
         <dependency>

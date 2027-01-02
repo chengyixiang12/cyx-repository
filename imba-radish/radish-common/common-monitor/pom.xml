@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>radish-common</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>common-monitor</artifactId>
+    <description>监控采集与上报公共件：MetricSampler 采样、MetricSampleData 模型、MonitorReportApi 上报契约</description>
+
+    <!--
+        本模块是「库」，不是应用：不声明 spring-boot-maven-plugin，不带 application.yml / logback-spring.xml。
+        网关 / WS / business 通过 MetricReportJob 上报到 system 的 POST /actuator/collect，
+        system 用 MetricSampler 本地采集；框架依赖均 optional，由使用方自行提供。
+        依赖方向：common-monitor -> common-core。
+    -->
+    <dependencies>
+        <!-- ==================== 必需 ==================== -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+
+        <!-- ==================== 可选（由使用方提供）==================== -->
+
+        <!-- MetricSampler 读取 Micrometer 指标做 30 秒窗口差分 -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-core</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- MetricReportProperties 的 @ConfigurationProperties -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- InstanceIdUtil 的 Environment -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-core</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- MonitorReportApi 的 @PostExchange / @RequestBody / @RequestHeader -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+</project>

@@ -4,33 +4,73 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.soft.sys.mapper.SysMetricRollupMapper">
 
+    <sql id="rollupColumns">
+        t1.bucket_time as collect_time,
+        t1.cpu_usage_avg as cpu_usage,
+        t1.process_cpu_usage_avg as process_cpu_usage,
+        t1.heap_used_avg as heap_used,
+        t1.heap_max_avg as heap_max,
+        t1.nonheap_used_avg as nonheap_used,
+        t1.threads_live_avg as threads_live,
+        0 as threads_blocked,
+        t1.gc_count_sum as gc_count,
+        t1.gc_pause_ms_sum as gc_pause_ms,
+        t1.qps_avg as qps,
+        t1.p95_ms_max as p95_ms,
+        t1.error_rate_avg as error_rate,
+        t1.pool_active_max as pool_active,
+        t1.pool_pending_max as pool_pending,
+        t1.pool_max_avg as pool_max,
+        t1.disk_free_min as disk_free
+    </sql>
+
+    <sql id="rollupAggColumns">
+        t1.bucket_time as collect_time,
+        round(avg(t1.cpu_usage_avg), 2) as cpu_usage,
+        round(avg(t1.process_cpu_usage_avg), 2) as process_cpu_usage,
+        round(avg(t1.heap_used_avg)) as heap_used,
+        round(avg(t1.heap_max_avg)) as heap_max,
+        round(avg(t1.nonheap_used_avg)) as nonheap_used,
+        round(avg(t1.threads_live_avg)) as threads_live,
+        0 as threads_blocked,
+        ifnull(sum(t1.gc_count_sum), 0) as gc_count,
+        ifnull(sum(t1.gc_pause_ms_sum), 0) as gc_pause_ms,
+        round(sum(t1.qps_avg), 2) as qps,
+        max(t1.p95_ms_max) as p95_ms,
+        round(avg(t1.error_rate_avg), 2) as error_rate,
+        max(t1.pool_active_max) as pool_active,
+        sum(t1.pool_pending_max) as pool_pending,
+        sum(t1.pool_max_avg) as pool_max,
+        sum(t1.disk_free_min) as disk_free
+    </sql>
+
     <select id="selectRollupRange" resultType="MetricRowDTO">
-        select t1.bucket_time as collect_time,
-               t1.cpu_usage_avg as cpu_usage,
-               t1.process_cpu_usage_avg as process_cpu_usage,
-               t1.heap_used_avg as heap_used,
-               t1.heap_max_avg as heap_max,
-               t1.nonheap_used_avg as nonheap_used,
-               t1.threads_live_avg as threads_live,
-               0 as threads_blocked,
-               t1.gc_count_sum as gc_count,
-               t1.gc_pause_ms_sum as gc_pause_ms,
-               t1.qps_avg as qps,
-               t1.p95_ms_max as p95_ms,
-               t1.error_rate_avg as error_rate,
-               t1.pool_active_max as pool_active,
-               t1.pool_pending_max as pool_pending,
-               t1.pool_max_avg as pool_max,
-               t1.disk_free_min as disk_free
-        from sys_metric_rollup t1
-        where t1.granularity = #{granularity}
-          and t1.bucket_time &gt;= #{start}
-          and t1.bucket_time &lt; #{end}
-        order by t1.bucket_time
+        <choose>
+            <when test="instanceId != null and instanceId != ''">
+                select <include refid="rollupColumns"/>
+                from sys_metric_rollup t1
+                where t1.granularity = #{granularity}
+                  and t1.service_name = #{serviceName}
+                  and t1.instance_id = #{instanceId}
+                  and t1.bucket_time &gt;= #{start}
+                  and t1.bucket_time &lt; #{end}
+                order by t1.bucket_time
+            </when>
+            <otherwise>
+                select <include refid="rollupAggColumns"/>
+                from sys_metric_rollup t1
+                where t1.granularity = #{granularity}
+                  and t1.service_name = #{serviceName}
+                  and t1.bucket_time &gt;= #{start}
+                  and t1.bucket_time &lt; #{end}
+                group by t1.bucket_time
+                order by t1.bucket_time
+            </otherwise>
+        </choose>
     </select>
 
     <insert id="insert1hRollup">
-        insert into sys_metric_rollup (granularity, bucket_time,
+        insert into sys_metric_rollup (granularity, service_name, instance_id, bucket_time,
                                        cpu_usage_avg, process_cpu_usage_avg,
                                        heap_used_avg, heap_used_max, heap_max_avg, nonheap_used_avg,
                                        threads_live_avg, threads_live_max,
@@ -40,6 +80,8 @@
                                        pool_active_max, pool_pending_max, pool_max_avg,
                                        disk_free_min)
         select '1h',
+               t1.service_name,
+               t1.instance_id,
                from_unixtime(floor(unix_timestamp(t1.bucket_time) / 3600) * 3600),
                round(avg(t1.cpu_usage_avg), 2),
                round(avg(t1.process_cpu_usage_avg), 2),
@@ -65,7 +107,8 @@
           and t1.bucket_time &gt;= #{start}
           and t1.bucket_time &lt; #{end}
         <!-- group by 必须与 select 中的表达式完全一致，否则 only_full_group_by 会报错 -->
-        group by from_unixtime(floor(unix_timestamp(t1.bucket_time) / 3600) * 3600)
+        group by t1.service_name, t1.instance_id,
+                 from_unixtime(floor(unix_timestamp(t1.bucket_time) / 3600) * 3600)
     </insert>
 
     <delete id="deleteRange">

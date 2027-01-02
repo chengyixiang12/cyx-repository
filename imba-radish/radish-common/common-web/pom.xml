@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>radish-common</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>common-web</artifactId>
+    <description>Web 公共组件：全局异常处理、统一响应写出、外部 HTTP 调用（WebClient / HttpUtil）</description>
+
+    <!--
+        本模块是「库」，不是应用：不声明 spring-boot-maven-plugin，不带 application.yml / logback-spring.xml。
+        框架相关依赖一律 optional，由使用方（Servlet 应用或 Servlet 安全内核）自行提供；
+        使用方需扫描 com.soft.common 才能装配 GlobalExceptionHandler / HttpUtil / WebClientConfig。
+        依赖方向：common-web -> common-core。
+    -->
+    <dependencies>
+        <!-- ==================== 必需 ==================== -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+        <!-- ResponseUtil 的 JSON 序列化 -->
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
+        </dependency>
+
+        <!-- ==================== 可选（由使用方提供）==================== -->
+
+        <!-- @Component / @Configuration -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- WebClientProperty 的 @ConfigurationProperties -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- GlobalExceptionHandler 的 DuplicateKeyException（org.springframework.dao 在 spring-tx 下） -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-tx</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- GlobalExceptionHandler 的 @RestControllerAdvice 与各类 Web 异常（NoResourceFoundException 在 webmvc 下） -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webmvc</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- HttpUtil 的 WebClient / Flux / UriBuilder -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webflux</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- WebClientConfig 的 HttpClient / ConnectionProvider / ChannelOption / SslContext -->
+        <dependency>
+            <groupId>io.projectreactor.netty</groupId>
+            <artifactId>reactor-netty-http</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- HttpUtil 的 LRUCache -->
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-cache</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ResponseUtil 的 HttpServletResponse（容器提供） -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- GlobalExceptionHandler 的 ValidationException -->
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+</project>

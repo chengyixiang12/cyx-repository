@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>radish-common</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>common-http</artifactId>
+    <description>服务间声明式 HTTP 调用装配：HttpServiceClientFactory + ServiceDiscoveryInterceptor（RestClient + LoadBalancerClient）</description>
+
+    <!--
+        本模块是「库」，不是应用：不声明 spring-boot-maven-plugin，不带 application.yml / logback-spring.xml。
+        不依赖 common-core，只依赖 spring-web（RestClient / 声明式 HTTP 代理）与 spring-cloud-commons
+        （LoadBalancerClient），均由使用方提供（optional）。依赖方向：common-http -> 无内部依赖。
+    -->
+    <dependencies>
+        <!-- RestClient / RestClientAdapter / HttpServiceProxyFactory / UriComponentsBuilder -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- LoadBalancerClient / ServiceInstance -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-commons</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+</project>

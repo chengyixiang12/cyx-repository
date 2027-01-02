@@ -3,6 +3,7 @@ package com.soft;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * 微服务网关启动类（Spring Cloud Gateway Server WebFlux，Netty 响应式栈）。
@@ -26,6 +27,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author cyx
  */
 @SpringBootApplication(scanBasePackages = {"com.soft.gateway"})
+@EnableScheduling
 @Slf4j
 public class GatewayApplication {
 

@@ -14,10 +14,15 @@
 
     <!-- 库模块：不声明 spring-boot-maven-plugin，不带 application.yml / logback-spring.xml -->
     <dependencies>
-        <!-- 公共常量（WebSocketConstant）与模型序列化（fastjson2 由其硬依赖传递） -->
+        <!-- 公共常量（WebSocketConstant） -->
         <dependency>
             <groupId>com.soft</groupId>
-            <artifactId>common</artifactId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+        <!-- 请求/响应模型的 JSON 序列化（AbstractWebSocketRequest / AbstractWebSocketResponse） -->
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
         </dependency>
 
         <!-- 契约签名里的 spring-web / spring-websocket 类型；由使用方按需提供，

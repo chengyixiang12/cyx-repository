@@ -23,6 +23,16 @@ public class SysMetricSample {
     private Long id;
 
     /**
+     * 服务名
+     */
+    private String serviceName;
+
+    /**
+     * 实例标识（ip:port）
+     */
+    private String instanceId;
+
+    /**
      * 采样时间
      */
     private LocalDateTime collectTime;

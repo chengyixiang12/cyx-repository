@@ -16,11 +16,13 @@ import java.util.List;
 public interface SysMetricRollupMapper extends BaseMapper<SysMetricRollup> {
 
     /**
-     * 按粒度查询时间范围内的聚合数据
+     * 按粒度查询时间范围内的聚合数据；instanceId 为空时按服务聚合多实例
      */
     List<MetricRowDTO> selectRollupRange(@Param("granularity") String granularity,
                                          @Param("start") LocalDateTime start,
-                                         @Param("end") LocalDateTime end);
+                                         @Param("end") LocalDateTime end,
+                                         @Param("serviceName") String serviceName,
+                                         @Param("instanceId") String instanceId);
 
     /**
      * 按 1 小时桶聚合 5 分钟数据

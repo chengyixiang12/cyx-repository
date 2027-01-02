@@ -9,13 +9,17 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <!-- 聚合父模块：artifactId 用 -parent，避免与子模块 common 的 radish-common 坐标冲突 -->
+    <!-- 聚合父模块：公共库按「依赖谱系」拆分为多个子模块，包名统一 com.soft.common.* 不变 -->
     <artifactId>radish-common</artifactId>
     <packaging>pom</packaging>
-    <description>公共库聚合模块：common（radish-common 基础库）、common-security（Spring Security 内核库）；WebSocket 内核已并入 radish-websocket/app</description>
+    <description>公共库聚合模块：common-core（纯通用工具）、common-web（Web 组件）、common-http（服务间声明式调用）、common-redis（Redis 自动装配）、common-monitor（监控采集/上报）、common-security（Spring Security 内核）</description>
 
     <modules>
-        <module>common</module>
+        <module>common-core</module>
+        <module>common-web</module>
+        <module>common-http</module>
+        <module>common-redis</module>
+        <module>common-monitor</module>
         <module>common-security</module>
     </modules>
 

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>radish-common</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>common-redis</artifactId>
+    <description>Redis 公共组件：统一序列化自动装配（RedisAutoConfiguration）与 token 身份读写（TokenIdentityUtil）</description>
+
+    <!--
+        本模块是「库」，不是应用：不声明 spring-boot-maven-plugin，不带 application.yml / logback-spring.xml。
+        RedisAutoConfiguration 通过 META-INF/spring/AutoConfiguration.imports 自动装配，
+        不扫描 com.soft.common 的网关 / WS 服务引入本依赖即可获得统一序列化的 RedisTemplate；
+        所有框架依赖 optional，由使用方引入 spring-boot-starter-data-redis 提供。
+        依赖方向：common-redis -> common-core。
+    -->
+    <dependencies>
+        <!-- ==================== 必需 ==================== -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+
+        <!-- ==================== 可选（由使用方提供）==================== -->
+
+        <!-- RedisAutoConfiguration 的 @Bean / @Configuration；TokenIdentityUtil 无注解 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- RedisAutoConfiguration 的 @AutoConfiguration / @ConditionalOn* -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- RedisAutoConfiguration 的 DataRedisHealthIndicator（命令式健康检查）及其父类 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-health</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- TokenIdentityUtil 的 RedisTemplate / RedisOperations / SessionCallback；自动装配的 CacheManager -->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- GenericJacksonJsonRedisSerializer.builder() 需要 Jackson 3 的 MapperBuilder -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+</project>

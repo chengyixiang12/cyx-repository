@@ -1,5 +1,6 @@
 package com.soft.sys.service.impl;
 
+import com.soft.common.constants.MonitorConstant;
 import com.soft.sys.entity.SysComponentHealthLog;
 import com.soft.sys.entity.SysComponentStatus;
 import com.soft.sys.mapper.SysComponentHealthLogMapper;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.function.Function;
 
 /**
@@ -55,14 +57,16 @@ public class MonitorServiceImpl implements MonitorService {
     private final SysComponentHealthLogMapper healthLogMapper;
 
     @Override
-    public MetricOverviewVO getOverview() {
-        return snapshotHolder.current();
+    public MetricOverviewVO getOverview(String serviceName, String instanceId) {
+        return snapshotHolder.current(serviceName, instanceId);
     }
 
     @Override
-    public List<TrendSeriesVO> getTrend(String range, String metrics) {
+    public List<TrendSeriesVO> getTrend(String range, String metrics, String serviceName, String instanceId) {
+        String service = normalizeService(serviceName);
+        String instance = instanceId == null ? "" : instanceId.trim();
         TimeWindow window = TimeWindow.parse(range);
-        List<MetricRowDTO> rows = queryRows(window);
+        List<MetricRowDTO> rows = queryRows(window, service, instance);
 
         Map<String, MetricDef> requested = resolveMetrics(metrics);
         List<TrendSeriesVO> series = new ArrayList<>(requested.size());
@@ -83,6 +87,19 @@ public class MonitorServiceImpl implements MonitorService {
             series.add(vo);
         }
         return series;
+    }
+
+    @Override
+    public List<String> getServices() {
+        TreeSet<String> services = new TreeSet<>(snapshotHolder.services());
+        services.addAll(sampleMapper.selectDistinctServices());
+        services.add(MonitorConstant.SYSTEM_SERVICE_NAME);
+        return List.copyOf(services);
+    }
+
+    @Override
+    public List<String> getInstances(String serviceName) {
+        return snapshotHolder.instances(normalizeService(serviceName));
     }
 
     @Override
@@ -117,15 +134,20 @@ public class MonitorServiceImpl implements MonitorService {
     /**
      * 按时间范围选择数据源：短范围看原始样本，长范围看聚合数据
      */
-    private List<MetricRowDTO> queryRows(TimeWindow window) {
+    private List<MetricRowDTO> queryRows(TimeWindow window, String serviceName, String instanceId) {
         long minutes = window.minutes();
         if (minutes <= RAW_MAX_MINUTES) {
-            return sampleMapper.selectRawRange(window.start(), window.end());
+            return sampleMapper.selectRawRange(window.start(), window.end(), serviceName, instanceId);
         }
         if (minutes <= ROLLUP_5M_MAX_MINUTES) {
-            return rollupMapper.selectRollupRange(GRANULARITY_5M, window.start(), window.end());
+            return rollupMapper.selectRollupRange(GRANULARITY_5M, window.start(), window.end(), serviceName, instanceId);
         }
-        return rollupMapper.selectRollupRange(GRANULARITY_1H, window.start(), window.end());
+        return rollupMapper.selectRollupRange(GRANULARITY_1H, window.start(), window.end(), serviceName, instanceId);
+    }
+
+    private String normalizeService(String serviceName) {
+        return (serviceName == null || serviceName.isBlank())
+                ? MonitorConstant.SYSTEM_SERVICE_NAME : serviceName.trim();
     }
 
     private Map<String, MetricDef> resolveMetrics(String metrics) {

@@ -16,10 +16,17 @@ import java.util.List;
 public interface SysMetricSampleMapper extends BaseMapper<SysMetricSample> {
 
     /**
-     * 查询时间范围内的原始样本
+     * 查询时间范围内的原始样本；instanceId 为空时按服务聚合多实例
      */
     List<MetricRowDTO> selectRawRange(@Param("start") LocalDateTime start,
-                                      @Param("end") LocalDateTime end);
+                                      @Param("end") LocalDateTime end,
+                                      @Param("serviceName") String serviceName,
+                                      @Param("instanceId") String instanceId);
+
+    /**
+     * 查询有指标数据的服务名列表
+     */
+    List<String> selectDistinctServices();
 
     /**
      * 按 5 分钟桶聚合到 sys_metric_rollup

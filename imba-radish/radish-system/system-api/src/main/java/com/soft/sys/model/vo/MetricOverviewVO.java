@@ -14,6 +14,12 @@ import java.time.LocalDateTime;
 @Schema(description = "监控实时总览")
 public class MetricOverviewVO {
 
+    @Schema(description = "服务名")
+    private String serviceName;
+
+    @Schema(description = "实例标识(ip:port)")
+    private String instanceId;
+
     // ========== 静态信息（启动时采集一次） ==========
 
     @Schema(description = "cpu核数")

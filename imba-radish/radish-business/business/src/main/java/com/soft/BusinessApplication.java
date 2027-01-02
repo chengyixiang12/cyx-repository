@@ -3,6 +3,7 @@ package com.soft;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * business 业务服务启动类（Servlet/Tomcat 栈）。
@@ -20,6 +21,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author cyx
  */
 @SpringBootApplication(scanBasePackages = {"com.soft.module", "com.soft.common"})
+@EnableScheduling
 @Slf4j
 public class BusinessApplication {
 

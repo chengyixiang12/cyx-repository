@@ -17,7 +17,7 @@
         <!-- 公共模型（MenuTree） -->
         <dependency>
             <groupId>com.soft</groupId>
-            <artifactId>common</artifactId>
+            <artifactId>common-core</artifactId>
         </dependency>
 
         <!-- 请求 DTO 校验注解 -->

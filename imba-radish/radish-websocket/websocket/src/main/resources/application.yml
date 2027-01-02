@@ -5,3 +5,10 @@ spring:
     web-application-type: servlet
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
+
+# 监控 P95 依赖 http.server.requests 直方图桶；放本地避免配置中心漂移导致趋势恒为 0
+management:
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true

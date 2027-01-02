@@ -1,4 +1,6 @@
 export interface MetricOverviewVO {
+  serviceName?: string
+  instanceId?: string
   cpuCount?: number
   heapMax?: number
   diskTotal?: number

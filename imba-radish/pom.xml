@@ -17,7 +17,7 @@
     </parent>
 
     <modules>
-        <!-- 目录 radish-common（坐标 radish-common-parent）：下有 common（radish-common 基础库）、common-security 两个库 -->
+        <!-- 目录 radish-common（坐标 radish-common）：公共库按依赖谱系拆分——common-core（纯工具）、common-web、common-http、common-redis、common-monitor、common-security -->
         <module>radish-common</module>
         <!-- 目录 radish-websocket（坐标 radish-websocket-parent）：websocket-api（对外契约）+ websocket（唯一持有长连接，内含内核实现） -->
         <module>radish-websocket</module>
@@ -88,7 +88,27 @@
             <!-- ==================== 内部模块 ==================== -->
             <dependency>
                 <groupId>com.soft</groupId>
-                <artifactId>common</artifactId>
+                <artifactId>common-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.soft</groupId>
+                <artifactId>common-web</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.soft</groupId>
+                <artifactId>common-http</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.soft</groupId>
+                <artifactId>common-redis</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.soft</groupId>
+                <artifactId>common-monitor</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -237,13 +257,17 @@
 
     <!-- 所有子模块都需要的依赖 -->
     <dependencies>
+        <!-- optional：编译期可用（annotationProcessorPaths 亦已声明），但不传递给使用方 -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
+            <optional>true</optional>
         </dependency>
+        <!-- 库模块只依赖 slf4j-api（编译 @Slf4j）；logback 等日志实现由四个可执行模块各自声明的
+             spring-boot-starter-logging 提供，避免公共库把日志后端传递给使用方 -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-logging</artifactId>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

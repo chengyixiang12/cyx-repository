@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>radish-common</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>common-core</artifactId>
+    <description>纯通用工具库：统一响应 R、异常、常量、枚举、纯工具类、共享工作流 DSL 契约（不依赖 Spring Web / Redis / 监控等基础设施）</description>
+
+    <!--
+        本模块是「库」，不是应用：
+          · 绝不声明 spring-boot-maven-plugin（避免 repackage 找不到主类而构建失败）
+          · 不带任何 application.yml / logback-spring.xml（避免污染使用方 classpath）
+          · 不依赖 Spring 容器 / Web / Redis / Micrometer，只保留纯 Java 工具与契约，
+            框架相关依赖一律 <optional>true</optional>，由使用方自行提供
+          · 其它 common-* 子模块（common-web / common-http / common-redis / common-monitor）
+            均以本模块为依赖原点，按需向使用方提供各自能力
+    -->
+    <dependencies>
+        <!-- R 上的 @Schema -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- AccessControl / CommonUtil 的校验注解 -->
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- CommonUtil#getIp 的 HttpServletRequest（容器提供，仅编译期需要） -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+</project>
