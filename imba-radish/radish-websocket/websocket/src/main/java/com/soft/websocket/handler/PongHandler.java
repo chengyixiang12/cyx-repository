@@ -1,10 +1,11 @@
 package com.soft.websocket.handler;
 
+import com.alibaba.fastjson2.JSON;
 import com.soft.common.constants.WebSocketConstant;
 import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.websocket.api.WebSocketConcreteHandler;
 import com.soft.websocket.api.WsContext;
-import com.soft.websocket.constant.WebSocketOrders;
+import com.soft.websocket.enums.WebSocketOrderEnum;
 import com.soft.websocket.send.HeartBeatResponse;
 import com.soft.websocket.session.WebSocketSessionManager;
 import lombok.RequiredArgsConstructor;
@@ -58,13 +59,13 @@ public class PongHandler implements WebSocketConcreteHandler<String> {
         }
 
         HeartBeatResponse response = new HeartBeatResponse();
-        response.setOrder(WebSocketOrders.PONG);
+        response.setOrder(WebSocketOrderEnum.PONG.getCode());
         response.setRefreshFlag(refreshFlag);
-        context.send(response.toJsonString());
+        context.send(JSON.toJSONString(response));
     }
 
     @Override
     public String getOrder() {
-        return WebSocketOrders.PONG;
+        return WebSocketOrderEnum.PONG.getCode();
     }
 }

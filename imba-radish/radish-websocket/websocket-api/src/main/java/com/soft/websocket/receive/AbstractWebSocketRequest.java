@@ -1,6 +1,5 @@
 package com.soft.websocket.receive;
 
-import com.alibaba.fastjson2.JSON;
 import lombok.Data;
 
 /**
@@ -20,8 +19,4 @@ public abstract class AbstractWebSocketRequest {
      * 消息
      */
     private String msg;
-
-    public String toJsonString() {
-        return JSON.toJSONString(this);
-    }
 }

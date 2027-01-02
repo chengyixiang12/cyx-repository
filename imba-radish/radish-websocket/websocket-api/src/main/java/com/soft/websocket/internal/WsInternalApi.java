@@ -53,9 +53,4 @@ public interface WsInternalApi {
 
     @GetExchange("/sessionKeys")
     Set<String> sessionKeys();
-
-    @PostExchange("/updateToken")
-    void updateToken(@RequestParam("userId") Long userId,
-                     @RequestParam("deviceType") String deviceType,
-                     @RequestParam("token") String token);
 }

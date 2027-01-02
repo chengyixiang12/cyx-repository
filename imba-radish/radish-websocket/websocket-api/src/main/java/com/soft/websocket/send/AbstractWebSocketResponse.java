@@ -25,8 +25,4 @@ public abstract class AbstractWebSocketResponse {
      * 指令
      */
     private String order;
-
-    public String toJsonString() {
-        return JSON.toJSONString(this);
-    }
 }

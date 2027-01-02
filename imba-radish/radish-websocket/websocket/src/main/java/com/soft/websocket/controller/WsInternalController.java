@@ -1,9 +1,7 @@
 package com.soft.websocket.controller;
 
-import com.soft.common.constants.WebSocketConstant;
 import com.soft.websocket.api.WebSocketMessageSender;
 import com.soft.websocket.api.WebSocketPresenceService;
-import com.soft.websocket.session.WebSocketSessionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,7 +9,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
 import java.util.Set;
@@ -78,17 +75,5 @@ public class WsInternalController {
     @GetMapping("/sessionKeys")
     public Set<String> sessionKeys() {
         return webSocketPresenceService.sessionKeys();
-    }
-
-    /**
-     * token 无感刷新后同步更新连接 attributes，供后续心跳检查使用
-     */
-    @PostMapping("/updateToken")
-    public void updateToken(@RequestParam Long userId, @RequestParam String deviceType,
-                            @RequestParam String token) {
-        WebSocketSession session = WebSocketSessionManager.getSession(userId, deviceType);
-        if (session != null) {
-            session.getAttributes().put(WebSocketConstant.AUTHORIZATION, token);
-        }
     }
 }

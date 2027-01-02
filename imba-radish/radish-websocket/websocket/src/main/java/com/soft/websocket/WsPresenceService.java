@@ -1,8 +1,9 @@
 package com.soft.websocket;
 
+import com.alibaba.fastjson2.JSON;
 import com.soft.websocket.api.WebSocketMessageSender;
 import com.soft.websocket.api.WebSocketPresenceService;
-import com.soft.websocket.constant.WebSocketOrders;
+import com.soft.websocket.enums.WebSocketOrderEnum;
 import com.soft.websocket.send.ForceOfflineResponse;
 import com.soft.websocket.session.WebSocketSessionManager;
 import lombok.RequiredArgsConstructor;
@@ -64,9 +65,9 @@ public class WsPresenceService implements WebSocketPresenceService {
     @Override
     public void kick(Long userId, String deviceType, String msg) throws IOException {
         ForceOfflineResponse response = new ForceOfflineResponse();
-        response.setOrder(WebSocketOrders.FORCE_OFFLINE);
+        response.setOrder(WebSocketOrderEnum.FORCE_OFFLINE.getCode());
         response.setMsg(msg);
-        String payload = response.toJsonString();
+        String payload = JSON.toJSONString(response);
         if (deviceType == null || deviceType.isBlank()) {
             webSocketMessageSender.sendToUser(userId, payload);
             WebSocketSessionManager.removeAll(userId);

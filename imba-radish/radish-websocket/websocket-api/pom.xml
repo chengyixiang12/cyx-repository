@@ -19,11 +19,6 @@
             <groupId>com.soft</groupId>
             <artifactId>common-core</artifactId>
         </dependency>
-        <!-- 请求/响应模型的 JSON 序列化（AbstractWebSocketRequest / AbstractWebSocketResponse） -->
-        <dependency>
-            <groupId>com.alibaba.fastjson2</groupId>
-            <artifactId>fastjson2</artifactId>
-        </dependency>
 
         <!-- 契约签名里的 spring-web / spring-websocket 类型；由使用方按需提供，
              刻意 optional：system 不需要 Servlet 栈 websocket，避免误装配端点 -->

@@ -1,11 +1,13 @@
 package com.soft.websocket.handler;
 
 import com.alibaba.fastjson2.JSON;
-import com.soft.websocket.config.WebSocketProperty;
+import com.soft.websocket.api.WebSocketBusinessForwarder;
 import com.soft.websocket.api.WebSocketConcreteHandler;
 import com.soft.websocket.api.WebSocketConcreteHolder;
-import com.soft.websocket.api.WebSocketBusinessForwarder;
 import com.soft.websocket.api.WsContext;
+import com.soft.websocket.properties.WebSocketProperty;
+import com.soft.websocket.enums.WebSocketOrderEnum;
+import com.soft.websocket.enums.WebSocketOrderScope;
 import com.soft.websocket.receive.AbstractWebSocketRequest;
 import com.soft.websocket.receive.WebSocketRequest;
 import com.soft.websocket.send.WebSocketResponse;
@@ -21,7 +23,9 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 
 /**
- * 上行消息路由器：按 order 从注册表取处理器，不感知任何业务指令枚举。
+ * 上行消息路由器：按 {@link WebSocketOrderEnum} 的层级与归属模块路由，
+ * 内核指令走本地处理器，业务指令转发到归属业务服务（需在
+ * {@code websocket.business-orders} 白名单内），其余一律拒绝。
  *
  * @auther cyx
  * @date 2024/11/21 19:46
@@ -49,33 +53,53 @@ public class WebSocketHandler extends AbstractWebSocketHandler {
             sendParams.setStatus(false);
             sendParams.setMsg("websocket连接异常，指令为空");
             log.warn("websocket连接异常，指令为空");
-            session.sendMessage(new TextMessage(sendParams.toJsonString()));
+            session.sendMessage(new TextMessage(JSON.toJSONString(sendParams)));
+            return;
+        }
+
+        WebSocketOrderEnum orderEnum = WebSocketOrderEnum.fromCode(order).orElse(null);
+        if (orderEnum == null) {
+            reject(session, order, "未定义的指令");
             return;
         }
 
         WsContext context = WsContext.of(session);
 
-        // 1) 连接服务本地内核处理器（心跳等）
-        @SuppressWarnings("unchecked")
-        WebSocketConcreteHandler<String> webSocketConcreteHandler =
-                (WebSocketConcreteHandler<String>) WebSocketConcreteHolder.getConcreteHandler(order);
-        if (webSocketConcreteHandler != null) {
+        // 1) 内核指令：连接服务本地处理器（心跳、强制下线下发等）
+        if (orderEnum.getScope() == WebSocketOrderScope.KERNEL) {
+            @SuppressWarnings("unchecked")
+            WebSocketConcreteHandler<String> webSocketConcreteHandler =
+                    (WebSocketConcreteHandler<String>) WebSocketConcreteHolder.getConcreteHandler(order);
+            if (webSocketConcreteHandler == null) {
+                reject(session, order, "未注册的内核指令");
+                return;
+            }
             webSocketConcreteHandler.handle(context, message);
             return;
         }
 
-        // 2) 白名单内的业务指令转发给业务服务处理，连接服务不承载业务逻辑
-        if (businessForwarder != null && webSocketProperty.isBusinessOrder(order)) {
-            businessForwarder.forward(context, payload);
+        // 2) 业务指令：仅服务端下发的指令（如 WORKFLOW_NOTIFY）不允许客户端上行
+        if (!orderEnum.isClientUpstream()) {
+            reject(session, order, "该指令仅服务端下发");
             return;
         }
 
-        // 3) 未注册的指令（含仅服务端下发的 FORCE_OFFLINE 等）一律拒绝
+        // 3) 白名单内的业务指令按归属模块转发给业务服务处理，连接服务不承载业务逻辑
+        if (businessForwarder != null && webSocketProperty.isBusinessOrder(order)) {
+            businessForwarder.forward(context, order, payload);
+            return;
+        }
+
+        // 4) 其余未放行的指令一律拒绝
+        reject(session, order, "无效的指令");
+    }
+
+    private void reject(WebSocketSession session, String order, String msg) throws IOException {
         WebSocketResponse sendParams = new WebSocketResponse();
         sendParams.setStatus(false);
-        sendParams.setMsg("无效的指令");
-        log.warn("指令 {} 未注册处理器, 已拒绝", order);
-        session.sendMessage(new TextMessage(sendParams.toJsonString()));
+        sendParams.setMsg(msg);
+        log.warn("指令 {} 被拒绝: {}", order, msg);
+        session.sendMessage(new TextMessage(JSON.toJSONString(sendParams)));
     }
 
     @Override

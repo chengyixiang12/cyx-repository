@@ -1,7 +1,8 @@
 package com.soft.sys.event;
 
+import com.alibaba.fastjson2.JSON;
 import com.soft.sys.entity.SysUser;
-import com.soft.sys.enums.WebSocketOrderEnum;
+import com.soft.websocket.enums.WebSocketOrderEnum;
 import com.soft.sys.model.dto.WorkflowEventDTO;
 import com.soft.sys.properties.RadishProperty;
 import com.soft.sys.service.SysUsersService;
@@ -58,12 +59,12 @@ public class WorkflowEventListener {
     private void pushWebSocket(WorkflowEventDTO event) {
         WorkflowNotifyResponse response = new WorkflowNotifyResponse();
         response.setStatus(true);
-        response.setOrder(WebSocketOrderEnum.WORKFLOW_NOTIFY.toString());
+        response.setOrder(WebSocketOrderEnum.WORKFLOW_NOTIFY.getCode());
         response.setMsg(event.getTitle());
         response.setDetail(event.getDetail());
         Optional.ofNullable(event.getInstanceId()).ifPresent(id -> response.setInstanceId(String.valueOf(id)));
         Optional.ofNullable(event.getTaskId()).ifPresent(id -> response.setTaskId(String.valueOf(id)));
-        webSocketMessageSender.sendToUser(event.getReceiverId(), response.toJsonString());
+        webSocketMessageSender.sendToUser(event.getReceiverId(), JSON.toJSONString(response));
     }
 
     /**

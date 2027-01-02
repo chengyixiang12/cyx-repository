@@ -6,6 +6,7 @@ import com.soft.websocket.api.WebSocketHandshakeAuthenticator;
 import com.soft.websocket.decorator.CustomWebSocketHandlerDecorator;
 import com.soft.websocket.handler.WebSocketHandler;
 import com.soft.websocket.interceptor.WebSocketHandshakeInterceptor;
+import com.soft.websocket.properties.WebSocketProperty;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Configuration;

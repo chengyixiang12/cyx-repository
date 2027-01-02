@@ -2,8 +2,8 @@ package com.soft.websocket.task;
 
 import com.soft.common.constants.WebSocketConstant;
 import com.soft.common.enums.RedisKeyPrefix;
-import com.soft.websocket.constant.WebSocketOrders;
 import com.soft.websocket.api.WebSocketConcreteHolder;
+import com.soft.websocket.enums.WebSocketOrderEnum;
 import com.soft.websocket.api.WsContext;
 import com.soft.websocket.handler.PingHandler;
 import com.soft.websocket.session.WebSocketSessionManager;
@@ -45,7 +45,7 @@ public class SendPingAsync {
                 redisTemplate.delete(pingKey);
                 return;
             }
-            PingHandler pingHandler = (PingHandler) WebSocketConcreteHolder.getConcreteHandler(WebSocketOrders.PING);
+            PingHandler pingHandler = (PingHandler) WebSocketConcreteHolder.getConcreteHandler(WebSocketOrderEnum.PING.getCode());
             try {
                 pingHandler.handle(WsContext.of(session), new TextMessage("ping"));
             } catch (IOException e) {

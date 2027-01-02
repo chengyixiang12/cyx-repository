@@ -4,7 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import com.soft.common.constants.BaseConstant;
 import com.soft.common.enums.ResultEnum;
 import com.soft.sys.entity.SysDialogueDetails;
-import com.soft.sys.enums.WebSocketOrderEnum;
+import com.soft.websocket.enums.WebSocketOrderEnum;
 import com.soft.sys.service.DialogueContextService;
 import com.soft.sys.service.SysDialogueDetailsService;
 import com.soft.sys.service.SysDialogueService;
@@ -71,7 +71,7 @@ public class AIHandler implements WsUpstreamHandler<String> {
         }
 
         ChatResponse chatSendParams = new ChatResponse();
-        chatSendParams.setOrder(WebSocketOrderEnum.AI.toString());
+        chatSendParams.setOrder(WebSocketOrderEnum.AI.getCode());
         StringBuilder answerStr = new StringBuilder();
         // 下发缓冲: 攒批以降低 WS 帧频率, 完整内容仍在 answerStr 中用于落库
         StringBuilder sendBuffer = new StringBuilder();
@@ -120,7 +120,7 @@ public class AIHandler implements WsUpstreamHandler<String> {
         }
         try {
             chatSendParams.setAnswer(chunk);
-            context.send(chatSendParams.toJsonString());
+            context.send(JSON.toJSONString(chatSendParams));
         } catch (Exception e) {
             log.error("发送 AI 回答失败: {}", e.getMessage(), e);
         }
@@ -152,6 +152,6 @@ public class AIHandler implements WsUpstreamHandler<String> {
 
     @Override
     public String getOrder() {
-        return WebSocketOrderEnum.AI.toString();
+        return WebSocketOrderEnum.AI.getCode();
     }
 }

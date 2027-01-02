@@ -1,7 +1,8 @@
 package com.soft.websocket.handler;
 
-import com.soft.websocket.constant.WebSocketOrders;
+import com.alibaba.fastjson2.JSON;
 import com.soft.websocket.api.WebSocketConcreteHandler;
+import com.soft.websocket.enums.WebSocketOrderEnum;
 import com.soft.websocket.api.WsContext;
 import com.soft.websocket.send.PingResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -25,13 +26,13 @@ public class PingHandler implements WebSocketConcreteHandler<String> {
     public void handle(WsContext context, AbstractWebSocketMessage<String> message) throws IOException {
         WebSocketSession session = context.session();
         PingResponse pingSendParams = new PingResponse();
-        pingSendParams.setOrder(WebSocketOrders.PING);
+        pingSendParams.setOrder(WebSocketOrderEnum.PING.getCode());
         pingSendParams.setMsg(message.getPayload());
-        session.sendMessage(new TextMessage(pingSendParams.toJsonString()));
+        session.sendMessage(new TextMessage(JSON.toJSONString(pingSendParams)));
     }
 
     @Override
     public String getOrder() {
-        return WebSocketOrders.PING;
+        return WebSocketOrderEnum.PING.getCode();
     }
 }
