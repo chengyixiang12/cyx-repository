@@ -30,4 +30,4 @@ tmp/
 captcha-images/
 
 # claude
-./.claude/
+/.claude/
