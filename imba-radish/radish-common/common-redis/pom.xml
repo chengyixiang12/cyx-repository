@@ -55,10 +55,17 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- TokenIdentityUtil 的 RedisTemplate / RedisOperations / SessionCallback；自动装配的 CacheManager -->
+        <!-- TokenIdentityUtil 的 StringRedisTemplate；自动装配的 CacheManager -->
         <dependency>
             <groupId>org.springframework.data</groupId>
             <artifactId>spring-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- TokenIdentityUtil 的身份 JSON 读写 -->
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
             <optional>true</optional>
         </dependency>
 

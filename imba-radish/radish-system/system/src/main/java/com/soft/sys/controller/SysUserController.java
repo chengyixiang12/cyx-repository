@@ -7,7 +7,6 @@ import com.soft.common.annotation.SysLog;
 import com.soft.sys.entity.SysUser;
 import com.soft.common.enums.LogModuleEnum;
 import com.soft.common.enums.DeviceTypeEnum;
-import com.soft.sys.model.dto.UserDTO;
 import com.soft.sys.model.request.*;
 import com.soft.sys.model.vo.GetUserVO;
 import com.soft.sys.model.vo.PageVO;
@@ -81,11 +80,11 @@ public class SysUserController {
     public R<Object> editPassword(@RequestBody @Valid EditPasswordDTO request) {
         String privateKey = secretKeyService.getPrivateKey(BaseConstant.KeyType.LOGIN_PASSWORD_ENCRYPT);
         String originalDecrypt = RSAUtil.decrypt(request.getOriginalPass(), privateKey);
-        String password = SecurityUtil.getUserInfo().getPassword();
+        Long id = SecurityUtil.getUserInfo().getId();
+        String password = sysUsersService.getById(id).getPassword();
         if (!passwordEncoder.matches(originalDecrypt, password)) {
             return R.fail("原密码不正确");
         }
-        Long id = SecurityUtil.getUserInfo().getId();
         sysUsersService.editPassword(request.getTargetPass(), id);
         return R.ok("修改成功");
     }
@@ -128,8 +127,8 @@ public class SysUserController {
     @Operation(summary = "获取登录用户信息")
     public R<UserInfoVO> getUserInfo() {
         UserInfoVO userInfoVo = new UserInfoVO();
-        UserDTO userInfo = SecurityUtil.getUserInfo();
-        SysUser sysUser = sysUsersService.getById(userInfo.getId());
+        Long userId = SecurityUtil.getUserInfo().getId();
+        SysUser sysUser = sysUsersService.getById(userId);
         userInfoVo.setId(String.valueOf(sysUser.getId()));
         userInfoVo.setUsername(sysUser.getUsername());
         userInfoVo.setEmail(sysUser.getEmail());

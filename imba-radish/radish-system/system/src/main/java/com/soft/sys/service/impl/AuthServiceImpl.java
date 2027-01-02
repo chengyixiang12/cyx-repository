@@ -7,6 +7,8 @@ import com.soft.sys.entity.SysUser;
 import com.soft.sys.entity.SysUserRole;
 import com.soft.common.enums.KeyTypeEnum;
 import com.soft.common.exception.GlobalException;
+import com.soft.sys.core.security.UserPrincipalCache;
+import com.soft.security.api.PrincipalData;
 import com.soft.sys.model.request.ForgotPasswordDTO;
 import com.soft.sys.model.request.LoginDTO;
 import com.soft.sys.model.vo.LoginVO;
@@ -20,10 +22,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -46,6 +50,8 @@ public class AuthServiceImpl implements AuthService {
 
     private final RedisTemplate<String,Object> redisTemplate;
 
+    private final StringRedisTemplate stringRedisTemplate;
+
     private final SecretKeyService secretKeyService;
 
     private final SysDeptService sysDeptService;
@@ -53,6 +59,10 @@ public class AuthServiceImpl implements AuthService {
     private final SysUserRoleService sysUserRoleService;
 
     private final SysRoleService sysRoleService;
+
+    private final UsersDetailServiceImpl usersDetailService;
+
+    private final UserPrincipalCache userPrincipalCache;
 
     private final WebSocketPresenceService webSocketPresenceService;
 
@@ -132,13 +142,21 @@ public class AuthServiceImpl implements AuthService {
                         fingerprint, expire, TimeUnit.SECONDS);
             }
 
+            // 登录成功后确定性预热共享主体缓存（不依赖 Spring Cache，避免缓存命中跳过预热）
+            // loadUserByUsername 返回 PrincipalData（含密码，供认证使用）；写入缓存时会剔除密码
+            // 主体缓存有效期与 token 保持一致（同一 radish.token.expire-time）
+            UserDetails userDetails = usersDetailService.loadUserByUsername(username);
+            if (userDetails instanceof PrincipalData principal) {
+                userPrincipalCache.put(principal, expire);
+            }
+
             // 生成 token
             LoginVO loginVo = new LoginVO();
             String token = UUID.randomUUID().toString();
-            // token 身份 Hash：username + userId 一次写入，与 token 同 TTL。
-            // 不能让网关从 radish:users::<username> 取 id：该 Spring Cache 会被编辑/锁定用户的
-            // @CacheEvict 清除，管理员编辑自己后网关会立刻 401 且请求到不了业务服务重建缓存。
-            TokenIdentityUtil.save(redisTemplate, token, username, String.valueOf(id), expire);
+            // token 身份 JSON：username + userId 与 token 同 TTL 一次写入。
+            // 不能让网关从共享主体缓存取 id：该缓存会因用户/角色变更失效且带兜底 TTL，
+            // 缓存缺失时握有有效 token 的用户也会被 401。
+            TokenIdentityUtil.save(stringRedisTemplate, token, username, String.valueOf(id), expire);
             // 记录该用户当前设备类型对应的 token
             redisTemplate.opsForHash().put(devicesKey, deviceType, token);
             redisTemplate.expire(devicesKey, expire, TimeUnit.SECONDS);

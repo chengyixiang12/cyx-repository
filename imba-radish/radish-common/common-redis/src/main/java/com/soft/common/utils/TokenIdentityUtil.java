@@ -1,30 +1,22 @@
 package com.soft.common.utils;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 import com.soft.common.constants.TokenConstant;
 import com.soft.common.enums.RedisKeyPrefix;
-import com.soft.common.exception.GlobalException;
-import org.springframework.data.redis.core.RedisOperations;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.SessionCallback;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
  * token 身份键的统一读写入口，供 system / 网关 / WS 服务共用，保证三处结构认知一致。
  *
- * <p>结构：{@code radish:token:<token>} 为 Hash，两个 field
- * {@code username} / {@code userId}（均为字符串，userId 用字符串避免 Long 精度丢失），
- * 与 token 同 TTL。{@code putAll} 与 {@code expire} 放进同一个 MULTI/EXEC 事务，
- * 不会出现只有 username 没有 userId 的半状态，也不会留下永不过期的身份键；
- * 登出/强制下线只需删除这一个 key。</p>
+ * <p>结构：{@code radish:token:<token>} 存 JSON 字符串
+ * {@code {"username":"...","userId":"..."}}（userId 用字符串避免 Long 精度丢失），
+ * 用 {@code SET ... EX} 一条命令原子写入并与 token 同 TTL，登出/强制下线只需删除这一个 key。</p>
  *
- * <p>兼容升级前已登录的旧 token：彼时该键是 String（值为 username），对其执行 Hash 命令会抛
- * WRONGTYPE。此处仅在确认异常为 WRONGTYPE 时回退成 String 读，userId 返回 null，
- * 由调用方回退到用户明细缓存取 id；其它 Redis 异常照常抛出，不掩盖连接故障。
- * 旧 token 过期或重新登录后自动切到 Hash 结构。</p>
+ * <p>刻意与 {@code radish:user-principal:<username>} 共享主体缓存隔离：后者会因用户/角色变更失效
+ * 且带兜底 TTL，而网关鉴权发生在请求到达业务服务之前，无法回源重建缓存。</p>
  *
  * @author cyx
  */
@@ -34,88 +26,37 @@ public final class TokenIdentityUtil {
     }
 
     /**
-     * token 身份信息；userId 为 null 表示旧结构或字段缺失，需要回退用户明细缓存。
+     * token 身份信息；userId 为字符串形式的用户 ID
      */
     public record TokenIdentity(String username, String userId) {
     }
 
     /**
-     * 原子写入两个身份字段并设置 TTL。
-     *
-     * <p>用 {@link SessionCallback} 把 {@code putAll} 与 {@code expire} 包进同一个 MULTI/EXEC 事务：
-     * SessionCallback 保证事务内命令复用同一绑定连接，且不需要开启
-     * {@code RedisTemplate#setEnableTransactionSupport}（避免影响其它 Redis 操作）。</p>
+     * 原子写入身份 JSON 并设置与 token 一致的 TTL
      */
-    public static void save(RedisTemplate<String, Object> redisTemplate, String token,
+    public static void save(StringRedisTemplate stringRedisTemplate, String token,
                             String username, String userId, long expireSeconds) {
-        String key = RedisKeyPrefix.AUTHORIZATION_USERNAME.concat(token);
-        Map<String, Object> fields = new HashMap<>(2);
-        fields.put(TokenConstant.TOKEN_HASH_FIELD_USERNAME, username);
-        fields.put(TokenConstant.TOKEN_HASH_FIELD_USER_ID, userId);
-
-        List<Object> results = redisTemplate.execute(new SessionCallback<List<Object>>() {
-            @Override
-            @SuppressWarnings({"rawtypes", "unchecked"})
-            public <K, V> List<Object> execute(RedisOperations<K, V> operations) {
-                // execute 是泛型方法，用原始类型绕开 K/V 擦除带来的强转
-                RedisOperations raw = operations;
-                raw.multi();
-                raw.opsForHash().putAll(key, fields);
-                raw.expire(key, expireSeconds, TimeUnit.SECONDS);
-                return operations.exec();
-            }
-        });
-
-        // MULTI 内命令报错不会中断 EXEC，而是把异常对象混在结果列表里；
-        // 不检出的话会静默写入半个身份：登录成功但后续鉴权全 401 且没有任何报错
-        if (results == null) {
-            throw new GlobalException("token 身份写入事务未提交");
-        }
-        for (Object result : results) {
-            if (result instanceof Throwable cause) {
-                throw new GlobalException("token 身份写入事务执行失败", cause);
-            }
-        }
+        JSONObject json = new JSONObject();
+        json.put(TokenConstant.TOKEN_FIELD_USERNAME, username);
+        json.put(TokenConstant.TOKEN_FIELD_USER_ID, userId);
+        stringRedisTemplate.opsForValue().set(
+                RedisKeyPrefix.AUTHORIZATION_USERNAME.concat(token),
+                json.toJSONString(), expireSeconds, TimeUnit.SECONDS);
     }
 
     /**
-     * 读取身份信息；key 不存在返回 null。
+     * 读取身份信息；key 不存在返回 null
      */
-    public static TokenIdentity read(RedisTemplate<String, Object> redisTemplate, String token) {
+    public static TokenIdentity read(StringRedisTemplate stringRedisTemplate, String token) {
         if (token == null || token.isBlank()) {
             return null;
         }
-        String key = RedisKeyPrefix.AUTHORIZATION_USERNAME.concat(token);
-        try {
-            Map<Object, Object> entries = redisTemplate.opsForHash().entries(key);
-            if (entries.isEmpty()) {
-                return null;
-            }
-            return new TokenIdentity(text(entries.get(TokenConstant.TOKEN_HASH_FIELD_USERNAME)),
-                    text(entries.get(TokenConstant.TOKEN_HASH_FIELD_USER_ID)));
-        } catch (RuntimeException e) {
-            // 不绑定 Spring 对 WRONGTYPE 的具体包装类型，按 cause 链特征识别；
-            // 非 WRONGTYPE 一律原样抛出，不掩盖连接故障等真实异常
-            if (!isWrongType(e)) {
-                throw e;
-            }
-            Object legacy = redisTemplate.opsForValue().get(key);
-            return legacy instanceof String username && !username.isBlank()
-                    ? new TokenIdentity(username, null) : null;
+        String raw = stringRedisTemplate.opsForValue().get(RedisKeyPrefix.AUTHORIZATION_USERNAME.concat(token));
+        if (raw == null || raw.isBlank()) {
+            return null;
         }
-    }
-
-    private static String text(Object value) {
-        return value == null ? null : String.valueOf(value);
-    }
-
-    private static boolean isWrongType(Throwable e) {
-        for (Throwable current = e; current != null; current = current.getCause()) {
-            String message = current.getMessage();
-            if (message != null && message.contains("WRONGTYPE")) {
-                return true;
-            }
-        }
-        return false;
+        JSONObject json = JSON.parseObject(raw);
+        return new TokenIdentity(json.getString(TokenConstant.TOKEN_FIELD_USERNAME),
+                json.getString(TokenConstant.TOKEN_FIELD_USER_ID));
     }
 }

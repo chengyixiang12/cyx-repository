@@ -53,10 +53,15 @@
             <groupId>com.soft</groupId>
             <artifactId>common-security</artifactId>
         </dependency>
-        <!-- 公共切面（@SysLog 等）自动装配；无 Redis 时仅装配 SysLogAspect，@SysLock/@AccessControl 自动跳过 -->
+        <!-- 公共切面（@SysLog 等）自动装配；引入 Redis 后 @SysLock/@AccessControl 同步生效 -->
         <dependency>
             <groupId>com.soft</groupId>
             <artifactId>common-aspect</artifactId>
+        </dependency>
+        <!-- system 内部只读权限契约：PermissionProvider 实时复用 system 权限码数据 -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>system-api</artifactId>
         </dependency>
 
         <!-- ==================== 日志栈 ==================== -->
@@ -85,6 +90,18 @@
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
+        <!-- ==================== Redis / 序列化 ==================== -->
+        <!-- 读取 system 写入的共享主体缓存 radish:user-principal:<userId> -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <!-- 解析 PrincipalData 中性 JSON（无 @class） -->
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
         </dependency>
 
         <!-- ==================== Web / 通信 ==================== -->
@@ -117,6 +134,11 @@
         <dependency>
             <groupId>io.swagger.core.v3</groupId>
             <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+        <!-- 接口文档（Knife4j/SpringDoc）；common-web 的 Knife4jConfig 自动生效，配置见 Nacos radish-common.yml -->
+        <dependency>
+            <groupId>com.github.xingfudeshi</groupId>
+            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
         </dependency>
 
         <!-- ==================== 监控 ==================== -->

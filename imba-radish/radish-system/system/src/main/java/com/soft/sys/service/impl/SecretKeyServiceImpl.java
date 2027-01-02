@@ -9,8 +9,10 @@ import com.soft.common.constants.BaseConstant;
 import com.soft.common.constants.DictConstant;
 import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.sys.entity.SysSecretKey;
+import com.soft.sys.entity.SysUser;
 import com.soft.common.exception.GlobalException;
 import com.soft.sys.mapper.SysSecretKeyMapper;
+import com.soft.sys.mapper.SysUsersMapper;
 import com.soft.sys.model.request.EditSecretKeyDTO;
 import com.soft.sys.model.request.GetSecretKeyDTO;
 import com.soft.sys.model.request.GenerateKeyDTO;
@@ -50,6 +52,8 @@ public class SecretKeyServiceImpl extends ServiceImpl<SysSecretKeyMapper, SysSec
     implements SecretKeyService{
 
     private final SysSecretKeyMapper sysSecretKeyMapper;
+
+    private final SysUsersMapper sysUsersMapper;
 
     private final RedisTemplate<String, Object> redisTemplate;
 
@@ -182,7 +186,8 @@ public class SecretKeyServiceImpl extends ServiceImpl<SysSecretKeyMapper, SysSec
         try {
             String privateKey = getPrivateKey(BaseConstant.KeyType.LOGIN_PASSWORD_ENCRYPT);
             String plainPassword = RSAUtil.decrypt(request.getPassword(), privateKey);
-            matched = passwordEncoder.matches(plainPassword, SecurityUtil.getUserInfo().getPassword());
+            SysUser currentUser = sysUsersMapper.selectById(userId);
+            matched = currentUser != null && passwordEncoder.matches(plainPassword, currentUser.getPassword());
         } catch (Exception e) {
             matched = false;
         }

@@ -50,7 +50,7 @@ class RedisAutoConfigurationTest {
             assertThat(context.getBean("cacheManager")).isInstanceOf(RedisCacheManager.class);
             RedisCacheManager cacheManager = context.getBean(RedisCacheManager.class);
             // .transactionAware() 会包一层 TransactionAwareCacheDecorator
-            assertThat(cacheManager.getCache(RedisKeyPrefix.USER_INFO_CACHE_NAME)).isNotNull();
+            assertThat(cacheManager.getCache(RedisKeyPrefix.SYSTEM_CONFIG_CACHE_NAME)).isNotNull();
         });
     }
 

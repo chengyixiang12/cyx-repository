@@ -4,7 +4,7 @@ import com.soft.common.constants.GatewayIdentityConstant;
 import com.soft.common.enums.ResultEnum;
 import com.soft.common.resultapi.R;
 import com.soft.common.utils.ResponseUtil;
-import com.soft.security.api.GatewaySecurityUser;
+import com.soft.security.api.PrincipalResolver;
 import com.soft.security.api.SecurityUser;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -15,14 +15,11 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.List;
 
 /**
  * 网关身份头认证过滤器。
@@ -31,9 +28,9 @@ import java.util.List;
  * 只信任网关注入的 {@code X-User-Id} / {@code X-User-Name}，据此装配
  * {@link SecurityContextHolder}，供 {@code @PreAuthorize} 与业务代码使用。</p>
  *
- * <p>用户明细由业务模块可选的 {@link UserDetailsService} 提供；未提供或其返回值未实现
- * {@link SecurityUser} 时，使用 {@link GatewaySecurityUser} 建立轻量上下文，
- * 保证新业务模块「加依赖即可用」。</p>
+ * <p>主体解析统一由业务模块注册的 {@link PrincipalResolver} 完成（按 username 读取共享主体缓存并核对不可变 userId），
+ * 不再调用 {@code UserDetailsService#loadUserByUsername(String)}；未注册解析器时直接 401，
+ * 避免以空角色轻量主体放行带来的越权风险。</p>
  *
  * <p>安全前提：业务服务仅部署在内网、不对外暴露，网关会剥离客户端伪造的同名身份头。
  * URL 层已全部放行，本过滤器只依据这两个头装配上下文（半截或非法头直接拒绝），
@@ -47,10 +44,10 @@ import java.util.List;
 @Slf4j
 public class GatewayIdentityAuthenticationFilter extends OncePerRequestFilter {
 
-    private final ObjectProvider<UserDetailsService> userDetailsServiceProvider;
+    private final ObjectProvider<PrincipalResolver> principalResolverProvider;
 
-    public GatewayIdentityAuthenticationFilter(ObjectProvider<UserDetailsService> userDetailsServiceProvider) {
-        this.userDetailsServiceProvider = userDetailsServiceProvider;
+    public GatewayIdentityAuthenticationFilter(ObjectProvider<PrincipalResolver> principalResolverProvider) {
+        this.principalResolverProvider = principalResolverProvider;
     }
 
     @Override
@@ -96,30 +93,24 @@ public class GatewayIdentityAuthenticationFilter extends OncePerRequestFilter {
     }
 
     /**
-     * 解析登录主体：优先用业务模块的 UserDetailsService，并核对网关用户 ID；
-     * 未配置时退化为只带身份头信息的轻量主体。
+     * 解析登录主体：仅使用业务模块注册的 PrincipalResolver，按不可变 userId 装配上下文。
      */
     private SecurityUser resolvePrincipal(String username, Long userId) {
-        UserDetailsService service = userDetailsServiceProvider.getIfAvailable();
-        if (service == null) {
-            return new GatewaySecurityUser(userId, username, List.of());
-        }
-        UserDetails details;
-        try {
-            details = service.loadUserByUsername(username);
-        } catch (Exception e) {
-            log.info("加载用户明细失败: userName={}, cause={}", username, e.getMessage());
+        PrincipalResolver resolver = principalResolverProvider.orderedStream().findFirst().orElse(null);
+        if (resolver == null) {
+            log.info("未注册主体解析器，拒绝放行: userId={}, userName={}", userId, username);
             return null;
         }
-        if (details instanceof SecurityUser securityUser) {
-            if (securityUser.getId() == null || !securityUser.getId().equals(userId)) {
-                log.info("网关身份头与用户身份不一致: headerUserId={}, userName={}", userId, username);
-                return null;
+        try {
+            SecurityUser principal = resolver.resolve(userId, username);
+            if (principal == null) {
+                log.info("主体解析未找到用户: userId={}, userName={}", userId, username);
             }
-            return securityUser;
+            return principal;
+        } catch (Exception e) {
+            log.info("解析用户主体失败: userId={}, userName={}, cause={}", userId, username, e.getMessage());
+            return null;
         }
-        return new GatewaySecurityUser(userId, username,
-                details.getAuthorities());
     }
 
     private void writeUnauthorized(HttpServletResponse response) {

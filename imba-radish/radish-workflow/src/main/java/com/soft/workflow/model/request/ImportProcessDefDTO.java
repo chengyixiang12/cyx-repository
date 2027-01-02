@@ -1,0 +1,18 @@
+package com.soft.workflow.model.request;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+@Schema(description = "导入引擎流程定义 JSON")
+public class ImportProcessDefDTO {
+
+    @NotBlank(message = "流程编码不能为空")
+    @Schema(description = "流程编码")
+    private String processKey;
+
+    @NotBlank(message = "定义 JSON 不能为空")
+    @Schema(description = "流程定义 JSON（流程编码/名称会被覆盖为目录中的值）")
+    private String definitionJson;
+}

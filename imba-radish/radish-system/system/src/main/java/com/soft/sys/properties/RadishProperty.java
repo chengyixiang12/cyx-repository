@@ -20,23 +20,8 @@ public class RadishProperty {
 
     private Token token = new Token();
 
-    private Workflow workflow = new Workflow();
-
     private Upload upload = new Upload();
 
-    @Data
-    public static class Workflow {
-
-        /**
-         * 工作流通知邮件主题
-         */
-        private String topic;
-
-        /**
-         * 工作流是否发送邮箱
-         */
-        private Boolean emailEnable = false;
-    }
 
     @Data
     public static class Captcha {

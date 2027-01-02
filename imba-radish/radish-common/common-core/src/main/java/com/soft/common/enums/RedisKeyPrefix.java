@@ -15,11 +15,19 @@ import lombok.Getter;
 public enum RedisKeyPrefix {
 
     /**
-     * 用户鉴权。Hash 结构：key = 前缀 + token，field = username / userId（见 {@code TokenConstant}），
-     * 与 token 同 TTL。刻意不复用 {@link #USER_INFO}：后者是 Spring Cache 的用户明细缓存，
-     * 会被用户编辑等操作的 {@code @CacheEvict} 清除，若网关依赖它会导致编辑自己后立刻 401。
+     * 用户鉴权。JSON 字符串结构：key = 前缀 + token，value = {"username":...,"userId":...}
+     * （字段名见 {@code TokenConstant}），用 SET ... EX 与 token 同 TTL 原子写入。
+     * 刻意不复用 {@link #USER_PRINCIPAL}：后者会被用户编辑/角色变更等失效且带兜底 TTL，
+     * 若网关依赖它会导致缓存缺失时握有有效 token 的用户也立刻 401。
      */
     AUTHORIZATION_USERNAME("radish:token:", "用户登录凭证（token）", true),
+
+    /**
+     * 用户安全主体缓存。JSON 字符串结构：key = 前缀 + username（登录名唯一），value 为
+     * {@code PrincipalData} 的纯 JSON（不含 {@code @class} 与 password），供业务模块通过
+     * PrincipalResolver 按网关注入的 username 读取并校验 userId 后装配安全上下文。
+     */
+    USER_PRINCIPAL("radish:user-principal:", "用户安全主体缓存", true),
 
     /**
      * 邮箱验证码
@@ -30,11 +38,6 @@ public enum RedisKeyPrefix {
      * 忘记密码验证码（与登录/注册验证码分开，避免同一验证码被跨流程使用）
      */
     FORGET_PASSWORD_CAPTCHA_KEY("radish:email:forget-password:", "忘记密码验证码", true),
-
-    /**
-     * 用户信息，tips：此处的"::"不能改为":"
-     */
-    USER_INFO("radish:users::", "用户信息缓存", true),
 
     /**
      * 登录滑块验证码：值为拼图缺口横向坐标
@@ -142,17 +145,9 @@ public enum RedisKeyPrefix {
      */
     public static final String RSA_PRIVATE_KEY_CACHE_NAME = "radish:rsa:private";
 
-    /**
-     * 用户信息 Spring Cache 缓存名（不含 {@code ::}），实际 Redis key 为 {@link #USER_INFO} 的 prefix + 用户名。
-     */
-    public static final String USER_INFO_CACHE_NAME = "radish:users";
-
     static {
         if (!SYSTEM_CONFIG.getPrefix().equals(SYSTEM_CONFIG_CACHE_NAME + "::")) {
             throw new IllegalStateException("系统配置缓存名与 RedisKeyPrefix.SYSTEM_CONFIG 前缀不一致");
-        }
-        if (!USER_INFO.getPrefix().equals(USER_INFO_CACHE_NAME + "::")) {
-            throw new IllegalStateException("用户信息缓存名与 RedisKeyPrefix.USER_INFO 前缀不一致");
         }
         if (!RSA_PUBLIC_KEY.getPrefix().equals(RSA_PUBLIC_KEY_CACHE_NAME + "::")) {
             throw new IllegalStateException("RSA 公钥缓存名与 RedisKeyPrefix.RSA_PUBLIC_KEY 前缀不一致");

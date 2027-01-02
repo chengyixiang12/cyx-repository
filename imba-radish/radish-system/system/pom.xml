@@ -23,6 +23,16 @@
             <groupId>com.soft</groupId>
             <artifactId>system-api</artifactId>
         </dependency>
+        <!-- 工作流模块（自研引擎 + 流程定义/办理/通知），由本服务扫描 com.soft.workflow 装配 -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>radish-workflow</artifactId>
+        </dependency>
+        <!-- MyBatis-Plus 公共装配（分页插件 / 审计字段自动填充 / 跨 jar Mapper XML 加载 / BaseEntity） -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-mybatis</artifactId>
+        </dependency>
         <!-- ==================== 日志栈 ==================== -->
         <!-- logback-spring.xml 需要 logback-classic + slf4j 桥接；版本由 Boot BOM 管理。
              父 POM 已为所有子模块统一提供，此处显式声明以便启动模块独立演进。 -->
@@ -32,7 +42,7 @@
         </dependency>
 
         <!-- ==================== 内部模块 ==================== -->
-        <!-- 常量 / 枚举 / R / 异常 / 纯工具 / 工作流 DSL -->
+        <!-- 常量 / 枚举 / R / 异常 / 纯工具 -->
         <dependency>
             <groupId>com.soft</groupId>
             <artifactId>common-core</artifactId>
@@ -165,7 +175,7 @@
             <artifactId>spring-boot-starter-batch</artifactId>
         </dependency>
 
-        <!-- 工作流引擎为项目自研实现（com.soft.sys.workflow.self），不再引入外部流程引擎依赖；
+        <!-- 工作流引擎为项目自研实现（radish-workflow 模块 com.soft.workflow.engine.self），不再引入外部流程引擎依赖；
              流程定义/运行时状态落在 V13 创建的 wf_flow_definition / wf_engine_runtime -->
 
         <!-- ==================== AI ==================== -->

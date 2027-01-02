@@ -1,6 +1,5 @@
 package com.soft.common.config;
 
-import com.soft.common.enums.RedisKeyPrefix;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -15,8 +14,6 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
-
-import java.time.Duration;
 
 /**
  * Redis 公共自动装配。
@@ -42,7 +39,7 @@ public class RedisAutoConfiguration {
 
     /**
      * 统一 JSON 序列化器：必须与各服务一致，否则读不到 {@code radish:token:*} 与
-     * {@code radish:users::*} 的既有数据。{@code StringRedisTemplate} 由 Boot 自动配置提供。
+     * {@code radish:user-principal:*} 的既有数据。{@code StringRedisTemplate} 由 Boot 自动配置提供。
      */
     @Bean
     @ConditionalOnMissingBean(name = "redisTemplate")
@@ -80,7 +77,7 @@ public class RedisAutoConfiguration {
 
     /**
      * Spring Cache 缓存管理器：JSON 序列化（与 RedisTemplate 一致，避免 JDK 序列化跨版本不兼容），
-     * 用户信息缓存 30 分钟 TTL；仅对开启 {@code @EnableCaching} 的服务生效。
+     * 统一默认配置；仅对开启 {@code @EnableCaching} 的服务生效。
      */
     @Configuration(proxyBeanMethods = false)
     static class RedisCacheManagerConfiguration {
@@ -88,17 +85,11 @@ public class RedisAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean(CacheManager.class)
         public RedisCacheManager cacheManager(RedisConnectionFactory factory) {
-            RedisCacheConfiguration userDetailsCacheConfig = RedisCacheConfiguration.defaultCacheConfig()
-                    .serializeValuesWith(RedisSerializationContext.SerializationPair
-                            .fromSerializer(createJsonSerializer()))
-                    .entryTtl(Duration.ofMinutes(30));
-
             RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
                     .serializeValuesWith(RedisSerializationContext.SerializationPair
                             .fromSerializer(createJsonSerializer()));
 
             return RedisCacheManager.builder(factory)
-                    .withCacheConfiguration(RedisKeyPrefix.USER_INFO_CACHE_NAME, userDetailsCacheConfig)
                     .cacheDefaults(defaultConfig)
                     .transactionAware()
                     .build();

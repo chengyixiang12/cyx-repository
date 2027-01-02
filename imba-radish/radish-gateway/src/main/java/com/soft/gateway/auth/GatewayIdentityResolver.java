@@ -6,7 +6,7 @@ import reactor.core.publisher.Mono;
  * 网关身份解析 SPI（响应式）。
  *
  * <p>网关不查数据库、不加载业务 UserDTO：默认实现从共享 Redis 读取
- * {@code radish:token:<token>} 与 {@code radish:users::<username>} 完成解析。
+ * {@code radish:token:<token>} 完成解析。
  * 后续若改为调用 system 服务的 HTTP 接口或校验签名 token，替换本实现即可，
  * 鉴权过滤器无需改动。</p>
  *

@@ -41,6 +41,19 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
+        <!-- ==================== 可选（仅共享 Redis 主体解析使用）==================== -->
+        <!-- 通用 RedisPrincipalResolver 读取共享主体缓存；未引入 Redis 的模块不加载 -->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- ==================== 容器提供 ==================== -->
         <dependency>
             <groupId>jakarta.servlet</groupId>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>imba-radish</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>radish-workflow</artifactId>
+    <description>工作流模块：自研流程引擎、流程目录/定义/办理/通知、工作流 DSL 与枚举（业务库，由 system 服务装配加载）</description>
+
+    <!--
+        本模块是「业务库」不是独立应用：
+          · 不声明 spring-boot-maven-plugin，不带 application.yml / logback-spring.xml
+          · 由 radish-system/system 依赖，SystemApplication 额外扫描 com.soft.workflow；
+            @MapperScan 额外扫描 com.soft.workflow.mapper；
+            mapper XML 位于 classpath:/mapper/workflow/（由 common-mybatis 的 classpath*:/mapper/**/*.xml 统一加载），
+            默认流程模板位于 classpath:flow/default.json
+          · 与 system 用户/组织/邮件解耦：通过 com.soft.workflow.spi.WorkflowUserProvider / WorkflowEmailSender
+            依赖倒置，由 system 提供实现；WebSocket 通知走 websocket-api 的 WebSocketMessageSender 契约
+        依赖方向：radish-workflow -> system-api + websocket-api + common-core + common-security + common-mybatis
+    -->
+    <dependencies>
+        <!-- ==================== 内部契约 ==================== -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>system-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>websocket-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+        <!-- SecurityUtil / SecurityUser / @PreAuthorize（spring-security 随 common-security 传递） -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-security</artifactId>
+        </dependency>
+        <!-- 公共 MyBatis-Plus 组件（BaseEntity） -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-mybatis</artifactId>
+        </dependency>
+
+        <!-- ==================== 显式依赖 ==================== -->
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+        </dependency>
+
+        <!-- ==================== 可选（由 system 运行时提供）==================== -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-tx</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+</project>

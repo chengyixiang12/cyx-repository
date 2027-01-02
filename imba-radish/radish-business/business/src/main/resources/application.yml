@@ -6,6 +6,13 @@ spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
 
+# 安全能力来源：读 system 写入的共享主体缓存 + 实时复用 system 权限数据
+security:
+  principal:
+    source: redis
+  permission:
+    source: remote
+
 # 监控 P95 依赖 http.server.requests 直方图桶；放本地避免配置中心漂移导致趋势恒为 0
 management:
   metrics:

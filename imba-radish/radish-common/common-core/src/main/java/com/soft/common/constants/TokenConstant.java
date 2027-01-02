@@ -12,12 +12,12 @@ public final class TokenConstant {
     public final static Integer TOKEN_PREFIX_LENGTH = 7;
 
     /**
-     * token 身份 Hash 中用户名字段名
+     * token 身份 JSON 中用户名字段名
      */
-    public static final String TOKEN_HASH_FIELD_USERNAME = "username";
+    public static final String TOKEN_FIELD_USERNAME = "username";
 
     /**
-     * token 身份 Hash 中用户 ID 字段名（值为字符串，避免 Long 精度丢失）
+     * token 身份 JSON 中用户 ID 字段名（值为字符串，避免 Long 精度丢失）
      */
-    public static final String TOKEN_HASH_FIELD_USER_ID = "userId";
+    public static final String TOKEN_FIELD_USER_ID = "userId";
 }

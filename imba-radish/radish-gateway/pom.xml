@@ -98,7 +98,7 @@
         </dependency>
 
         <!-- ==================== 运行期必需的库（radish-common 中是 optional）==================== -->
-        <!-- 身份解析读 USER_INFO 缓存的原始 JSON、WebFlux 响应写 JSON -->
+        <!-- 身份解析读 token 身份 JSON、WebFlux 响应写 JSON -->
         <dependency>
             <groupId>com.alibaba.fastjson2</groupId>
             <artifactId>fastjson2</artifactId>

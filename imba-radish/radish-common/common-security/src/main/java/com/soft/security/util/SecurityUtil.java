@@ -13,9 +13,10 @@ import java.util.Optional;
 /**
  * 安全上下文工具。
  *
- * <p>{@link #getUserInfo()} 为泛型方法：业务模块可直接把返回值赋给自己的登录用户类型
- * （如 {@code UserDTO user = SecurityUtil.getUserInfo()}），无目标类型时按
- * {@link SecurityUser} 契约推断，可直接取 {@code getId()} / {@code getPassword()}。</p>
+ * <p>安全上下文中的主体由各模块注册的 {@link com.soft.security.api.PrincipalResolver}
+ * 装配，不保证是某个具体业务用户类型。业务代码应只按 {@link SecurityUser} 契约读取
+ * {@code getId()} / {@code getUsername()} / {@code getAuthorities()}，
+ * 不要强转为业务 DTO；需要密码等敏感字段时请直接查用户库。</p>
  *
  * @author cyx
  */
@@ -25,14 +26,12 @@ public final class SecurityUtil {
     }
 
     /**
-     * 从上下文获取登录用户
+     * 从上下文获取登录主体（始终按 {@link SecurityUser} 契约返回）
      *
-     * @param <T> 业务模块的登录用户类型，须实现 {@link SecurityUser}
-     * @return 登录用户，未登录返回 null
+     * @return 登录主体，未登录返回 null
      */
-    @SuppressWarnings("unchecked")
-    public static <T extends SecurityUser> T getUserInfo() {
-        return (T) Optional.of(SecurityContextHolder.getContext())
+    public static SecurityUser getUserInfo() {
+        return Optional.of(SecurityContextHolder.getContext())
                 .map(SecurityContext::getAuthentication)
                 .map(Authentication::getPrincipal)
                 .filter(SecurityUser.class::isInstance)

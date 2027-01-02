@@ -250,7 +250,7 @@ public class RedisMonitorServiceImpl implements RedisMonitorService {
                 default -> vo.setValue("（不支持的类型：" + type + "）");
             }
         } catch (SerializationException | DataAccessException e) {
-            // 典型场景：cacheManager 的 radish:users:: 使用 JDK 序列化，无法按 JSON 解析
+            // 典型场景：缓存值使用 JDK 序列化、带类型信息或非 JSON 格式，无法按中性 JSON 解析
             log.warn("解析 Redis key 值失败: {}", key, e);
             vo.setParseFailed(true);
             vo.setValue(null);

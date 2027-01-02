@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.soft</groupId>
+        <artifactId>radish-common</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>common-mybatis</artifactId>
+    <description>MyBatis-Plus 公共组件：BaseEntity、审计字段自动填充（MetaObjectHandler）、分页拦截器、跨 jar Mapper XML 加载</description>
+
+    <!--
+        本模块是「库」，不是应用：不声明 spring-boot-maven-plugin，不带 application.yml / logback-spring.xml。
+        通过 AutoConfiguration.imports 自动装配（CommonMybatisAutoConfiguration），仅 classpath 有
+        mybatis-plus starter 的服务生效（当前为 radish-system，radish-workflow 作为其依赖共用）。
+        @MapperScan 属于服务拓扑，由各业务服务启动类声明；框架依赖一律 optional，由使用方提供。
+        依赖方向：common-mybatis -> common-core + common-security。
+    -->
+    <dependencies>
+        <!-- ==================== 必需 ==================== -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+        <!-- SecurityUtil / SecurityUser 获取当前操作人 -->
+        <dependency>
+            <groupId>com.soft</groupId>
+            <artifactId>common-security</artifactId>
+        </dependency>
+
+        <!-- ==================== 可选（由使用方提供）==================== -->
+        <!-- MyBatis-Plus 自动配置 / 分页插件 / MetaObjectHandler（含 mybatis-plus-spring-boot-autoconfigure） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- PaginationInnerInterceptor（MyBatis-Plus 3.5.9+ 拆到 jsqlparser 模块，使用方同时引入） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- @AutoConfiguration / @ConditionalOnClass -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- @Bean -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+</project>

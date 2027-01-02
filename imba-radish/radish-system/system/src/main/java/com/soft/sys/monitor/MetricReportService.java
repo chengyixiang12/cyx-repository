@@ -89,7 +89,7 @@ public class MetricReportService {
         vo.setProcessCpuUsage(data.getProcessCpuUsage());
         vo.setHeapUsed(data.getHeapUsed());
         if (data.getHeapMax() != null && data.getHeapMax() > 0 && data.getHeapUsed() != null) {
-            vo.setHeapUsage(Math.round(data.getHeapUsed() * 100D / data.getHeapMax()) / 100D);
+            vo.setHeapUsage(Math.round(data.getHeapUsed() * 10000D / data.getHeapMax()) / 100D);
         }
         vo.setNonheapUsed(data.getNonheapUsed());
         vo.setThreadsLive(data.getThreadsLive());

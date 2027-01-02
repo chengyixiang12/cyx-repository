@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.soft.common.constants.BaseConstant;
+import com.soft.sys.core.security.UserPrincipalCache;
 import com.soft.sys.entity.SysRole;
 import com.soft.sys.entity.SysUserRole;
 import com.soft.sys.mapper.SysRoleMapper;
@@ -39,9 +40,13 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole>
 
     private final SysUserRoleService sysUserRoleService;
 
-    public SysRoleServiceImpl(SysRoleMapper sysRoleMapper, SysUserRoleService sysUserRoleService) {
+    private final UserPrincipalCache userPrincipalCache;
+
+    public SysRoleServiceImpl(SysRoleMapper sysRoleMapper, SysUserRoleService sysUserRoleService,
+                              UserPrincipalCache userPrincipalCache) {
         this.sysRoleMapper = sysRoleMapper;
         this.sysUserRoleService = sysUserRoleService;
+        this.userPrincipalCache = userPrincipalCache;
     }
 
     @Override
@@ -55,6 +60,8 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole>
         sysRoleMapper.deleteRoleMenusByRoleIds(ids);
         sysRoleMapper.deleteRolePermissionsByRoleIds(ids);
         sysUserRoleService.remove(Wrappers.lambdaQuery(SysUserRole.class).in(SysUserRole::getRoleId, ids));
+        // 角色绑定关系已变，失效用户主体缓存避免旧角色残留
+        userPrincipalCache.evictAll();
 
         sysRoleMapper.deleteByIds(ids);
     }

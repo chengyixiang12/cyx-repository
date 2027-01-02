@@ -34,4 +34,9 @@ public final class MonitorConstant {
      * 存量历史数据归入的默认实例标识
      */
     public static final String DEFAULT_INSTANCE_ID = "";
+
+    /**
+     * ObservationRegistry 计量处理器补偿装配 Bean 名称
+     */
+    public static final String OBSERVATION_SETUP_BEAN_NAME = "monitorObservationSetup";
 }

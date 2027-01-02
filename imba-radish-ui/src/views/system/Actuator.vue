@@ -76,7 +76,6 @@
             <span class="resource-meta">元空间 + 类空间 + 代码缓存</span>
           </div>
           <div class="resource-big">{{ formatBytes(overview.nonheapUsed) }}</div>
-          <div class="resource-foot">{{ overview.jvmVersion || '—' }}</div>
         </div>
 
         <div class="resource-card">
@@ -98,7 +97,7 @@
           <el-progress :percentage="clamp(diskUsage)" :color="progressColor(diskUsage)" :stroke-width="8"
             :show-text="false" />
           <div class="resource-foot">
-            可用 {{ formatBytes(overview.diskFree) }} · {{ fixed(diskUsage) }}%
+            可用 {{ formatBytes(overview.diskFree) }} · 已用 {{ fixed(diskUsage) }}%
           </div>
         </div>
 
@@ -108,7 +107,9 @@
             <span class="resource-meta">{{ overview.osName || '—' }}</span>
           </div>
           <div class="resource-big">{{ formatUptime(overview.uptime) }}</div>
-          <div class="resource-foot">采集于 {{ overview.sampleTime || '—' }}</div>
+          <div class="resource-foot">
+            JDK {{ overview.jvmVersion || '—' }} · 采集于 {{ overview.sampleTime || '—' }}
+          </div>
         </div>
       </div>
 
@@ -429,7 +430,7 @@ const formatUptime = (seconds?: number) => {
   return `${minutes} 分`
 }
 
-const formatDateTime = (value?: string) => (value ? dayjs(value).format('MM-DD HH:mm:ss') : '—')
+const formatDateTime = (value?: string) => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '—')
 
 const lampClass = (status: string) => {
   if (status === 'UP') return 'up'

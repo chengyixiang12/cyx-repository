@@ -74,6 +74,12 @@
             <artifactId>hutool-core</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- Knife4j / SpringDoc 接口文档（Knife4jConfig）：使用方引入 starter 后自动生效 -->
+        <dependency>
+            <groupId>com.github.xingfudeshi</groupId>
+            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+            <optional>true</optional>
+        </dependency>
 
         <!-- GlobalExceptionHandler 的 DuplicateKeyException（org.springframework.dao 在 spring-tx 下） -->
         <dependency>

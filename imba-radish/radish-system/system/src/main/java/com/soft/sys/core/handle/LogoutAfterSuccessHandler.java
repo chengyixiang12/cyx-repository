@@ -5,7 +5,7 @@ import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.constants.TokenConstant;
 import com.soft.common.exception.GlobalException;
 import com.soft.security.api.SecurityLogoutHandler;
-import com.soft.sys.model.dto.UserDTO;
+import com.soft.security.api.SecurityUser;
 import com.soft.common.resultapi.R;
 import com.soft.common.utils.ResponseUtil;
 import com.soft.common.utils.TokenIdentityUtil;
@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -36,11 +37,15 @@ public class LogoutAfterSuccessHandler implements SecurityLogoutHandler {
 
     private final RedisTemplate<String, Object> redisTemplate;
 
+    private final StringRedisTemplate stringRedisTemplate;
+
     private final WebSocketPresenceService webSocketPresenceService;
 
     public LogoutAfterSuccessHandler(RedisTemplate<String, Object> redisTemplate,
+                                     StringRedisTemplate stringRedisTemplate,
                                      WebSocketPresenceService webSocketPresenceService) {
         this.redisTemplate = redisTemplate;
+        this.stringRedisTemplate = stringRedisTemplate;
         this.webSocketPresenceService = webSocketPresenceService;
     }
 
@@ -48,14 +53,14 @@ public class LogoutAfterSuccessHandler implements SecurityLogoutHandler {
     public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
         String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
         String authorization = authHeader == null ? null : authHeader.replaceFirst(TokenConstant.TOKEN_PREFIX, "");
-        TokenIdentityUtil.TokenIdentity identity = TokenIdentityUtil.read(redisTemplate, authorization);
+        TokenIdentityUtil.TokenIdentity identity = TokenIdentityUtil.read(stringRedisTemplate, authorization);
         String username = identity == null ? null : identity.username();
         if (StringUtils.isBlank(username)) {
             username = request.getHeader(GatewayIdentityConstant.HEADER_USER_NAME);
         }
 
-        Long id = authentication != null && authentication.getPrincipal() instanceof UserDTO userDto
-                ? userDto.getId() : null;
+        Long id = authentication != null && authentication.getPrincipal() instanceof SecurityUser principal
+                ? principal.getId() : null;
         if (id == null) {
             String headerUserId = request.getHeader(GatewayIdentityConstant.HEADER_USER_ID);
             if (StringUtils.isNotBlank(headerUserId)) {
@@ -81,7 +86,6 @@ public class LogoutAfterSuccessHandler implements SecurityLogoutHandler {
         if (authorization != null) {
             keys.add(RedisKeyPrefix.AUTHORIZATION_USERNAME.concat(authorization));
         }
-        keys.add(RedisKeyPrefix.USER_INFO.getPrefix() + username);
         if (deviceType != null) {
             keys.add(RedisKeyPrefix.FINGERPRINT.getPrefix() + id + ":" + deviceType);
             redisTemplate.opsForHash().delete(devicesKey, deviceType);

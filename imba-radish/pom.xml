@@ -17,7 +17,7 @@
     </parent>
 
     <modules>
-        <!-- 目录 radish-common（坐标 radish-common）：公共库按依赖谱系拆分——common-core（纯工具）、common-web、common-http、common-redis、common-monitor、common-security、common-aspect -->
+        <!-- 目录 radish-common（坐标 radish-common）：公共库按依赖谱系拆分——common-core（纯工具）、common-web、common-http、common-redis、common-monitor、common-security、common-aspect、common-mybatis -->
         <module>radish-common</module>
         <!-- 目录 radish-websocket（坐标 radish-websocket-parent）：websocket-api（对外契约）+ websocket（唯一持有长连接，内含内核实现） -->
         <module>radish-websocket</module>
@@ -28,6 +28,7 @@
         <!-- 目录 radish-business（坐标 radish-business-parent）：business-api（对外契约）+ business（业务实现）。
              其子模块已由该聚合父的 <modules> 声明，这里不可重复列出，否则同一模块会进 reactor 两次 -->
         <module>radish-business</module>
+        <module>radish-workflow</module>
     </modules>
 
     <properties>
@@ -118,6 +119,11 @@
             </dependency>
             <dependency>
                 <groupId>com.soft</groupId>
+                <artifactId>common-mybatis</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.soft</groupId>
                 <artifactId>websocket-api</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -134,6 +140,11 @@
             <dependency>
                 <groupId>com.soft</groupId>
                 <artifactId>business-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.soft</groupId>
+                <artifactId>radish-workflow</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

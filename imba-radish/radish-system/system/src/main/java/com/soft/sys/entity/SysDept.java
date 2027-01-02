@@ -1,5 +1,7 @@
 package com.soft.sys.entity;
 
+
+import com.soft.common.mybatis.BaseEntity;
 import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;

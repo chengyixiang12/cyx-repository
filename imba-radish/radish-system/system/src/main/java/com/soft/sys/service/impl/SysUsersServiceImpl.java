@@ -7,9 +7,9 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.soft.common.constants.BaseConstant;
-import com.soft.common.enums.RedisKeyPrefix;
 import com.soft.common.constants.RegexConstant;
 import com.soft.common.enums.DeviceTypeEnum;
+import com.soft.sys.core.security.UserPrincipalCache;
 import com.soft.sys.entity.SysUser;
 import com.soft.sys.entity.SysUserRole;
 import com.soft.common.enums.KeyTypeEnum;
@@ -32,8 +32,6 @@ import com.soft.websocket.api.WebSocketPresenceService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
-import org.springframework.cache.annotation.CacheConfig;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -53,7 +51,6 @@ import java.util.stream.Stream;
  * @createDate 2024-09-30 15:49:52
  */
 @Service
-@CacheConfig(cacheNames = "radish:users")
 @RequiredArgsConstructor
 public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> implements SysUsersService {
 
@@ -74,6 +71,8 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
     private final EmailPublisher emailProduce;
 
     private final WebSocketPresenceService webSocketPresenceService;
+
+    private final UserPrincipalCache userPrincipalCache;
 
     @Override
     public PageVO<UsersVO> getUsers(GetUsersDTO request) {
@@ -138,7 +137,7 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
 
         sysUser = sysUsersMapper.selectById(id);
 
-        redisTemplate.delete(RedisKeyPrefix.USER_INFO.getPrefix() + sysUser.getUsername());
+        userPrincipalCache.evict(sysUser.getUsername());
 
         String content = "<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>重置密码邮件</title><style>body {background-color: #f9f9f9;margin: 0;padding: 0;font-family: Arial, sans-serif;color: #333;}.email-container {max-width: 600px;margin: 50px auto;background-color: #ffffff;padding: 20px;border-radius: 8px;box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);text-align: center;}.email-header {font-size: 18px;font-weight: bold;margin-bottom: 20px;}.email-content p {font-size: 16px;line-height: 1.6;margin: 10px 0;} .email-content strong{color: #d9534f; }.email-footer{font-size: 12px;color: #999;margin-top: 20px;}</style></head><body><div class=\"email-container\"><div class=\"email-header\">重置密码邮件</div><div class=\"email-content\"><p>尊敬的用户您好！</p><p>您的重置密码是：<strong>" +
                 password +
@@ -177,12 +176,12 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
     }
 
     @Override
-    @CacheEvict(key = "#username")
     @Transactional(rollbackFor = Exception.class)
     public void editUser(EditUserDTO request, String username) {
         SysUser sysUser = new SysUser();
         BeanUtils.copyProperties(request, sysUser);
         sysUsersMapper.updateById(sysUser);
+        userPrincipalCache.evict(username);
 
         List<Long> roleIds = request.getRoleIds();
         if (roleIds == null) {
@@ -225,19 +224,18 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
     }
 
     @Override
-    @CacheEvict(key = "#username")
     public void lockUser(String username) {
         sysUsersMapper.lockUser(username);
+        userPrincipalCache.evict(username);
     }
 
     @Override
-    @CacheEvict(key = "#username")
     public void unlockUser(String username) {
         sysUsersMapper.unlockUser(username);
+        userPrincipalCache.evict(username);
     }
 
     @Override
-    @CacheEvict(key = "#username")
     @Transactional(rollbackFor = Exception.class)
     public void resetUsername(ResetUsernameDTO request, String username) {
         try {
@@ -247,21 +245,25 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
             sysUser.setId(request.getId());
             sysUser.setUsername(request.getUsername());
             sysUsersMapper.updateById(sysUser);
+            userPrincipalCache.evict(username);
+            if (StringUtils.isNotBlank(request.getUsername())) {
+                userPrincipalCache.evict(request.getUsername());
+            }
         } catch (IOException e) {
             throw new GlobalException(e);
         }
     }
 
     @Override
-    @CacheEvict(key = "#username")
     @Transactional(rollbackFor = Exception.class)
     public void deleteUser(Long id, String username) {
         try {
             sendWebsocket(id);
 
-            sysUsersMapper.deleteById(id);
+        sysUsersMapper.deleteById(id);
+        userPrincipalCache.evict(username);
 
-            // 物理删除后关联表不会自动清理，需手动解除用户与角色的绑定
+        // 物理删除后关联表不会自动清理，需手动解除用户与角色的绑定
             sysUserRoleService.remove(Wrappers.lambdaQuery(SysUserRole.class).eq(SysUserRole::getUserId, id));
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -274,15 +276,15 @@ public class SysUsersServiceImpl extends ServiceImpl<SysUsersMapper, SysUser> im
     }
 
     @Override
-    @CacheEvict(key = "#username")
     public void enableUser(String username) {
         sysUsersMapper.enableUser(username);
+        userPrincipalCache.evict(username);
     }
 
     @Override
-    @CacheEvict(key = "#username")
     public void forbiddenUser(String username) {
         sysUsersMapper.forbiddenUser(username);
+        userPrincipalCache.evict(username);
     }
 
     @Override

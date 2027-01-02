@@ -1,6 +1,7 @@
 package com.soft.security.config;
 
 import com.soft.security.api.PermissionProvider;
+import com.soft.security.api.PrincipalResolver;
 import com.soft.security.api.SecurityFilterChainCustomizer;
 import com.soft.security.api.SecurityLogoutHandler;
 import com.soft.security.constant.SecurityConstant;
@@ -16,7 +17,6 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -56,7 +56,6 @@ import org.springframework.security.web.context.RequestAttributeSecurityContextR
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @EnableWebSecurity
 @EnableMethodSecurity
-@EnableConfigurationProperties(AuthorizationIgnoreProperty.class)
 public class SecurityAutoConfiguration {
 
     /**
@@ -126,7 +125,7 @@ public class SecurityAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(SecurityFilterChain.class)
     public SecurityFilterChain filterChain(HttpSecurity http,
-                                           ObjectProvider<UserDetailsService> userDetailsService,
+                                           ObjectProvider<PrincipalResolver> principalResolver,
                                            ObjectProvider<SecurityLogoutHandler> logoutHandlers,
                                            ObjectProvider<SecurityFilterChainCustomizer> customizers,
                                            AuthenticationEntryPoint authenticationEntryPoint,
@@ -163,7 +162,7 @@ public class SecurityAutoConfiguration {
                 )
 
                 .addFilterBefore(
-                        new GatewayIdentityAuthenticationFilter(userDetailsService),
+                        new GatewayIdentityAuthenticationFilter(principalResolver),
                         UsernamePasswordAuthenticationFilter.class);
 
         // 业务模块扩展点（如 system 的登录日志 Filter），按 @Order 顺序执行

@@ -24,8 +24,7 @@ public class AsyncConfig implements AsyncConfigurer {
 
     @Bean
     public Executor taskExecutor() {
-        AsyncTaskExecutor executor = new TaskExecutorAdapter(Executors.newVirtualThreadPerTaskExecutor());
-        return executor;
+        return new TaskExecutorAdapter(Executors.newVirtualThreadPerTaskExecutor());
     }
 
     @Override
